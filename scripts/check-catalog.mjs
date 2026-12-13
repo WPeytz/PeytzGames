@@ -7,7 +7,7 @@ const grid = home.split('id="games"')[1].split('</section>')[0]
 const links = [...grid.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(m => m[1])
 assert.deepEqual(links, [
   '/play/blocks', '/play/chess-lab',
-  '/play/worldforge', '/poker/', '/play/quickmind', '/play/labyrinth-escape',
+  '/play/blackjack', '/play/worldforge', '/poker/', '/play/quickmind', '/play/labyrinth-escape',
   '/play/worldeater', '/play/gravityflipper', '/games/liferunner/',
   '/play/lastnamelegacy', '/play/liftoffjump',
 ])
@@ -18,7 +18,7 @@ for (const [, image] of grid.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)) {
 for (const slug of ['buildthefuture', 'peytzpvp', 'eloquiz', 'arena-of-ash']) {
   assert.ok(!existsSync('dist/play/' + slug + '/index.html'), slug)
 }
-for (const slug of ['worldforge', 'quickmind', 'blocks']) {
+for (const slug of ['worldforge', 'quickmind', 'blocks', 'blackjack']) {
   const page = readFileSync('dist/play/' + slug + '/index.html', 'utf8')
   assert.ok(page.includes('/games/' + slug + '/'), slug)
   const base = 'dist/games/' + slug + '/'
@@ -27,4 +27,4 @@ for (const slug of ['worldforge', 'quickmind', 'blocks']) {
     assert.ok(existsSync((asset.startsWith('/') ? 'dist' : base) + asset), asset)
   }
 }
-console.log('Catalog verified: 11 games, hidden routes excluded, game links and assets present.')
+console.log('Catalog verified: 12 games, hidden routes excluded, game links and assets present.')
