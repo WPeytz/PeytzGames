@@ -89,6 +89,7 @@ export class BotTable {
   bet = 0;
   increment = bb;
   result = '';
+  awards: number[] = [];
   lastMove = '';
 
   constructor(count: number) {
@@ -122,6 +123,7 @@ export class BotTable {
   deal() {
     if (this.street !== 'showdown' || this.finished) return;
     this.hand++;
+    this.awards = [];
     this.board = [];
     this.pool = [...deck];
     this.street = 'preflop';
@@ -170,13 +172,14 @@ export class BotTable {
       const paid = this.after(this.dealer).filter(p => p.paid >= level);
       const amount = (level - prior) * paid.length;
       prior = level;
-      if (paid.length === 1) { paid[0].chips += amount; continue; }
+      if (paid.length === 1) { paid[0].chips += amount; paid[0].paid -= amount; continue; }
       const best = Math.max(...paid.map(p => scores[p.seat]));
       const winners = paid.filter(p => scores[p.seat] === best);
       winners.forEach((p,i) => {
         awards[p.seat] += Math.floor(amount / winners.length) + Number(i < amount % winners.length);
       });
     }
+    this.awards = awards;
     this.seats.forEach(p => { p.chips += awards[p.seat]; p.currentBet = 0; });
     this.result = this.seats.filter(p => awards[p.seat]).map(p =>
       p.nickname + ' +' + awards[p.seat] + (this.live.length > 1 ? ' · ' + hands[Math.floor(scores[p.seat] / unit)] : ' · uncontested')
