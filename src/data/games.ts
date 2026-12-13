@@ -40,6 +40,17 @@ export type Game = {
 
 export const GAMES: Game[] = [
   {
+    slug: 'chess-lab',
+    thumbnail: '/thumbs/chess-lab.webp',
+    title: 'Chess Lab',
+    tagline: 'Play a bot at three difficulty levels or practice 83 checkmate puzzles.',
+    url: 'https://peytzgames.com/games/chess-lab/',
+    embed: true,
+    year: 2026,
+    status: 'beta',
+    controls: 'Drag a piece or select it and its destination. Use Hint for a clue or review missed puzzles.',
+  },
+  {
     slug: 'worldforge',
     title: 'Worldforge',
     tagline:
