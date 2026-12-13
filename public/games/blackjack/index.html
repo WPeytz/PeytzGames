@@ -210,7 +210,8 @@ function hand(cards,label,active,hide=false){
 function render(){
   const start=phase==='bet',done=phase==='done'
   $('cash').textContent=money(bank)
-  $('intro').hidden=$('chips').hidden=!start
+  $('intro').style.display=start?'':'none'
+  $('chips').hidden=!start
   $('dealer').hidden=$('players').hidden=start
   $('controls').hidden=!(start||done)
   $('actions').hidden=!playing()
