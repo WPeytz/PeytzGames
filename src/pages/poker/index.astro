@@ -163,7 +163,7 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
   .table-hud { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 18px; font-size:12px; text-transform:capitalize; }
   .table-hud > span:first-child,#turn-clock:empty { display:none; }
   .card-face-select { color:#d5e0d9; background:#112620; padding:4px 8px; border:1px solid #ffffff24; border-radius:7px; }
-  .poker-table { position:relative; isolation:isolate; width:min(80vw,1180px); height:clamp(345px,calc(100dvh - 425px),620px); margin:89px 0 104px; border-radius:48% / 49%; background:radial-gradient(ellipse,#197354 0%,#105a45 45%,#073829 90%); box-shadow:inset 0 0 50px #001b16,0 0 0 2px #c5a15e,0 0 0 5px #19170e,0 0 0 6px #74582f,0 0 0 19px #24231f,0 0 0 21px #524332,0 0 0 23px #171815,0 11px 0 22px #090b09,0 34px 46px 18px #0009; }
+  .poker-table { position:relative; isolation:isolate; width:min(80vw,1180px); height:clamp(345px,calc(100dvh - 550px),620px); margin:80px 0 88px; border-radius:48% / 49%; background:radial-gradient(ellipse,#197354 0%,#105a45 45%,#073829 90%); box-shadow:inset 0 0 50px #001b16,0 0 0 2px #c5a15e,0 0 0 5px #19170e,0 0 0 6px #74582f,0 0 0 19px #24231f,0 0 0 21px #524332,0 0 0 23px #171815,0 11px 0 22px #090b09,0 34px 46px 18px #0009; }
   .poker-table::before { opacity:.55; }
   .poker-table::after { content:""; position:absolute; inset:7% 5%; border-radius:inherit; border:1px solid #ffe4a443; box-shadow:0 0 0 4px #0b34252b,inset 0 0 0 4px #0b34252b; z-index:-1; }
   .board-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; }
@@ -187,7 +187,8 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
   @keyframes breathe { to { box-shadow:0 0 0 6px #ffd47126,0 0 12px #ffba37; } }
   .mini-dealer { position:absolute; left:-8px; top:-9px; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#fff3ce; color:#312311; border:2px solid #c9ab6a; font-size:11px; box-shadow:0 2px 6px #0009; }
   #room #action-bar { width:min(940px,96%); margin:0; border:1px solid #e6c98240; border-radius:20px; background:linear-gradient(155deg,#172b25,#0a1512); box-shadow:0 12px 30px #0005,inset 0 1px #fff1; }
-  .action-deck { display:grid; grid-template-columns:1fr 1.15fr; gap:12px; }
+  .action-deck { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+  .quick-bet[aria-pressed="true"] { border-color:#ffd882; background:#eebb5929; color:#ffe8b5; }
   .quick-bets,.raise-tuner,.main-actions { display:grid; gap:8px; grid-template-columns:repeat(4,minmax(0,1fr)); }
   .raise-tuner { grid-template-columns:auto 34px minmax(50px,1fr) 34px; align-items:center; }
   .quick-bet,.raise-step { min-height:34px; border-radius:9px; border:1px solid #98b3a43d; color:#f8e4b7; background:#ffffff08; font-size:12px; }
@@ -224,7 +225,7 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
     .is-me .hole-card-row .playing-card { zoom:.72; }
     .board-center > .flex { zoom:.57; }
     .felt-mark { font-size:8px; }
-    .action-deck { grid-template-columns:1fr; gap:7px; }
+    .action-deck { gap:7px; }
     #room #action-bar { padding:10px; }
     .poker-action { font-size:15px; }
     .poker-action small { font-size:10px; }
@@ -265,7 +266,7 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
   .stake-line b { margin-left:4px; color:#ffe19e; font-size:15px; }
   .stake-line span+span { border-left:1px solid #fff3; padding-left:12px; }
   .game-room .board-center { top:46%; }
-  @media(min-width:801px) { .game-room .poker-table { min-height:490px; } }
+  @media(min-width:801px) { .game-room .poker-table { min-height:452px; } }
   @media(max-width:1200px) { .wager .chip-rack { font-size:32px; } .wager b { font-size:12px; padding:2px 5px; } }
   @media(max-width:1050px) {
     .wager .chip-rack { font-size:29px; }
@@ -813,7 +814,7 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
       ? `<button data-action="check" class="poker-action action-check">Check<small>No bet to match</small></button>`
       : `<button data-action="call" class="poker-action action-call">Call<small>${formatChips(call)} · ${bbLabel(call)}</small></button>`;
     const raiseControls = minRaise ? `<div class="quick-bets">${presets.map(preset => `<button type="button" class="quick-bet" data-raise-preset="${preset.amount}">${preset.label}<span class="ml-1 opacity-60">${formatChips(preset.amount)}</span></button>`).join('')}</div>
-      <div class="raise-tuner"><div class="raise-readout">Raise to<strong id="raise-readout">${formatChips(minRaise)} · ${bbLabel(minRaise)}</strong></div><button type="button" id="raise-minus" class="raise-step" aria-label="Decrease raise">−</button><input id="raise-amount" class="raise-slider" type="range" min="${minRaise}" max="${maxRaise}" step="1" value="${minRaise}" aria-label="Raise amount" /><button type="button" id="raise-plus" class="raise-step" aria-label="Increase raise">+</button></div>` : '';
+      <div class="raise-tuner"><div class="raise-readout">${openingBet ? 'Bet' : 'Raise to'}<strong id="raise-readout">${formatChips(minRaise)} · ${bbLabel(minRaise)}</strong></div><button type="button" id="raise-minus" class="raise-step" aria-label="Decrease raise">−</button><input id="raise-amount" class="raise-slider" type="range" min="${minRaise}" max="${maxRaise}" step="1" value="${minRaise}" aria-label="Raise amount" /><button type="button" id="raise-plus" class="raise-step" aria-label="Increase raise">+</button></div>` : '';
     const aggressiveButton = minRaise ? `<button data-action="raise" class="poker-action ${openingBet ? 'action-bet' : 'action-raise'}">${openingBet ? 'Bet' : 'Raise to'}<small id="raise-button-label">${formatChips(minRaise)} · ${bbLabel(minRaise)}</small></button>` : '<button class="poker-action action-raise opacity-40" disabled>Raise<small>Unavailable</small></button>';
     return `${solo ? '<p class="mb-2 text-center text-xs text-accent-alt">' + (solo.lastMove ? esc(solo.lastMove) + ' · ' : '') + 'Your turn</p>' : ''}<div class="action-deck">${raiseControls}<div class="main-actions ${openingBet ? 'two-actions' : ''}">${openingBet ? '' : '<button data-action="fold" class="poker-action action-fold">Fold<small>Give up this hand</small></button>'}${middleAction}${aggressiveButton}</div></div>`;
   }
@@ -877,6 +878,8 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
       if (!raiseInput || !snapshot) return;
       const amount = Number(raiseInput.value); const bb = snapshot.game?.bigBlind || snapshot.lobby.settings.bigBlind;
       const label = `${formatChips(amount)} · ${(amount / bb).toFixed(amount % bb === 0 ? 0 : 1)} BB`;
+      document.querySelectorAll<HTMLElement>('[data-raise-preset]').forEach(el =>
+        el.setAttribute('aria-pressed', String(Number(el.dataset.raisePreset) === amount)));
       document.getElementById('raise-readout')!.textContent = label;
       document.getElementById('raise-button-label')!.textContent = label;
     };
