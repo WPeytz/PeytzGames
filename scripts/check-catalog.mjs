@@ -6,8 +6,9 @@ const home = readFileSync('dist/index.html', 'utf8')
 const grid = home.split('id="games"')[1].split('</section>')[0]
 const links = [...grid.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(m => m[1])
 assert.deepEqual(links, [
+  '/play/blocks', '/play/chess-lab',
   '/play/worldforge', '/poker/', '/play/quickmind', '/play/labyrinth-escape',
-  '/play/worldeater', '/play/gravityflipper', '/play/blocks', '/games/liferunner/',
+  '/play/worldeater', '/play/gravityflipper', '/games/liferunner/',
   '/play/lastnamelegacy', '/play/liftoffjump',
 ])
 for (const path of links) assert.ok(existsSync('dist' + path + '/index.html'), path)
@@ -26,4 +27,4 @@ for (const slug of ['worldforge', 'quickmind', 'blocks']) {
     assert.ok(existsSync((asset.startsWith('/') ? 'dist' : base) + asset), asset)
   }
 }
-console.log('Catalog verified: 10 games, hidden routes excluded, game links and assets present.')
+console.log('Catalog verified: 11 games, hidden routes excluded, game links and assets present.')
