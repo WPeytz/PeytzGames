@@ -129,6 +129,11 @@ select{display:block;width:100%;margin-top:7px;padding:10px 6px;border-radius:8p
  .king-fx strong{transform:translate(-50%,-50%);animation-timing-function:steps(1,end);animation-name:quiet}
 }
 @keyframes quiet{to{opacity:0}}
+#pending{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;margin-bottom:12px;border-radius:10px;background:#423325;color:#ffd2a1;font-size:13px;font-weight:650}
+#cancelMove{font-size:12px;padding:6px 9px;background:#31261d;border-color:#805c3c}
+#board .sq.premove-source{background:#ffbf7f}
+#board .sq.premove-target:after{background-color:#ae550488}
+#board .sq.premove-target.capture:after{background:transparent;border-color:#ae5504aa}
 </style>
 <main>
 <header><h1><span id="logo"></span>Chess Lab</h1><nav aria-label="Mode"><button id="puzzles" aria-pressed="false">Puzzles</button><button id="versus" class="active" aria-pressed="true">Play vs Bot</button></nav></header>
@@ -152,6 +157,7 @@ select{display:block;width:100%;margin-top:7px;padding:10px 6px;border-radius:8p
 <span id="cursor"></span>
 <button id="forwardMove" aria-label="Next move" title="Next move (→)">→</button>
 <button id="latest" title="Latest position (Esc)">Latest</button></div>
+<div id="pending" hidden><span id="pendingMove" role="status"></span><button id="cancelMove" title="Cancel premove (Esc)">Cancel</button></div>
 <div class="actions" id="botActions" hidden><button id="undo">Undo move</button><button id="resign">Resign</button></div>
 </article>
 <article id="setup" hidden>
@@ -1592,6 +1598,20 @@ export const Chess = function (fen) {
 
   return {
     computerMove,
+    // Legal destinations in at least one possible continuation. Recheck the
+    // actual position before playing, including pins, en passant and castling.
+    premoveTargets(color,from){
+      const targets=new Set()
+      function collect(){
+        for(const m of generate_moves({square:from}))targets.add(algebraic(m.to))
+      }
+      if(turn===color)collect()
+      else for(const reply of generate_moves()){
+        make_move(reply)
+        try{collect()}finally{undo_move()}
+      }
+      return targets
+    },
     /***************************************************************************
      * PUBLIC API
      **************************************************************************/
@@ -2407,7 +2427,7 @@ const board=$('board')
 const square=s=>board.querySelector('[data-square="'+s+'"]')
 const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 let audio,busy=false,drag=null
-let replying=false,queuedDrag=null
+let replying=false,premove=null
 function unlock(){
  if(record.mute||!window.AudioContext)return
  try{
@@ -2494,7 +2514,7 @@ function dropSquare(e,d){
  const name=(c,r)=>'abcdefgh'[flipped?7-c:c]+(flipped?r+1:8-r)
  const inside=file>=0&&file<8&&row>=0&&row<8
  const direct=inside?name(file,row):null
- if(d.waiting||direct===d.from||d.targets.has(direct))return direct
+ if(direct===d.from||d.targets.has(direct))return direct
  // Only assist a narrow miss if there is exactly one nearby legal square.
  const pad=Math.min(d.touch?10:5,rect.width/64)*8/rect.width
  let near=null
@@ -2522,6 +2542,7 @@ function trackDrag(e){
   document.body.append(d.ghost)
   svg.style.opacity=.16
   board.classList.add('dragging')
+  if(d.waiting)paintSelection(null)
   if(selected&&selected!==d.from){
    square(selected).classList.remove('selected')
    for(const m of legal)if(m.from===selected)square(m.to).classList.remove('dot','capture')
@@ -2539,7 +2560,7 @@ function trackDrag(e){
  if(target!==d.to){
   d.hover?.classList.remove('target')
   d.to=target
-  d.hover=target&&target!==d.from&&(d.waiting||d.targets.has(target))?square(target):null
+  d.hover=target&&target!==d.from&&d.targets.has(target)?square(target):null
   d.hover?.classList.add('target')
  }
 }
@@ -2552,16 +2573,55 @@ board.onpointerdown=e=>{
  const from=e.target.closest('.sq')?.dataset.square
  if(!from||game.get(from)?.color!==player)return
  e.preventDefault()
- if(queuedDrag)clearQueued()
- const targets=new Set(replying?[]:legal.filter(m=>m.from===from).map(m=>m.to))
+ if(premove)clearQueued()
+ const targets=replying?game.premoveTargets(player,from):new Set(legal.filter(m=>m.from===from).map(m=>m.to))
  drag={from,targets,waiting:replying,id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'}
  try{board.setPointerCapture(e.pointerId)}catch{} // Window listeners handle missing capture.
  lock(true)
 }
 board.onpointermove=trackDrag
+function paintSelection(from){
+ selected=from
+ const targets=from?game.premoveTargets(player,from):new Set()
+ for(const cell of board.querySelectorAll('.sq')){
+  const s=cell.dataset.square
+  cell.classList.remove('selected','dot','capture','premove-source','premove-target')
+  if(s===from)cell.classList.add('premove-source')
+  if(targets.has(s)){
+   cell.classList.add('dot','premove-target')
+   if(game.get(s))cell.classList.add('capture')
+  }
+ }
+}
+function queueMove(from,to){
+ clearQueued()
+ paintSelection(null)
+ if(!from||game.get(from)?.color!==player||!game.premoveTargets(player,from).has(to))return
+ premove={from,to}
+ previewQueued()
+}
+function tapAhead(s){
+ if(!replying||finished||replay||drag)return
+ const from=selected
+ clearQueued()
+ if(game.get(s)?.color===player)paintSelection(from===s?null:s)
+ else if(from)queueMove(from,s)
+}
+function cancelPremove(){
+ clearQueued()
+ if(replying&&selected)paintSelection(null)
+}
+$('cancelMove').onclick=cancelPremove
+board.oncontextmenu=e=>{
+ if(!premove&&!drag&&!(replying&&selected))return
+ e.preventDefault()
+ cancelGrab()
+}
 function previewQueued(){
- if(!queuedDrag)return
- const {from,to}=queuedDrag
+ if(!premove)return
+ const {from,to}=premove
+ $('pendingMove').textContent='Premove '+from+' → '+to
+ $('pending').hidden=false
  if(game.get(from)?.color!==player)return
  const src=square(from),dest=square(to)
  const preview=src.querySelector('svg').cloneNode(true)
@@ -2570,14 +2630,15 @@ function previewQueued(){
  src.classList.add('queued-source')
  dest.classList.add('queued')
  dest.append(preview)
- queuedDrag.preview=preview
+ premove.preview=preview
 }
 function clearQueued(){
- if(!queuedDrag)return
- queuedDrag.preview?.remove()
- square(queuedDrag.from)?.classList.remove('queued-source')
- square(queuedDrag.to)?.classList.remove('queued')
- queuedDrag=null
+ if(!premove)return
+ $('pending').hidden=true
+ premove.preview?.remove()
+ square(premove.from)?.classList.remove('queued-source')
+ square(premove.to)?.classList.remove('queued')
+ premove=null
 }
 function refreshGrab(){
  if(!drag?.ghost)return
@@ -2589,7 +2650,7 @@ function refreshGrab(){
   square(s).classList.add('dot')
   if(game.get(s))square(s).classList.add('capture')
  }
- d.hover=d.to&&d.to!==d.from&&(d.waiting||d.targets.has(d.to))?square(d.to):null
+ d.hover=d.to&&d.to!==d.from&&d.targets.has(d.to)?square(d.to):null
  d.hover?.classList.add('target')
 }
 function release(e,cancel=false){
@@ -2614,10 +2675,8 @@ function release(e,cancel=false){
   const svg=src.querySelector('svg')
   if(svg)svg.style.opacity=''
   d.hover?.classList.remove('target')
-  if(!cancel&&to&&to!==d.from&&game.get(d.from)?.color===player){
-   queuedDrag={from:d.from,to}
-   previewQueued()
-  }
+  if(!cancel&&to===d.from&&!d.ghost)tapAhead(d.from)
+  else if(!cancel&&to&&to!==d.from)queueMove(d.from,to)
   return
  }
  lock(false)
@@ -2641,7 +2700,7 @@ function release(e,cancel=false){
 }
 board.onpointerup=e=>release(e)
 board.onlostpointercapture=board.onpointercancel=e=>release(e,true)
-function cancelGrab(){clearQueued();if(drag)release({pointerId:drag.id},true)}
+function cancelGrab(){cancelPremove();if(drag)release({pointerId:drag.id},true)}
 window.addEventListener('pointerup',e=>release(e))
 window.addEventListener('pointercancel',e=>release(e,true))
 window.addEventListener('blur',cancelGrab)
@@ -2691,11 +2750,13 @@ function draw(){
   if(!replay&&!finished&&p?.color===player)cell.className+=' own'
   cell.onclick=e=>{
    if(e?.detail>0&&p?.color===player)return // Already handled by pointerup.
+   if(replying)return tapAhead(s)
    if(!busy&&!drag)return choose(s)
   }
   cells.push(cell)
  }
  $('board').replaceChildren(...cells)
+ if(replying&&selected&&!drag)paintSelection(selected)
  refreshGrab()
  previewQueued()
  const list=replay?replay.moves.map(m=>m.san):game.history()
@@ -2957,7 +3018,7 @@ function showMatch(persist=true){
  $('side').textContent='You play '+(player==='w'?'White':'Black')
  $('goal').textContent=match.resigned?'You resigned':checkmate?(mine?'Bot wins':'You win!'):drawReason?'Draw':mine?'Your move':'Thinking…'
  message(match.resigned?'The bot wins by resignation.':checkmate?'Checkmate in '+Math.ceil(history.length/2)+' moves.':drawReason||
-  (mine?(game.in_check()?'You’re in check. Find a legal reply.':history.length?'The bot played '+history.at(-1)+'. '+side+' to move.':'Select or drag a piece to begin.'):'The bot is choosing a move.'),
+  (mine?(game.in_check()?'You’re in check. Find a legal reply.':history.length?'The bot played '+history.at(-1)+'. '+side+' to move.':'Select or drag a piece to begin.'):'Drag or tap a piece and its destination to premove.'),
   checkmate&&!mine?'good':!finished&&mine&&game.in_check()?'bad':'')
  $('undo').disabled=busy||history.length<1+(player==='b'?1:0)||match.resigned
  $('resign').disabled=busy||finished
@@ -2980,6 +3041,10 @@ async function botTurn(move,dropped=false){
   if(move&&finished&&game.in_checkmate())sound('mate')
  }finally{
   replying=false
+  if(selected&&!drag){
+   if(finished||game.get(selected)?.color!==player)selected=null
+   draw()
+  }
   if(drag?.waiting){
    if(finished||game.get(drag.from)?.color!==player)cancelGrab()
    else{
@@ -2993,14 +3058,14 @@ async function botTurn(move,dropped=false){
   $('resign').disabled=finished
  }
  // Revalidate against the actual reply, including captures, pins and check.
- const queued=queuedDrag
+ const queued=premove
  clearQueued()
  if(queued&&!finished&&game.turn()===player){
   if(legal.some(m=>m.from===queued.from&&m.to===queued.to)){
    selected=queued.from
    return choose(queued.to,true)
   }
-  message('That move is no longer legal. '+(game.in_check()?'You’re in check.':'Choose another move.'),'bad')
+  message('Premove cancelled. '+(game.in_check()?'You’re in check.':'Choose another move.'),'bad')
  }
 }
 $('undo').onclick=()=>{
