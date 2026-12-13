@@ -106,9 +106,28 @@ select{display:block;width:100%;margin-top:7px;padding:10px 6px;border-radius:8p
 @media(min-width:781px){
  :fullscreen main{max-width:clamp(780px,calc(100svh + 152px),1200px)}
 }
+.arena{position:relative;align-self:start;min-width:0}
+#effect{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:13px;z-index:5;container-type:inline-size}
+.sq.checked:not(.selected){background:radial-gradient(circle,#ffbc88 0%,#ed604b 56%,#b53532 100%)}
+.sq.mated{box-shadow:inset 0 0 0 3px #ffd579}
+.king-fx{position:absolute;inset:0;--accent:#ff5945;--duration:540ms}
+.king-fx.mate{--accent:#ffd47d;--duration:1060ms}
+.king-fx i{position:absolute;left:var(--x);top:var(--y);width:11%;aspect-ratio:1;border:3px solid var(--accent);border-radius:50%;box-shadow:0 0 12px var(--accent),inset 0 0 8px var(--accent);animation:ripple var(--duration) ease-out both}
+.king-fx i+i{animation-delay:85ms;animation-duration:calc(var(--duration) - 85ms)}
+.king-fx strong{position:absolute;top:var(--edge);left:50%;white-space:nowrap;color:#fff;background:#291816f5;border:1px solid var(--accent);border-radius:999px;font:bold clamp(12px,2.4cqw,20px) system-ui;letter-spacing:.08em;padding:.35em 1em;box-shadow:0 5px 16px #0004;animation:announce var(--duration) both}
+.king-fx.mate strong{background:#171d20f7;color:var(--accent);font-size:clamp(15px,3.8cqw,32px);letter-spacing:.12em;padding:.45em 1.15em}
+.king-fx.mate:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 4px var(--accent),inset 0 0 42px #ffcd6177;animation:gold 1s both}
+@keyframes ripple{from{transform:translate(-50%,-50%) scale(.6);opacity:1}to{transform:translate(-50%,-50%) scale(2.6);opacity:0}}
+@keyframes announce{0%{opacity:0;transform:translate(-50%,-30%) scale(.82)}20%,78%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-68%)}}
+@keyframes gold{0%,100%{opacity:0}25%,55%{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ .king-fx i,.king-fx.mate:after{display:none}
+ .king-fx strong{transform:translate(-50%,-50%);animation-timing-function:steps(1,end);animation-name:quiet}
+}
+@keyframes quiet{to{opacity:0}}
 </style>
 <main>
-<header><h1><span id="logo"></span>Chess Lab</h1><nav aria-label="Mode"><button id="puzzles" class="active" aria-pressed="true">Puzzles</button><button id="versus" aria-pressed="false">Play vs Bot</button></nav></header>
+<header><h1><span id="logo"></span>Chess Lab</h1><nav aria-label="Mode"><button id="puzzles" aria-pressed="false">Puzzles</button><button id="versus" class="active" aria-pressed="true">Play vs Bot</button></nav></header>
 <div id="training"><nav aria-label="Mate difficulty"><button id="easy">Mate in 1</button><button id="hard">Mate in 2</button></nav>
 <nav id="phases" aria-label="Game phase">
 <button id="opening">Opening <span></span></button>
@@ -116,7 +135,7 @@ select{display:block;width:100%;margin-top:7px;padding:10px 6px;border-radius:8p
 <button id="endgame">Endgame <span></span></button>
 </nav></div>
 <section>
-<div id="board" aria-label="Chessboard"></div>
+<div class="arena"><div id="board" aria-label="Chessboard"></div><div id="effect" role="status" aria-live="polite"></div></div>
 <aside>
 <article>
 <div class="row"><small id="number"></small><button id="sound" aria-label="Sound effects"></button><button id="flip">⇅ &nbsp; Flip</button></div>
@@ -2430,6 +2449,22 @@ async function animate(el,frames,duration){
  await el.animate(frames,{duration,easing:'cubic-bezier(.22,.75,.3,1)'}).finished.catch(()=>{})
 }
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+let effectPosition=''
+function announceCheck(){
+ if(!game.in_check())return
+ const mate=game.in_checkmate()
+ const king=board.querySelector('.checked')
+ if(!king)return
+ const s=king.dataset.square
+ const file=s.charCodeAt(0)-97,rank=8-Number(s[1])
+ const x=flipped?7-file:file,y=flipped?7-rank:rank
+ const fx=document.createElement('div')
+ fx.className=mate?'king-fx mate':'king-fx'
+ fx.style.cssText='--x:'+((x+.5)*12.5)+'%;--y:'+((y+.5)*12.5)+'%;--edge:'+(y<4?85:15)+'%'
+ fx.innerHTML='<i></i><i></i><strong>'+(mate?'CHECKMATE':'CHECK')+'</strong>'
+ effectPosition=game.fen()+flipped
+ $('effect').replaceChildren(fx)
+}
 async function movePiece(move,dropped){
  const m=game.move(move)
  last=[m.from,m.to]
@@ -2440,6 +2475,7 @@ async function movePiece(move,dropped){
  await animate(svg,dropped?[{transform:'scale(1.13)'},{transform:'scale(1)'}]:
   [{transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px)'},{transform:'translate(0,0)'}],dropped?105:225)
  dest.style.zIndex=''
+ announceCheck()
  sound(m.captured?'capture':'move')
  return m
 }
@@ -2568,6 +2604,11 @@ function message(str,cls=''){
 }
 function draw(){
  const view=replay?.board||game,highlight=replay?.last||last
+ if(effectPosition&&(replay||effectPosition!==view.fen()+flipped)){
+  $('effect').replaceChildren()
+  effectPosition=''
+ }
+ const checked=view.in_check(),mated=checked&&view.in_checkmate()
  board.className=replay?'readonly':''
  const cells=[]
  for(let i=0;i<64;i++){
@@ -2576,6 +2617,7 @@ function draw(){
   cell.dataset.square=s
   cell.setAttribute('aria-label',s+(p?' '+(p.color==='w'?'white ':'black ')+names[p.type]:''))
   cell.className='sq'+((i%8+(i>>3))%2?' dark':'')+(highlight.includes(s)?' last':'')+(selected===s?' selected':'')
+  if(checked&&p?.type==='k'&&p.color===view.turn())cell.className+=mated?' checked mated':' checked'
   if(selected&&legal.some(m=>m.from===selected&&m.to===s))cell.className+=p?' dot capture':' dot'
   cell.innerHTML=(i%8===0?'<b>'+s[1]+'</b>':'')+(i>=56?'<i>'+s[0]+'</i>':'')+(p?piece(p.type,p.color==='w'):'')
   if(!replay&&!finished&&p?.color===player)cell.className+=' own'
@@ -2692,7 +2734,7 @@ async function sequence(m,reveal,dropped){
  }
  await movePiece(m,dropped)
  if(result.reply){
-  await wait(reveal?560:270)
+  await wait(reveal?650:550)
   const reply=await movePiece(result.reply,false)
   remaining=1;legal=game.moves({verbose:true});solution=null;hints=0
   $('goal').textContent='Mate in 1'
@@ -2859,11 +2901,11 @@ async function botTurn(move,dropped=false){
   showMatch()
   if(!finished&&game.turn()!==player){
    const engine=new Chess(game.fen())
-   const [reply]=await Promise.all([engine.computerMove(levels.indexOf(match.level)),wait(380)])
+   const [reply]=await Promise.all([engine.computerMove(levels.indexOf(match.level)),wait(game.in_check()?550:380)])
    await movePiece(reply,false)
    showMatch()
   }
-  if(finished&&game.in_checkmate())sound('mate')
+  if(move&&finished&&game.in_checkmate())sound('mate')
  }finally{
   lock(false)
   $('undo').disabled=match.resigned||game.history().length<1+(player==='b'?1:0)
@@ -2941,6 +2983,7 @@ $('backMove').onclick=()=>stepHistory(-1)
 $('forwardMove').onclick=()=>stepHistory(1)
 $('latest').onclick=()=>stepHistory(Infinity)
 start(index())
+await $('versus').onclick()
 if(parent!==window)new ResizeObserver(()=>parent.postMessage({type:'embed:height',height:document.querySelector('main').offsetHeight},"*")).observe(document.querySelector('main'))
 </script>
 </html>
