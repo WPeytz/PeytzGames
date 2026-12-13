@@ -58,6 +58,7 @@ dialog::backdrop{background:#0008}
 @media(max-width:780px){
 main{width:100%;max-width:760px;padding:8px 0}header,#training{margin-inline:5px}section{display:block}header{margin-bottom:10px}h1{font-size:19px;gap:5px}.logo{width:29px}nav button{font-size:12px;padding:8px}article{padding:14px}aside{margin-top:10px;gap:10px}h2{font-size:22px;margin:5px 0}#side{float:right;margin-top:-29px;font-size:13px}#msg{min-height:42px;margin:6px 0;font-size:14px}#moves:empty{display:none}#moves{margin-bottom:4px}button{padding:10px}}
 
+#board .sq.queued{background:#eeb77b;box-shadow:inset 0 0 0 3px #cf8038}
 .sq.own{cursor:grab;touch-action:none;-webkit-touch-callout:none}
 #board.dragging .sq{cursor:grabbing}
 #board.dragging .sq:not(.target):hover{box-shadow:none}
@@ -2403,6 +2404,7 @@ const board=$('board')
 const square=s=>board.querySelector('[data-square="'+s+'"]')
 const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 let audio,busy=false,drag=null
+let replying=false,queuedDrag=null
 function unlock(){
  if(record.mute||!window.AudioContext)return
  try{
@@ -2489,7 +2491,7 @@ function dropSquare(e,d){
  const name=(c,r)=>'abcdefgh'[flipped?7-c:c]+(flipped?r+1:8-r)
  const inside=file>=0&&file<8&&row>=0&&row<8
  const direct=inside?name(file,row):null
- if(direct===d.from||d.targets.has(direct))return direct
+ if(d.waiting||direct===d.from||d.targets.has(direct))return direct
  // Only assist a narrow miss if there is exactly one nearby legal square.
  const pad=Math.min(d.touch?10:5,rect.width/64)*8/rect.width
  let near=null
@@ -2534,22 +2536,44 @@ function trackDrag(e){
  if(target!==d.to){
   d.hover?.classList.remove('target')
   d.to=target
-  d.hover=d.targets.has(target)?square(target):null
+  d.hover=target&&target!==d.from&&(d.waiting||d.targets.has(target))?square(target):null
   d.hover?.classList.add('target')
  }
 }
 board.ondragstart=e=>e.preventDefault()
 board.onpointerdown=e=>{
- if(replay||busy||finished||drag||e.button!==0||!e.isPrimary)return
+ if(e.button!==0||!e.isPrimary)return
+ // A fresh press recovers from a release lost outside the iframe.
+ if(drag&&drag.id===e.pointerId)cancelGrab()
+ if(replay||(busy&&!replying)||finished||drag)return
  const from=e.target.closest('.sq')?.dataset.square
  if(!from||game.get(from)?.color!==player)return
  e.preventDefault()
- const targets=new Set(legal.filter(m=>m.from===from).map(m=>m.to))
- drag={from,targets,id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'}
+ if(queuedDrag)clearQueued()
+ const targets=new Set(replying?[]:legal.filter(m=>m.from===from).map(m=>m.to))
+ drag={from,targets,waiting:replying,id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'}
  try{board.setPointerCapture(e.pointerId)}catch{} // Window listeners handle missing capture.
  lock(true)
 }
 board.onpointermove=trackDrag
+function clearQueued(){
+ if(!queuedDrag)return
+ for(const s of [queuedDrag.from,queuedDrag.to])square(s)?.classList.remove('queued')
+ queuedDrag=null
+}
+function refreshGrab(){
+ if(!drag?.ghost)return
+ const d=drag,src=square(d.from)
+ board.classList.add('dragging')
+ src.classList.add('selected')
+ if(game.get(d.from)?.color===player)src.querySelector('svg').style.opacity=.16
+ for(const s of d.targets){
+  square(s).classList.add('dot')
+  if(game.get(s))square(s).classList.add('capture')
+ }
+ d.hover=d.to&&d.to!==d.from&&(d.waiting||d.targets.has(d.to))?square(d.to):null
+ d.hover?.classList.add('target')
+}
 function release(e,cancel=false){
  const d=drag
  if(!d||d.id!==e.pointerId)return
@@ -2558,6 +2582,18 @@ function release(e,cancel=false){
  if(board.hasPointerCapture(d.id))board.releasePointerCapture(d.id)
  d.ghost?.remove()
  board.classList.remove('dragging')
+ if(d.waiting){
+  const src=square(d.from)
+  src.classList.remove('selected')
+  const svg=src.querySelector('svg')
+  if(svg)svg.style.opacity=''
+  d.hover?.classList.remove('target')
+  if(!cancel&&to&&to!==d.from&&game.get(d.from)?.color===player){
+   queuedDrag={from:d.from,to}
+   for(const s of [d.from,to])square(s).classList.add('queued')
+  }
+  return
+ }
  lock(false)
  if(cancel){if(d.ghost)draw();return}
  if(d.targets.has(to)){
@@ -2579,10 +2615,16 @@ function release(e,cancel=false){
 }
 board.onpointerup=e=>release(e)
 board.onlostpointercapture=board.onpointercancel=e=>release(e,true)
-function cancelGrab(){if(drag)release({pointerId:drag.id},true)}
+function cancelGrab(){clearQueued();if(drag)release({pointerId:drag.id},true)}
 window.addEventListener('pointerup',e=>release(e))
 window.addEventListener('pointercancel',e=>release(e,true))
 window.addEventListener('blur',cancelGrab)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cancelGrab()})
+window.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ if(e.pointerType==='mouse'&&e.buttons===0){cancelGrab();return}
+ if(!board.contains(e.target))trackDrag(e)
+})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGrab()})
 function update(){
  record.mode=mode
@@ -2628,6 +2670,8 @@ function draw(){
   cells.push(cell)
  }
  $('board').replaceChildren(...cells)
+ refreshGrab()
+ if(queuedDrag)for(const s of [queuedDrag.from,queuedDrag.to])square(s).classList.add('queued')
  const list=replay?replay.moves.map(m=>m.san):game.history()
  if(!versus){$('moves').textContent=list.join('   ·   ');return}
  const at=replay?.at??list.length
@@ -2727,9 +2771,8 @@ async function sequence(m,reveal,dropped){
   src.style.zIndex=3
   const forward={transform:'translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px)'}
   const back={transform:'translate(0,0)'}
-  await Promise.all([animate(src.querySelector('svg'),dropped?[forward,back]:[back,forward,back],dropped?200:370),
-   animate(dest,[{backgroundColor:'#ed8569'},{backgroundColor:'#ed856900'}],350)])
-  src.style.zIndex=''
+  void Promise.all([animate(src.querySelector('svg'),dropped?[forward,back]:[back,forward,back],dropped?200:370),
+   animate(dest,[{backgroundColor:'#ed8569'},{backgroundColor:'#ed856900'}],350)]).then(()=>{src.style.zIndex=''})
   return
  }
  await movePiece(m,dropped)
@@ -2896,6 +2939,7 @@ function showMatch(persist=true){
  if(persist)saveMatch()
 }
 async function botTurn(move,dropped=false){
+ replying=true
  lock(true)
  selected=null
  try{
@@ -2909,9 +2953,28 @@ async function botTurn(move,dropped=false){
   }
   if(move&&finished&&game.in_checkmate())sound('mate')
  }finally{
-  lock(false)
+  replying=false
+  if(drag?.waiting){
+   if(finished||game.get(drag.from)?.color!==player)cancelGrab()
+   else{
+    drag.waiting=false
+    drag.targets=new Set(legal.filter(m=>m.from===drag.from).map(m=>m.to))
+    refreshGrab()
+   }
+  }
+  lock(!!drag)
   $('undo').disabled=match.resigned||game.history().length<1+(player==='b'?1:0)
   $('resign').disabled=finished
+ }
+ // Revalidate against the actual reply, including captures, pins and check.
+ const queued=queuedDrag
+ clearQueued()
+ if(queued&&!finished&&game.turn()===player){
+  if(legal.some(m=>m.from===queued.from&&m.to===queued.to)){
+   selected=queued.from
+   return choose(queued.to,true)
+  }
+  message('That move is no longer legal. '+(game.in_check()?'You’re in check.':'Choose another move.'),'bad')
  }
 }
 $('undo').onclick=()=>{
