@@ -2819,7 +2819,9 @@ function restoreMatch(){
   if(!data||!['w','b'].includes(data.color)||!levels.includes(data.level))return
   const saved=new Chess()
   for(const san of data.moves)if(!saved.move(san))return
-  match={game:saved,color:data.color,level:data.level,resigned:!!data.resigned}
+  // Keep the finished board available for replay until the next page load.
+  if(data.resigned||saved.game_over())saved.reset()
+  match={game:saved,color:data.color,level:data.level,resigned:false}
  }catch{}
 }
 function switchView(bot){
