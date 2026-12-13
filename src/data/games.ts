@@ -40,6 +40,18 @@ export type Game = {
 
 export const GAMES: Game[] = [
   {
+    slug: 'blocks',
+    title: 'Blocks',
+    tagline: 'An original falling-block puzzle. How long can you survive?',
+    url: 'https://peytzgames.com/games/blocks/',
+    embed: true,
+    year: 2026,
+    status: 'live',
+    controls: 'Click the board, then use the arrow keys.',
+    leaderboard: true,
+    thumbnail: '/thumbs/blocks.svg',
+  },
+  {
     slug: 'chess-lab',
     thumbnail: '/thumbs/chess-lab.webp',
     title: 'Chess Lab',
@@ -143,18 +155,6 @@ export const GAMES: Game[] = [
     thumbnail: '/thumbs/gravityflipper.svg',
     leaderboard: true,
     scoreKind: 'time',
-  },
-  {
-    slug: 'blocks',
-    title: 'Blocks',
-    tagline: 'An original falling-block puzzle. How long can you survive?',
-    url: 'https://peytzgames.com/games/blocks/',
-    embed: true,
-    year: 2026,
-    status: 'live',
-    controls: 'Click the board, then use the arrow keys.',
-    leaderboard: true,
-    thumbnail: '/thumbs/blocks.svg',
   },
   {
     slug: 'liferunner',
