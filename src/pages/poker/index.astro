@@ -113,16 +113,6 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
   @keyframes card-deal { from { opacity: 0; transform: translate3d(0,-110px,0) rotate(-12deg) scale(.45); } 70% { opacity: 1; } to { opacity: 1; transform: translate3d(0,0,0) rotate(0) scale(1); } }
   @keyframes card-reveal { from { opacity: 0; transform: perspective(500px) rotateY(90deg) scale(.82); } 55% { opacity: 1; } to { opacity: 1; transform: perspective(500px) rotateY(0) scale(1); } }
   @keyframes card-fold-away { to { opacity: 0; transform: translate3d(0,-120px,0) rotate(18deg) scale(.5); } }
-  .chip-rack { display: flex; min-height: 39px; flex: 0 0 auto; align-items: flex-end; gap: 2px; filter: drop-shadow(0 5px 5px rgb(0 0 0 / .45)); }
-  .denom-stack { position: relative; width: 27px; height: 57px; flex: 0 0 auto; }
-  .poker-chip { position: absolute; left: 0; display: grid; width: 27px; height: 10px; place-items: center; border: 2px dashed rgb(255 255 255 / .78); border-radius: 50%; box-shadow: inset 0 2px rgb(255 255 255 / .28), 0 2px 0 rgb(0 0 0 / .38); font-family: Geist Variable, sans-serif; font-size: 6px; font-style: normal; font-weight: 800; line-height: 1; }
-  .poker-chip.denom-1 { border-color: #475569; background: #f8fafc; color: #0f172a; }
-  .poker-chip.denom-5 { background: #dc2626; color: white; }
-  .poker-chip.denom-25 { background: #16a34a; color: white; }
-  .poker-chip.denom-100 { background: #17191f; color: white; }
-  .poker-chip.denom-500 { background: #7c3aed; color: white; }
-  .poker-chip.denom-1000 { border-color: #713f12; background: #facc15; color: #1c1917; }
-  .chip-top-label { padding-top: 1px; }
   /* The lounge */
   #poker-landing,.game-room { --gold:#f3d292; --ink:#091714; color:#f6f1df; }
   #poker-landing { max-width:1200px; padding-block:clamp(20px,7vh,88px); }
@@ -173,7 +163,7 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
   .table-hud { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 18px; font-size:12px; text-transform:capitalize; }
   .table-hud > span:first-child,#turn-clock:empty { display:none; }
   .card-face-select { color:#d5e0d9; background:#112620; padding:4px 8px; border:1px solid #ffffff24; border-radius:7px; }
-  .poker-table { position:relative; isolation:isolate; width:min(80vw,1180px); height:clamp(345px,calc(100dvh - 425px),620px); margin:80px 0 104px; border-radius:48% / 49%; background:radial-gradient(ellipse,#197354 0%,#105a45 45%,#073829 90%); box-shadow:inset 0 0 50px #001b16,0 0 0 2px #c5a15e,0 0 0 5px #19170e,0 0 0 6px #74582f,0 0 0 19px #24231f,0 0 0 21px #524332,0 0 0 23px #171815,0 11px 0 22px #090b09,0 34px 46px 18px #0009; }
+  .poker-table { position:relative; isolation:isolate; width:min(80vw,1180px); height:clamp(345px,calc(100dvh - 425px),620px); margin:89px 0 104px; border-radius:48% / 49%; background:radial-gradient(ellipse,#197354 0%,#105a45 45%,#073829 90%); box-shadow:inset 0 0 50px #001b16,0 0 0 2px #c5a15e,0 0 0 5px #19170e,0 0 0 6px #74582f,0 0 0 19px #24231f,0 0 0 21px #524332,0 0 0 23px #171815,0 11px 0 22px #090b09,0 34px 46px 18px #0009; }
   .poker-table::before { opacity:.55; }
   .poker-table::after { content:""; position:absolute; inset:7% 5%; border-radius:inherit; border:1px solid #ffe4a443; box-shadow:0 0 0 4px #0b34252b,inset 0 0 0 4px #0b34252b; z-index:-1; }
   .board-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; }
@@ -182,12 +172,9 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
   .community-slot { display:grid; place-items:center; flex:none; width:88px; height:124px; border-radius:10px; border:1px solid #fff4bf3a; box-shadow:inset 0 3px 14px #001a1233; background:#022e241c; }
   .community-slot::after { content:'♠'; font:32px Georgia; color:#f6ffcf19; }
   .board-center > .flex { zoom:1.08; }
-  .pot-display { display:inline-flex; align-items:center; gap:12px; height:40px; margin-top:12px; padding:0 18px; color:#fff0c8; border-radius:28px; background:#032b22bb; border:1px solid #e6cd8345; font-weight:650; white-space:nowrap; }
-  .pot-display .chip-rack { zoom:.58; margin-top:-18px; }
-  .pot-display .denom-stack:nth-child(n+5) { display:none; }
   .poker-seat { position:absolute; transform:translate(-50%,-50%); width:clamp(124px,12vw,164px); z-index:3; }
-  .hole-card-row { height:68px; margin-bottom:-3px; }
-  .hole-card-row .playing-card { zoom:.59; rotate:-6deg; }
+  .hole-card-row { height:87px; margin-bottom:-3px; }
+  .hole-card-row .playing-card { zoom:.71; rotate:-6deg; }
   .hole-card-row .playing-card + .playing-card { rotate:6deg; }
   .is-me .hole-card-row .playing-card { zoom:1.04; }
   body .poker-table .playing-card.back { border:3px solid #f6e8cb; background:repeating-linear-gradient(45deg,transparent 0 6px,#ffdda044 6px 7px),repeating-linear-gradient(-45deg,transparent 0 6px,#ffdda044 6px 7px),#642235; box-shadow:inset 0 0 0 3px #491627,inset 0 0 0 4px #dbbc7e,0 6px 12px #0005; }
@@ -199,10 +186,6 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
   .seat-panel.active::after { content:''; position:absolute; right:6px; top:-5px; width:10px; height:10px; background:#fff3b1; border-radius:50%; box-shadow:0 0 9px #ffba37; animation:breathe 1.4s infinite alternate; }
   @keyframes breathe { to { box-shadow:0 0 0 6px #ffd47126,0 0 12px #ffba37; } }
   .mini-dealer { position:absolute; left:-8px; top:-9px; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#fff3ce; color:#312311; border:2px solid #c9ab6a; font-size:11px; box-shadow:0 2px 6px #0009; }
-  .bet-tag { display:inline-block; margin-left:5px; color:#ffdb87; }
-  .bet-tag::before { content:''; display:inline-block; width:9px; height:9px; margin-right:3px; border-radius:50%; background:#b33142; border:2px dashed #ffd9a3; }
-  .bet-tag.arriving { animation:post-bet .3s ease-out; }
-  @keyframes post-bet { from { opacity:0; translate:0 -8px; } }
   #room #action-bar { width:min(940px,96%); margin:0; border:1px solid #e6c98240; border-radius:20px; background:linear-gradient(155deg,#172b25,#0a1512); box-shadow:0 12px 30px #0005,inset 0 1px #fff1; }
   .action-deck { display:grid; grid-template-columns:1fr 1.15fr; gap:12px; }
   .quick-bets,.raise-tuner,.main-actions { display:grid; gap:8px; grid-template-columns:repeat(4,minmax(0,1fr)); }
@@ -231,17 +214,15 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
     #room.game-room > header { gap:5px; padding:8px 3%; }
     .game-room #share-link,.game-room #copy-link span { display:none; }
     .table-hud { gap:5px 9px; font-size:11px; }
-    .poker-table { height:clamp(355px,calc(100dvh - 430px),540px); width:78vw; margin:60px 0 82px; box-shadow:inset 0 0 30px #02251d,0 0 0 2px #ac8952,0 0 0 11px #24231f,0 0 0 13px #625235,0 6px 0 14px #080f0e,0 20px 36px #0009; }
+    .poker-table { height:clamp(355px,calc(100dvh - 430px),540px); width:78vw; margin:69px 0 82px; box-shadow:inset 0 0 30px #02251d,0 0 0 2px #ac8952,0 0 0 11px #24231f,0 0 0 13px #625235,0 6px 0 14px #080f0e,0 20px 36px #0009; }
     .poker-seat { width:min(23vw,110px); }
     .seat-panel { padding:4px 1px; border-radius:11px; }
     .seat-panel > div { font-size:11px; }
     .seat-panel > div:last-child { font-size:10px; }
-    .hole-card-row { height:43px; }
-    .hole-card-row .playing-card { zoom:.43; }
+    .hole-card-row { height:57px; }
+    .hole-card-row .playing-card { zoom:.48; }
     .is-me .hole-card-row .playing-card { zoom:.72; }
     .board-center > .flex { zoom:.57; }
-    .pot-display { height:30px; font-size:13px; padding:0 9px; margin-top:7px; }
-    .pot-display .chip-rack { zoom:.42; }
     .felt-mark { font-size:8px; }
     .action-deck { grid-template-columns:1fr; gap:7px; }
     #room #action-bar { padding:10px; }
@@ -251,16 +232,84 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
   }
   @media(max-width:540px) {
     .board-center > .flex { zoom:.41; }
-    .pot-display .chip-rack { display:none; }
     .mini-dealer { left:-4px; width:17px; height:17px; font-size:9px; }
     .seat-panel > div:last-child { white-space:normal; line-height:12px; }
-    .bet-tag { margin-left:3px; }
     .quick-bet span { display:none; }
     .seat-panel .truncate { max-width:100%; }
   }
   @media(max-width:374px) { .board-center > .flex { zoom:.34; } .felt-mark { letter-spacing:.12em; } }
+  /* Edge inserts and concentric inlays on each layer of the stack. */
+  .chip-rack { display:inline-flex; align-items:flex-end; isolation:isolate; filter:drop-shadow(0 5px 3px #00130eba); }
+  .denom-stack { position:relative; width:1em; flex:none; height:calc(.63em + var(--rise)); }
+  .denom-stack + .denom-stack { margin-left:var(--overlap); }
+  .poker-chip { position:absolute; left:0; width:1em; height:.63em; border-radius:50%;
+    background:linear-gradient(100deg,#0007,transparent 30%,#fff2 65%,#0007),repeating-conic-gradient(var(--clay) 0deg 24deg,var(--insert) 24deg 36deg);
+    box-shadow:0 .075em 0 var(--edge),0 .09em .02em #000a,inset 0 .025em #fff7,inset 0 -.03em #0005; }
+  .poker-chip:last-child { display:grid; place-items:center; }
+  .poker-chip:last-child::before { content:""; position:absolute; inset:12%; border-radius:50%; background:linear-gradient(155deg,#fff3,transparent 68%),var(--clay); border:1px solid var(--insert); box-shadow:inset 0 0 0 2px #0002; }
+  .chip-top-label { position:relative; font:900 .24em/1 system-ui; color:var(--insert); letter-spacing:-.04em; font-style:normal; }
+  .wager { position:absolute; display:grid; justify-items:center; gap:7px; width:max-content; top:50%; transform:translateY(-50%); pointer-events:none; }
+  .wager.inward-right { left:calc(100% + 10px); }
+  .wager.inward-left { right:calc(100% + 10px); }
+  .wager .chip-rack { font-size:clamp(34px,3.3vw,49px); }
+  .wager b { color:#fff6d7; font-size:13px; font-weight:700; line-height:1.2; border-radius:20px; padding:2px 9px; background:#031d19ed; border:1px solid #fff4; box-shadow:0 2px 5px #0004; }
+  .is-me .wager b { color:#201607; background:#ffdf92; border-color:#fff4be; }
+  .is-me .wager { top:35%; }
+  .wager.arriving .chip-rack { animation:place-chips .28s ease-out; }
+  @keyframes place-chips { from { opacity:.2; transform:translateY(-12px) scale(1.13); } }
+  .pot-display { display:flex; justify-content:center; align-items:center; gap:16px; height:61px; margin-top:10px; white-space:nowrap; }
+  .pot-display .chip-rack { font-size:62px; }
+  .pot-display b { padding:5px 15px; border-radius:14px; background:#021f19d9; border:1px solid #f3d29266; box-shadow:0 4px 10px #00120755; font-size:22px; line-height:1.14; color:#fff8df; }
+  .pot-display small { display:block; font-size:10px; letter-spacing:.17em; text-transform:uppercase; color:var(--gold); }
+  .stake-line { display:flex; align-items:center; justify-content:center; gap:12px; color:#cadbd3; font-size:13px; margin:0 0 8px; }
+  .stake-line b { margin-left:4px; color:#ffe19e; font-size:15px; }
+  .stake-line span+span { border-left:1px solid #fff3; padding-left:12px; }
+  .game-room .board-center { top:46%; }
+  @media(min-width:801px) { .game-room .poker-table { min-height:490px; } }
+  @media(max-width:1200px) { .wager .chip-rack { font-size:32px; } .wager b { font-size:12px; padding:2px 5px; } }
+  @media(max-width:1050px) {
+    .wager .chip-rack { font-size:29px; }
+    .wager.inward-right { left:calc(100% + 4px); }
+    .wager.inward-left { right:calc(100% + 4px); }
+    .pot-display .chip-rack { font-size:48px; }
+    .pot-display { height:50px; }
+  }
+  @media(max-width:800px) {
+    .pot-display { height:40px; gap:9px; margin-top:7px; }
+    .pot-display .chip-rack { font-size:36px; }
+    .pot-display b { font-size:16px; padding:4px 9px; }
+    .pot-display small { font-size:8px; }
+    .stake-line { font-size:11px; gap:7px; }
+    .stake-line span+span { padding-left:7px; }
+    .stake-line b { font-size:13px; }
+    .wager .chip-rack { font-size:25px; }
+    .wager { gap:4px; }
+    .wager b { font-size:10px; }
+  }
+  @media(max-width:740px) {
+    .poker-table .wager { top:30%; }
+    .poker-table .wager.inward-right { left:calc(50% + 15px); }
+    .poker-table .wager.inward-left { right:calc(50% + 15px); }
+    .poker-table .is-me .wager { top:29%; left:calc(50% + 65px); right:auto; }
+    .poker-table .poker-seat:not(.is-me) .wager { z-index:2; }
+    .wager .chip-rack { font-size:22px; }
+    .wager b { font-size:10px; padding:1px 4px; }
+  }
+  @media(max-width:440px) {
+
+    .pot-display .chip-rack { font-size:32px; }
+    .pot-display b { font-size:15px; }
+  }
+  @media(max-width:800px) {
+    .game-room .poker-table.large-table { min-height:390px; }
+    .poker-seat:not(.is-me) .hole-card-row .playing-card + .playing-card { margin-left:-14px; }
+  }
+  @media(max-width:540px) {
+    .poker-table .is-me .wager { top:2%; left:calc(50% + 58px); }
+    .poker-table .poker-seat:not(.is-me) .wager { top:35%; }
+  }
   @media(prefers-reduced-motion:reduce) {
-    .playing-card.card-deal,.playing-card.card-reveal,.poker-seat.just-folded .hole-card-row,.seat-panel.active::after,.bet-tag.arriving { animation:none; opacity:1; }
+    .playing-card.card-deal,.playing-card.card-reveal,.poker-seat.just-folded .hole-card-row,.seat-panel.active::after,.wager.arriving .chip-rack { animation:none; opacity:1; }
   }
   @media(min-width:961px) { .lounge .max-w-2xl { max-width:54%; } }
   @media(min-width:761px) and (max-width:960px) { .lounge .sm\\:flex-row { flex-wrap:wrap; } }
@@ -268,8 +317,8 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
   .seat-panel > div:last-child { white-space:normal; line-height:13px; overflow:visible; }
   /* Reserve space between the pot and the viewer’s larger cards. */
   .is-me .hole-card-row { height:104px; }
-  .board-center { top:47%; }
-  @media(min-width:801px) { .poker-table { min-height:432px; } }
+
+
   @media(min-width:1051px) and (max-width:1140px) { .board-center > .flex { zoom:1; } }
   @media(min-width:801px) and (max-width:890px) { .board-center > .flex { zoom:.81; } }
   @media(max-width:800px) {
@@ -322,20 +371,58 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
     const center = court ? `<span class="court-art"><span class="court-letter">${c.rank}</span><span class="court-suit">${c.suit}</span></span>` : `<span>${c.suit}</span>`;
     return `<span class="playing-card ${c.red ? 'red' : ''} ${animation}" style="--card-delay:${delay}ms" aria-label="${c.rank} of ${c.suit}"><span class="card-corner"><b>${c.rank}</b><i>${c.suit}</i></span><span class="card-center">${center}</span><span class="card-corner bottom"><b>${c.rank}</b><i>${c.suit}</i></span></span>`;
   };
-  const backs = (animate = false, delay = 0) => `<span class="playing-card back ${animate ? 'card-deal' : ''}" style="--card-delay:${delay}ms"></span><span class="playing-card back -ml-7 translate-x-3 ${animate ? 'card-deal' : ''}" style="--card-delay:${delay + 85}ms"></span>`;
-  const chipStack = (amount: number) => {
-    const denominations = [1000, 500, 100, 25, 5, 1];
-    let remaining = Math.max(0, Math.floor(amount)); const stacks: string[] = [];
-    for (const denomination of denominations) {
-      let count = Math.floor(remaining / denomination); remaining %= denomination;
-      while (count > 0 && stacks.length < 4) {
-        const stackSize = Math.min(10, count); count -= stackSize;
-        const chips = Array.from({ length: stackSize }, (_, index) => `<i class="poker-chip denom-${denomination}" style="bottom:${index * 5}px">${index === stackSize - 1 ? `<span class="chip-top-label">${denomination === 1000 ? '1K' : denomination}</span>` : ''}</i>`).join('');
-        stacks.push(`<span class="denom-stack" title="${stackSize} × ${formatChips(denomination)}">${chips}</span>`);
+  const backs = (animate = false, delay = 0) => `<span class="playing-card back ${animate ? 'card-deal' : ''}" style="--card-delay:${delay}ms"></span><span class="playing-card back -ml-7 ${animate ? 'card-deal' : ''}" style="--card-delay:${delay + 85}ms"></span>`;
+  // Color up large bets while keeping every unit represented, including odd chips.
+  const chipValues: [number, string, string, string][] = [
+    [1000000,'#1f656c','#073840','#fff5ac'], [500000,'#b4316d','#601134','#fff2dd'],
+    [100000,'#3b328c','#211554','#ffea9d'], [25000,'#16899d','#0a4157','#f4faff'],
+    [5000,'#ed7431','#922f08','#fff9da'], [1000,'#ffc640','#a9520e','#422107'],
+    [500,'#8e52d3','#41217e','#fff4dc'], [100,'#252936','#0b0c11','#f2dfb6'],
+    [25,'#109964','#055138','#fff6da'], [5,'#da283d','#771427','#fff3d4'],
+    [1,'#fff6d9','#94886c','#203144'],
+  ];
+  function chipStack(amount: number, center = false) {
+    const stacks: string[] = [];
+    let left = Math.max(0, Math.floor(amount));
+    for (const [value,clay,edge,insert] of chipValues) {
+      let count = Math.floor(left / value);
+      left %= value;
+      const label = value >= 1000000 ? '1M' : value >= 1000 ? value / 1000 + 'K' : String(value);
+      while (count > 0) {
+        const height = Math.min(6, count);
+        count -= height;
+        const layers = Array.from({length:height}, (_,i) =>
+          `<i class="poker-chip" style="bottom:${i * .104}em">${i === height-1 ? `<span class="chip-top-label">${label}</span>` : ''}</i>`).join('');
+        stacks.push(`<span class="denom-stack" title="${height} × ${formatChips(value)}" style="--clay:${clay};--edge:${edge};--insert:${insert};--rise:${(height-1)*.104}em">${layers}</span>`);
       }
     }
-    return `<span class="chip-rack" aria-hidden="true">${stacks.join('')}</span>`;
-  };
+    const spacing = Math.min(.84, (center ? 1.65 : .7) / Math.max(1, stacks.length-1));
+    return `<span class="chip-rack" aria-hidden="true" style="--overlap:${spacing-1}em">${stacks.join('')}</span>`;
+  }
+
+  let handStart: number | null = null;
+  function trackStack(next: PokerSnapshot) {
+    const { game, me, lobby } = next;
+    if (!game || me.isSpectator || solo) { handStart = null; return; }
+    const key = `poker:opening:${lobby.id}:${me.id}`;
+    const hand = `${lobby.gameNumber}/${game.handNumber}`;
+    if (game.street === 'preflop') {
+      handStart = me.chips + me.currentBet;
+      try { sessionStorage.setItem(key, hand + ':' + handStart); } catch {}
+    } else {
+      handStart = null;
+      try {
+        const [saved, amount] = (sessionStorage.getItem(key) || '').split(':');
+        if (saved === hand && Number.isFinite(Number(amount))) handStart = Number(amount);
+      } catch {}
+    }
+  }
+
+  function stakeLine(me: PokerPlayer, showdown: boolean, pot: number) {
+    if (me.isSpectator) return '';
+    const paid = solo ? solo.seats[0].paid : !showdown && handStart !== null ? Math.max(0, handStart-me.chips) : null;
+    return `<div class="stake-line"><span>Your bet <b>${formatChips(me.currentBet)}</b></span>${paid === null ? '' : `<span>This hand <b>${formatChips(paid)}</b></span>`}<span>Pot <b>${formatChips(pot)}</b></span></div>`;
+  }
 
   function getAudioContext() {
     if (!soundEnabled) return null;
@@ -434,6 +521,7 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
         changedBetIds: new Set(next.players.filter(player => player.currentBet > 0 && player.currentBet !== previous?.players.find(old => old.id === player.id)?.currentBet).map(player => player.id)),
         dealerFromSeat: previous?.game && next.game && previous.game.dealerSeat !== next.game.dealerSeat ? previous.game.dealerSeat : null,
       };
+      trackStack(next);
       snapshot = next; render(); playSnapshotSounds(previous, next);
   }
 
@@ -572,10 +660,12 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
         const active = p.seat === g.actorSeat; const dealDelay = i * 45;
         const cards = p.holeCards?.length ? p.holeCards.map((value, cardIndex) => card(value, visualTransition.deal ? 'card-deal' : '', dealDelay + cardIndex * 85)).join('') : (!p.folded && snapshot!.lobby.status === 'playing' ? backs(visualTransition.deal, dealDelay) : '');
         const initials = p.nickname.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
-        return `<div class="poker-seat ${p.id === me.id ? 'is-me' : ''} ${visualTransition.foldedIds.has(p.id) ? 'just-folded' : ''}" style="left:${x}%;top:${y}%;--h:${(165 + (p.seat ?? i)*79)%360}"><div class="hole-card-row flex items-end justify-center gap-1 ${p.id === me.id ? 'scale-100' : 'scale-[.82]'}">${cards}</div><div class="seat-panel ${active ? 'active' : ''} ${p.folded ? 'opacity-50' : ''}"><span class="seat-avatar">${esc(initials)}</span><div class="truncate text-xs font-medium text-white">${p.seat === g.dealerSeat ? '<b class="mini-dealer" aria-label="Dealer">D</b>' : ''}${esc(p.nickname)}</div><div class="mt-0.5 truncate text-[11px] text-fg-muted">${p.eliminated ? 'Out' : p.allIn ? 'All in' : formatChips(p.chips)}${p.currentBet ? `<span class="bet-tag ${visualTransition.changedBetIds.has(p.id) ? 'arriving' : ''}" aria-label="Bet ${p.currentBet}">${formatChips(p.currentBet)}</span>` : ''}</div></div></div>`;
-      }).join('')}<div class="board-center"><div class="felt-mark">Peytz Poker</div><div class="flex justify-center gap-2">${g.board.map((value, index) => card(value, index >= visualTransition.revealFrom ? 'card-reveal' : '', visualTransition.slowRunout ? [0, 360, 720, 1650, 2600][index] : Math.max(0, index - visualTransition.revealFrom) * 90)).join('')}${Array.from({length: 5-g.board.length}, () => '<span class="community-slot"></span>').join('')}</div><div class="pot-display">${chipStack(g.pot)}<span>Pot ${formatChips(g.pot)}</span></div></div></div>
+        return `<div class="poker-seat ${p.id === me.id ? 'is-me' : ''} ${visualTransition.foldedIds.has(p.id) ? 'just-folded' : ''}" style="left:${x}%;top:${y}%;--h:${(165 + (p.seat ?? i)*79)%360}"><div class="hole-card-row flex items-end justify-center gap-1">${cards}</div><div class="seat-panel ${active ? 'active' : ''} ${p.folded ? 'opacity-50' : ''}"><span class="seat-avatar">${esc(initials)}</span><div class="truncate text-xs font-medium text-white">${p.seat === g.dealerSeat ? '<b class="mini-dealer" aria-label="Dealer">D</b>' : ''}${esc(p.nickname)}</div><div class="mt-0.5 truncate text-[11px] text-fg-muted">${p.eliminated ? 'Out' : p.allIn ? 'All in' : formatChips(p.chips)}</div></div>
+          ${p.currentBet && g.street !== 'showdown' ? `<div class="wager ${x <= 50 ? 'inward-right' : 'inward-left'} ${visualTransition.changedBetIds.has(p.id) ? 'arriving' : ''}" aria-label="${esc(p.nickname)} bet ${formatChips(p.currentBet)}">${chipStack(p.currentBet)}<b>${formatChips(p.currentBet)}</b></div>` : ''}
+        </div>`;
+      }).join('')}<div class="board-center"><div class="felt-mark">Peytz Poker</div><div class="flex justify-center gap-2">${g.board.map((value, index) => card(value, index >= visualTransition.revealFrom ? 'card-reveal' : '', visualTransition.slowRunout ? [0, 360, 720, 1650, 2600][index] : Math.max(0, index - visualTransition.revealFrom) * 90)).join('')}${Array.from({length: 5-g.board.length}, () => '<span class="community-slot"></span>').join('')}</div><div class="pot-display">${chipStack(g.pot, true)}<b><small>Pot</small>${formatChips(g.pot)}</b></div></div></div>
       ${g.lastResult && !solo ? `<div class="hand-result mt-3 rounded-lg border border-accent/20 bg-accent/10 px-4 py-3 text-center text-sm text-fg">${esc(g.lastResult)}</div>` : ''}
-      <div id="action-bar" class="mt-4 rounded-xl border border-border bg-bg-elevated p-4">${actionHtml(me)}</div>
+      <div id="action-bar" class="mt-4 rounded-xl border border-border bg-bg-elevated p-4">${stakeLine(me, g.street === 'showdown', g.pot)}${actionHtml(me)}</div>
     </div>`;
   }
 
