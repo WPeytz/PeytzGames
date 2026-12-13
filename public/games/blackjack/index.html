@@ -49,6 +49,16 @@ h2{font: bold 28px Georgia;color:var(--gold);margin:0}
 [hidden]{display:none!important}
 @media(max-width:540px){button{padding:0 12px;font-size:14px}.row{gap:7px}.gold{min-width:100px}#bet{min-width:98px;font-size:17px}small,.label{font-size:10px;letter-spacing:1px}.label{padding:5px 8px}.bank{font-size:17px}#intro{height:auto}#felt{justify-content:center;gap:4vh}}
 @media(prefers-reduced-motion:no-preference){.fresh{animation:deal .24s ease-out}@keyframes deal{from{opacity:0;translate:70px -55px;rotate:14deg}}}
+#felt:has(#wager:not([hidden])){gap:10px;padding:8px 0 16px}
+#intro{height:56%;min-height:0;flex:0 1 56%}
+#wager{display:flex;align-items:flex-end;justify-content:center;gap:clamp(4px,1.6vw,16px);min-width:min(91%,320px);border:1px solid #ffdc8a85;box-shadow:inset 0 0 0 4px #033e36,inset 0 0 0 5px #ffdc8a42,inset 0 5px 25px #001c1688;background:#002a2338;border-radius:100px;padding:29px 4vw 21px;flex:none;--size:clamp(38px,min(14vw,8vh),76px)}
+#wager:empty:before,#wager:not(:has(.stack:not([hidden])))::before{content:'Place your bet';height:var(--size);display:grid;place-items:center;letter-spacing:2px;text-transform:uppercase;font:bold 13px system-ui;color:var(--gold)}
+.stack{position:relative;background:none;border:0;padding:0;width:var(--size);height:var(--size);overflow:visible}
+.stack .chip{position:absolute;left:0;--size:inherit;pointer-events:none}
+.stack .face{z-index:1}
+.count{position:absolute;right:-5px;bottom:-9px;z-index:2;background:#07221e;border:1px solid var(--gold);color:var(--gold);padding:2px 6px;border-radius:20px;font:bold 12px system-ui}
+#wager:not([hidden])+#message{font:500 14px system-ui;color:#fff4d8}
+@media(max-width:540px){#intro{width:90%}#wager{padding-inline:6vw}}
 </style>
 <main>
 <header><div class="bank"><span class="chip">♠</span><div><small>Balance</small><span id="cash"></span></div></div>
@@ -72,6 +82,7 @@ h2{font: bold 28px Georgia;color:var(--gold);margin:0}
 <text x="320" y="370" font-family="Arial,sans-serif" letter-spacing="4" font-size="24" fill="#ffe4a3">PAYS 3:2</text></g></svg>
 
 <div id="dealer"></div>
+<div id="wager" role="group" aria-label="Chips on the table"></div>
 <div id="message" role="status"></div>
 <div class="row" id="players"></div>
 </section>
@@ -191,7 +202,9 @@ function settle(){
 }
 function reset(amount){
   if(bank<1)bank=1000
-  bet=Math.min(amount,Math.floor(bank))
+  const next=Math.min(amount,Math.floor(bank))
+  if(next!==bet)arrangeChips(next)
+  bet=next
   phase='bet'
   hands=[]
   house=[]
@@ -212,12 +225,13 @@ function render(){
   $('cash').textContent=money(bank)
   $('intro').style.display=start?'':'none'
   $('chips').hidden=!start
+  drawChips()
   $('dealer').hidden=$('players').hidden=start
   $('controls').hidden=!(start||done)
   $('actions').hidden=!playing()
   $('dealer').innerHTML=start?'':hand(house,'Dealer',false,playing())
   $('players').innerHTML=hands.map((h,i)=>hand(h.cards,(h.outcome||(hands.length>1?'Hand '+(i+1):'You'))+' · '+money(h.stake),playing()&&i===turn)).join('')
-  $('message').textContent=start?'Place your bet':done?summary:playing()?(hands.length>1?'Play hand '+(turn+1):'Your move'):'Dealer plays'
+  $('message').textContent=start?(bet?'Tap a stack to remove a chip':'Choose chips below'):done?summary:playing()?(hands.length>1?'Play hand '+(turn+1):'Your move'):'Dealer plays'
   $('bet').innerHTML='<small>'+(done?'Wagered':'Bet')+'</small>'+money(done?hands.reduce((s,h)=>s+h.stake,0):bet)
   $('clear').textContent=done?'Edit bet':'Clear'
   $('clear').disabled=start&&!bet
@@ -228,14 +242,68 @@ function render(){
   $('split').disabled=!canSplit()
   for(const chip of $('chips').children)chip.disabled=bet+Number(chip.value)>bank
 }
-for(const [amount,color] of [[1,'#667d87'],[5,'#c7363d'],[25,'#13885f'],[100,'#244fa3'],[500,'#753e98']]){
+const denominations=[[1,'#667d87'],[5,'#c7363d'],[25,'#13885f'],[100,'#244fa3'],[500,'#753e98']]
+const piles=denominations.map(([amount,color])=>{
   const chip=document.createElement('button')
   chip.className='chip'
   chip.style.setProperty('--c',color)
   chip.value=chip.textContent=amount
   chip.setAttribute('aria-label','Add '+amount)
-  chip.onclick=()=>{bet+=amount;tone(570);render()}
   $('chips').append(chip)
+  const stack=document.createElement('button')
+  stack.className='stack'
+  stack.style.setProperty('--c',color)
+  $('wager').append(stack)
+  const pile={amount,chip,stack,count:amount===25?1:0}
+  chip.onclick=()=>changeChip(pile,1)
+  stack.onclick=()=>changeChip(pile,-1)
+  return pile
+})
+function arrangeChips(total){
+  for(const pile of [...piles].reverse()){
+    pile.count=Math.floor(total/pile.amount)
+    total%=pile.amount
+  }
+}
+function drawChips(){
+  $('wager').hidden=phase!=='bet'
+  if(phase!=='bet')return
+  for(const {stack,count,amount} of piles){
+    stack.hidden=!count
+    stack.setAttribute('aria-label',count+' chips of '+amount+', remove one')
+    const layers=Math.min(6,count)
+    stack.innerHTML=Array.from({length:layers},(_,i)=>
+      '<span class="chip '+(i===layers-1?'face':'')+'" style="bottom:'+i*4+'px">'+amount+'</span>'
+    ).join('')+(count>1?'<span class="count">×'+count+'</span>':'')
+  }
+}
+function slide({chip,stack},adding){
+  const face=stack.querySelector?.('.face')
+  if(!face?.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  const a=chip.getBoundingClientRect(),b=face.getBoundingClientRect()
+  const x=a.left+a.width/2-b.left-b.width/2,y=a.top+a.height/2-b.top-b.height/2
+  const frames=[
+    {transform:'translate('+x+'px,'+y+'px) rotate(-75deg) scale('+a.width/b.width+')'},
+    {transform:'translate('+x*.42+'px,'+(y*.42-22)+'px) rotate(-30deg) scale(1.12)',offset:.52},
+    {transform:'none'}
+  ]
+  if(adding){
+    face.animate(frames,{duration:290,easing:'ease-out'})
+  }else{
+    const ghost=face.cloneNode(true)
+    ghost.style.cssText='position:fixed;pointer-events:none;z-index:10;left:'+b.left+'px;top:'+b.top+'px;--size:'+b.width+'px;--c:'+stack.style.getPropertyValue('--c')
+    document.body.append(ghost)
+    ghost.animate(frames,{duration:225,direction:'reverse',easing:'ease-in'}).finished.finally(()=>ghost.remove())
+  }
+}
+function changeChip(pile,delta){
+  if(phase!=='bet'||pile.count+delta<0||bet+delta*pile.amount>bank)return
+  if(delta<0)slide(pile,false)
+  pile.count+=delta
+  bet+=delta*pile.amount
+  tone(delta>0?570:390)
+  render()
+  if(delta>0)slide(pile,true)
 }
 $('deal').onclick=()=>{
   if(phase==='done'){
@@ -245,7 +313,12 @@ $('deal').onclick=()=>{
   }
   deal()
 }
-$('clear').onclick=()=>reset(0)
+$('clear').onclick=()=>{
+  const edit=phase==='done'
+  if(!edit)for(const pile of piles)if(pile.count)slide(pile,false)
+  reset(edit?bet:0)
+  if(edit)for(const pile of piles)if(pile.count)slide(pile,true)
+}
 for(const name of ['hit','stand','double','split'])$(name).onclick=()=>act(name)
 $('rules').onclick=()=>$('help').showModal()
 $('sound').onclick=()=>{
