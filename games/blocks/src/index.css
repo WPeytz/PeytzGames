@@ -126,7 +126,7 @@ body {
   height: min(76vh, 760px);
   gap: 1px;
   background:
-    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 100% calc(100% / 20),
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 100% calc(100% / 22),
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / calc(100% / 10) 100%,
     #090b16;
   border-radius: 8px;
@@ -549,7 +549,6 @@ kbd {
 .tools button:enabled:active, .pad button:enabled:active { background: #4656a0; }
 .pad { display: none; }
 .board { aspect-ratio: 10 / 22; height: min(100dvh - 94px, 836px, 100vw); }
-.cell.spawn.empty { background: #171c37; }
 .panel { width: clamp(124px, 17vh, 170px); }
 .slot, .slot.small { aspect-ratio: auto; height: min(9vh, 86px); padding: 4px; }
 .piece-mini-grid { width: min(85%, 9vh); }

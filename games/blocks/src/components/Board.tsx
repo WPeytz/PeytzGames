@@ -74,7 +74,6 @@ export function Board({ state, showGhost }: BoardProps) {
             const color = cell.type ? COLORS[cell.type] : undefined
             const cls = [
               'cell',
-              y < HIDDEN_ROWS ? 'spawn' : '',
               cell.type ? 'filled' : 'empty',
               cell.ghost ? 'ghost' : '',
               cell.active ? 'active' : '',

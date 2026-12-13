@@ -38,6 +38,7 @@ for (const type of 'IJLOSTZ') {
   state.active = { ...state.active, type }
   const html = renderToStaticMarkup(createElement(Board, {state, showGhost: true}))
   assert.equal(html.match(/class="cell /g).length, 220)
+  assert.doesNotMatch(html, /class="cell spawn/)
   assert.equal(html.match(/ active"/g).length, 4)
   assert.equal(html.match(/ ghost"/g).length, 4)
 }
