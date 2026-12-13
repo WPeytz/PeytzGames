@@ -30,7 +30,7 @@ import { ArrowLeft, ChevronDown, Spade } from '@lucide/astro';
           </label>
           <label class="flex flex-col gap-1.5 text-sm text-fg-muted">Maximum players
             <select name="maxPlayers" class="rounded-lg border border-border-strong bg-bg px-3.5 py-2.5 text-fg outline-none focus:border-accent">
-              {Array.from({ length: 7 }, (_, i) => i + 2).map((n) => <option value={n} selected={n === 6}>{n} players</option>)}
+              {Array.from({ length: 8 }, (_, i) => i + 2).map((n) => <option value={n} selected={n === 6}>{n} players</option>)}
             </select>
           </label>
           <label class="flex flex-col gap-1.5 text-sm text-fg-muted">Starting chips

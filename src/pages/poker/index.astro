@@ -3,17 +3,18 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
 ---
 
-<BaseLayout title="Poker Home Games" description="Create a game, send a link, and play Texas Hold’em with friends.">
+<BaseLayout title="Poker Home Games" description="Host a private table for up to nine players or practice against bots.">
   <section id="poker-landing" class="container-wide py-14 pb-24 sm:py-24">
-    <div class="relative overflow-hidden rounded-3xl border border-border bg-bg-elevated px-6 py-12 sm:px-12 sm:py-16">
-      <div class="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-accent/15 blur-3xl"></div>
-      <div class="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-accent-alt/10 blur-3xl"></div>
+    <div class="lounge relative overflow-hidden rounded-3xl border border-border bg-bg-elevated px-6 py-12 sm:px-12 sm:py-16">
+      <div class="fan" aria-hidden="true">
+        <b><em>A<br/>♠</em><strong>♠</strong><em>A<br/>♠</em></b>
+        <b><em>A<br/>♥</em><strong>♥</strong><em>A<br/>♥</em></b>
+        <i></i><i></i>
+      </div>
       <div class="relative max-w-2xl">
-        <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-xs font-medium text-accent-alt">
-          <Spade class="h-3.5 w-3.5" /> Private browser poker
-        </div>
-        <h1 class="text-5xl font-semibold tracking-tightest sm:text-6xl">Poker <span class="text-gradient">Home Games</span></h1>
-        <p class="mt-5 max-w-xl text-lg leading-8 text-fg-muted">Create a game, send a link, and play Texas Hold’em with friends.</p>
+        <div class="edition mb-5">♠ &nbsp; Peytz Poker &nbsp; / &nbsp; Texas Hold’em</div>
+        <h1>Poker <i>Home Games</i></h1>
+        <p class="mt-5 max-w-xl text-lg leading-8 text-fg-muted">Host a private table for up to nine players or practice against bots.</p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
           <a href="/poker/create/" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 font-medium text-white no-underline transition-colors hover:bg-accent/85">Create Home Game <ArrowRight class="h-4 w-4" /></a>
           <form id="code-form" class="flex min-h-12 overflow-hidden rounded-lg border border-border-strong bg-bg">
@@ -22,13 +23,17 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
             <button class="border-l border-border px-4 text-sm font-medium text-fg-muted transition-colors hover:bg-bg-elevated hover:text-fg">Join</button>
           </form>
         </div>
+        <form id="solo-form" class="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-6">
+          <label class="text-sm text-fg-muted">Opponents
+            <select id="bot-count" class="ml-2 rounded-lg border border-border-strong bg-bg px-3 py-3 text-fg">
+              {[1,2,3,4,5,6,7,8].map(n => <option value={n} selected={n === 3}>{n === 1 ? '1 bot' : n + ' bots'}</option>)}
+            </select>
+          </label>
+          <button class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-accent/50 bg-accent/10 px-5 py-3 font-medium text-accent-alt hover:bg-accent/20"><Spade class="h-4 w-4" /> Play against bots</button>
+          <span class="text-xs text-fg-subtle">2,000 chips · 10/20 blinds · No timer</span>
+        </form>
         <p class="mt-5 flex items-center gap-2 text-sm text-fg-subtle"><Link2 class="h-4 w-4" /> No download. No account required. Just share the link.</p>
       </div>
-    </div>
-    <div class="mt-8 grid gap-4 sm:grid-cols-3">
-      <div class="rounded-xl border border-border p-5"><p class="text-sm font-medium">1. Create</p><p class="mt-1 text-sm text-fg-subtle">Choose the table rules.</p></div>
-      <div class="rounded-xl border border-border p-5"><p class="text-sm font-medium">2. Invite</p><p class="mt-1 text-sm text-fg-subtle">Send one private link.</p></div>
-      <div class="rounded-xl border border-border p-5"><p class="text-sm font-medium">3. Play</p><p class="mt-1 text-sm text-fg-subtle">Deal cards when friends are ready.</p></div>
     </div>
   </section>
 
@@ -74,8 +79,6 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
 </BaseLayout>
 
 <style is:global>
-  .poker-table { background: radial-gradient(ellipse at center, #1b4141 0%, #123231 54%, #0a2325 100%); box-shadow: inset 0 0 0 7px #07090d, inset 0 0 0 11px #22d3ee, inset 0 0 0 15px #101827, 0 24px 80px rgb(0 0 0 / .55); }
-  .poker-table::before { content: ''; position: absolute; inset: 18px; border-radius: inherit; opacity: .17; background-image: radial-gradient(circle at center, #d4fffb 0 1px, transparent 1.5px); background-size: 14px 14px; mask-image: radial-gradient(ellipse, black 20%, transparent 78%); }
   .playing-card { position: relative; width: 88px; height: 124px; flex: 0 0 auto; overflow: hidden; border: 1px solid #d6d3cc; border-radius: 12px; background: linear-gradient(145deg, #fffef9, #ece9df); color: #17191f; display: inline-flex; align-items: center; justify-content: center; font-family: Georgia, 'Times New Roman', serif; font-weight: 700; line-height: 1; box-shadow: 0 9px 24px rgb(0 0 0 / .45); }
   .playing-card.red { color: #dc2626; }
   .playing-card.back { background: repeating-linear-gradient(45deg,#7c3aed 0 5px,#3b1a76 5px 10px); border: 2px solid #ede9fe; }
@@ -110,10 +113,6 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
   @keyframes card-deal { from { opacity: 0; transform: translate3d(0,-110px,0) rotate(-12deg) scale(.45); } 70% { opacity: 1; } to { opacity: 1; transform: translate3d(0,0,0) rotate(0) scale(1); } }
   @keyframes card-reveal { from { opacity: 0; transform: perspective(500px) rotateY(90deg) scale(.82); } 55% { opacity: 1; } to { opacity: 1; transform: perspective(500px) rotateY(0) scale(1); } }
   @keyframes card-fold-away { to { opacity: 0; transform: translate3d(0,-120px,0) rotate(18deg) scale(.5); } }
-  .poker-seat { position: absolute; z-index: 3; width: 194px; transform: translate(-50%, -50%); }
-  .table-wager { position: absolute; z-index: 7; display: flex; transform: translate(-50%, -50%); align-items: center; gap: 7px; pointer-events: none; }
-  .dealer-button { position: absolute; z-index: 9; display: grid; width: 42px; height: 42px; transform: translate(-50%, -50%); place-items: center; border: 3px solid #e2e8f0; border-radius: 999px; background: radial-gradient(circle at 35% 28%, #fff 0 22%, #e5e7eb 58%, #a7afba 100%); color: #111827; font-size: 17px; font-weight: 900; box-shadow: 0 5px 12px rgb(0 0 0 / .5), inset 0 0 0 2px rgb(255 255 255 / .7); pointer-events: none; }
-  .dealer-button.moving { animation: dealer-button-move .7s cubic-bezier(.2,.8,.25,1); }
   .chip-rack { display: flex; min-height: 39px; flex: 0 0 auto; align-items: flex-end; gap: 2px; filter: drop-shadow(0 5px 5px rgb(0 0 0 / .45)); }
   .denom-stack { position: relative; width: 27px; height: 57px; flex: 0 0 auto; }
   .poker-chip { position: absolute; left: 0; display: grid; width: 27px; height: 10px; place-items: center; border: 2px dashed rgb(255 255 255 / .78); border-radius: 50%; box-shadow: inset 0 2px rgb(255 255 255 / .28), 0 2px 0 rgb(0 0 0 / .38); font-family: Geist Variable, sans-serif; font-size: 6px; font-style: normal; font-weight: 800; line-height: 1; }
@@ -124,102 +123,154 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
   .poker-chip.denom-500 { background: #7c3aed; color: white; }
   .poker-chip.denom-1000 { border-color: #713f12; background: #facc15; color: #1c1917; }
   .chip-top-label { padding-top: 1px; }
-  .wager-amount { white-space: nowrap; border: 1px solid rgb(255 255 255 / .12); border-radius: 999px; background: rgb(3 7 12 / .78); padding: 3px 8px; color: #f8fafc; font-size: 11px; font-weight: 650; box-shadow: 0 4px 12px rgb(0 0 0 / .3); }
-  .table-wager.chips-in { opacity: 0; animation: chips-stack-in .34s cubic-bezier(.2,.85,.3,1.2) forwards; }
-  .pot-display { margin-top: 13px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgb(255 255 255 / .1); border-radius: 999px; background: rgb(0 0 0 / .5); padding: 3px 11px 3px 5px; color: #d1fae5; font-size: 12px; }
-  .pot-display .chip-rack { max-width: 180px; transform: scale(.78); transform-origin: center; }
-  @keyframes chips-stack-in { from { opacity: 0; transform: translate(-50%, calc(-50% + 34px)) scale(.55); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
-  @keyframes dealer-button-move { from { left: var(--dealer-from-x); top: var(--dealer-from-y); transform: translate(-50%, -50%) scale(.82); } 55% { transform: translate(-50%, -50%) scale(1.12); } to { left: var(--dealer-to-x); top: var(--dealer-to-y); transform: translate(-50%, -50%) scale(1); } }
-  .hole-card-row { height: 112px; margin-bottom: 10px; }
-  .community-slot { display: inline-block; width: 88px; height: 124px; border-radius: 12px; border: 1px solid rgb(255 255 255 / .1); background: rgb(0 0 0 / .1); }
-  .seat-panel { min-height: 54px; border-radius: 999px; padding: 8px 13px 8px 66px; text-align: left; background: linear-gradient(180deg, rgb(25 28 37 / .97), rgb(7 9 14 / .97)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 8px 20px rgb(0 0 0 / .55); }
-  .seat-panel.active { box-shadow: inset 0 0 0 2px #22d3ee, 0 0 26px rgb(34 211 238 / .28); }
-  .seat-avatar { position: absolute; bottom: 1px; left: -4px; display: grid; height: 58px; width: 58px; place-items: center; border-radius: 999px; border: 3px solid #252b38; background: linear-gradient(145deg, #8b5cf6, #312e81); color: white; font-size: 17px; font-weight: 700; box-shadow: 0 6px 18px rgb(0 0 0 / .5); }
-  .poker-stage { position: relative; min-height: calc(100vh - 32px); overflow: hidden; border: 1px solid #1d2636; border-radius: 18px; background: radial-gradient(circle at 50% 20%, #17253f 0%, #080e19 48%, #03060c 100%); }
-  .poker-stage::before { content: ''; position: absolute; inset: 0; opacity: .28; background: repeating-radial-gradient(ellipse at 50% 110%, transparent 0 38px, rgb(56 189 248 / .14) 40px 42px); }
-  .table-hud { position: absolute; z-index: 12; top: 14px; left: 50%; display: flex; min-width: 340px; transform: translateX(-50%); justify-content: center; gap: 22px; border: 1px solid rgb(255 255 255 / .1); border-radius: 12px; background: rgb(3 6 12 / .8); padding: 8px 18px; backdrop-filter: blur(12px); }
-  .card-face-select { border: 0; border-left: 1px solid rgb(255 255 255 / .12); background: transparent; padding-left: 12px; color: #cbd5e1; font-size: 12px; outline: none; }
-  .card-face-select option { background: #10141d; color: white; }
-  .table-brand { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); text-align: center; color: rgb(255 255 255 / .08); font-size: clamp(32px, 5vw, 72px); font-weight: 800; letter-spacing: -.08em; line-height: .78; text-transform: uppercase; }
-  body.poker-playing > header, body.poker-playing > footer { display: none; }
-  body.poker-playing main { min-height: 100vh; }
-  #room.game-room { max-width: none; padding: 8px; }
-  #room.game-room > header { position: absolute; z-index: 30; left: 22px; right: 22px; top: 18px; margin: 0; pointer-events: none; }
-  #room.game-room > header button { pointer-events: auto; }
-  #room.game-room > header h1 { font-size: 15px; }
-  #room.game-room #pregame-layout.game-layout { position: relative; display: block; }
-  #room.game-room #main-panel { width: 100%; }
-  #room.game-room aside { position: absolute; z-index: 20; bottom: 16px; left: 16px; width: min(380px, calc(100vw - 32px)); }
-  #room.game-room #settings-panel { display: none; }
-  #room.game-room aside > div:last-child { border-color: rgb(255 255 255 / .12); background: rgb(4 7 12 / .88); box-shadow: 0 12px 34px rgb(0 0 0 / .45); backdrop-filter: blur(12px); }
-  #room.game-room #chat-list { height: 128px; }
-  #room.game-room #action-bar { position: absolute; z-index: 20; right: 18px; bottom: 18px; width: min(720px, calc(100vw - 32px)); border-color: rgb(255 255 255 / .13); background: rgb(4 7 12 / .92); box-shadow: 0 12px 34px rgb(0 0 0 / .5); backdrop-filter: blur(14px); }
-  .action-deck { display: grid; gap: 10px; }
-  .quick-bets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .quick-bet { min-height: 38px; border: 1px solid rgb(251 146 60 / .45); border-radius: 9px; background: linear-gradient(180deg, #ea761d, #b83a0d); color: white; font-size: 13px; font-weight: 650; box-shadow: inset 0 1px rgb(255 255 255 / .18); transition: filter .15s, transform .15s; }
-  .quick-bet:hover { filter: brightness(1.13); }
-  .quick-bet:active { transform: translateY(1px); }
-  .raise-tuner { display: grid; grid-template-columns: auto 42px minmax(100px, 1fr) 42px; align-items: center; gap: 8px; }
-  .raise-readout { min-width: 106px; color: #cbd5e1; font-size: 12px; }
-  .raise-readout strong { display: block; color: white; font-size: 16px; }
-  .raise-step { height: 38px; border: 1px solid rgb(255 255 255 / .14); border-radius: 9px; background: linear-gradient(180deg, #4b5262, #242833); color: white; font-size: 20px; }
-  .raise-slider { width: 100%; accent-color: #f97316; cursor: pointer; }
-  .main-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .poker-action { min-height: 78px; border-radius: 14px; padding: 10px 14px; color: white; font-size: 20px; font-weight: 650; line-height: 1.05; box-shadow: inset 0 1px rgb(255 255 255 / .2), 0 8px 18px rgb(0 0 0 / .28); transition: filter .15s, transform .15s; }
-  .poker-action:hover { filter: brightness(1.12); }
-  .poker-action:active { transform: translateY(1px); }
-  .poker-action small { display: block; margin-top: 6px; font-size: 12px; font-weight: 500; opacity: .76; }
-  .action-fold { border: 1px solid #58606f; background: linear-gradient(180deg, #4a505d, #222630); }
-  .action-call { border: 1px solid #22c55e; background: linear-gradient(180deg, #16a34a, #08742e); }
-  .action-check { border: 1px solid #38bdf8; background: linear-gradient(180deg, #168bd1, #0759a2); }
-  .action-raise { border: 1px solid #fb923c; background: linear-gradient(180deg, #f07a1c, #bd3b0d); }
-  .action-bet { border: 1px solid #fde047; background: linear-gradient(180deg, #facc15, #d97706); color: #17191f; }
-  .main-actions.two-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #room.game-room .poker-table { position: absolute; left: 50%; top: 49%; width: min(77vw, 1180px); height: min(62vh, 650px); transform: translate(-50%, -50%); border-radius: 47%; }
-  #room.game-room #turn-clock { border-color: rgb(255 255 255 / .12); background: rgb(0 0 0 / .5); }
-  @media (max-width: 800px) {
-    .poker-stage { min-height: 820px; overflow: visible; }
-    #room.game-room { overflow-x: hidden; }
-    #room.game-room .poker-table { top: 39%; width: 94vw; height: 510px; }
-    #room.game-room aside { bottom: 126px; }
-    #room.game-room #action-bar { bottom: 12px; left: 12px; right: 12px; width: auto; }
-    .poker-seat { width: 136px; }
-    .seat-panel { min-height: 45px; padding: 6px 8px 6px 50px; }
-    .seat-avatar { width: 44px; height: 44px; font-size: 13px; }
-    .table-hud { top: 66px; min-width: 280px; gap: 10px; font-size: 11px; }
-    .poker-action { min-height: 62px; padding: 8px; font-size: 16px; }
+  /* The lounge */
+  #poker-landing,.game-room { --gold:#f3d292; --ink:#091714; color:#f6f1df; }
+  #poker-landing { max-width:1200px; padding-block:clamp(20px,7vh,88px); }
+  #poker-landing .lounge { isolation:isolate; border:1px solid #8e774d; background:radial-gradient(ellipse at 82% 35%,#236a50,transparent 58%),linear-gradient(120deg,#061713,#0a2b23); box-shadow:inset 0 0 0 7px #071a15,inset 0 0 0 8px #d9b67046,0 30px 80px #0006; }
+  .lounge::before,.poker-table::before { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E"); background-size:150px; opacity:.2; mix-blend-mode:soft-light; }
+  .lounge h1 { font:normal clamp(52px,6.8vw,95px)/.95 Georgia,serif; letter-spacing:-.06em; color:#fff9e9; }
+  .lounge h1 i { display:block; color:var(--gold); }
+  .lounge .edition,.felt-mark { font:600 10px/1.5 system-ui; letter-spacing:.25em; color:var(--gold); text-transform:uppercase; }
+  .lounge p,.lounge label,.lounge form span { color:#bcd3c9; }
+  .lounge form { border-color:#f6d69d42; }
+  .lounge select,.lounge #code-form,.game-room header button { background:#091e1a; border-color:#547067; color:#fff8e4; }
+  .lounge #code-form { max-width:240px; }
+  .lounge #code-form button { color:var(--gold); }
+  .lounge #solo-form button { color:var(--gold); border-color:#d6b27399; background:#0d2b24; }
+  .lounge a,.game-room #action-bar [data-command],.game-room .action-raise,.game-room .action-bet { background:linear-gradient(168deg,#ffe6ab,#dca755); color:#241903; border:1px solid #f9d091; box-shadow:inset 0 -3px #85582066,0 4px 14px #0003; }
+  .lounge :is(a,button):hover,.game-room button:enabled:hover { filter:brightness(1.13); translate:0 -1px; }
+  .fan { position:absolute; top:48%; left:77%; width:clamp(145px,17vw,208px); aspect-ratio:.696; transform:translate(-50%,-50%); font-size:clamp(30px,3.8vw,46px); color:#132723; }
+  .fan::before { content:""; position:absolute; inset:-45% -84%; border:1px solid #d5bd7538; border-radius:50%; box-shadow:0 0 0 8px #d5bd7512,0 0 0 52px #d5bd7510,0 0 0 53px #d5bd751f; }
+  .fan b { position:absolute; inset:0; display:grid; place-items:center; background:linear-gradient(135deg,#fffef7,#e9e3ce); border-radius:.32em; box-shadow:0 2px 0 #ad9978,0 20px 36px #00110988,inset 0 0 0 8px #fffaea,inset 0 0 0 9px #b49b69; font:normal 1em Georgia,serif; transform:translate(-35%,3%) rotate(-18deg); }
+  .fan b+b { transform:translate(24%,1%) rotate(13deg); color:#b1293f; }
+  .fan em { position:absolute; left:.32em; top:.35em; line-height:.9; font-style:normal; text-align:center; }
+  .fan em:last-child { inset:auto .32em .35em auto; transform:rotate(180deg); }
+  .fan strong { font-size:2.55em; }
+  .fan i { --dye:#ab3042; position:absolute; width:51%; aspect-ratio:1; top:80%; left:48%; background:repeating-conic-gradient(var(--dye) 0deg 32deg,#f9dfad 32deg 45deg); box-shadow:0 4px #67162b,0 9px #bd4356,0 13px #67162b,0 20px 18px #0007; border-radius:50%; transform:rotate(-18deg) scaleY(.78); }
+  .fan i+i { --dye:#172825; top:72%; left:5%; transform:rotate(14deg) scaleY(.78); box-shadow:0 5px #081516,0 10px #304841,0 16px #081516,0 22px 18px #0007; }
+  .fan i::after { content:'♠'; display:grid; place-items:center; position:absolute; inset:14%; background:var(--dye); color:#ffdf9e; border:3px double; border-radius:50%; font-style:normal; }
+  @media(max-width:960px) { .fan { left:83%; zoom:.68; } .lounge .max-w-2xl { max-width:64%; } }
+  @media(max-width:760px) {
+    .lounge .max-w-2xl { max-width:none; }
+    .fan { position:relative; margin:0 auto 34px; left:auto; top:auto; transform:none; zoom:.68; }
+    .lounge #code-form { max-width:none; }
+    .lounge #solo-form { display:grid; grid-template-columns:1fr 1fr; }
+    .lounge #solo-form span { grid-column:1/-1; }
+    .lounge #solo-form button { padding:8px; }
   }
-  @media (max-width: 640px) {
-    .playing-card { width: 62px; height: 88px; border-radius: 8px; }
-    .card-corner { left: 5px; top: 5px; font-size: 15px; }
-    .card-corner i { font-size: 13px; }
-    .card-corner.bottom { right: 5px; bottom: 5px; }
-    .card-center { font-size: 36px; }
-    .court-art { width: 36px; height: 55px; }
-    .court-letter { font-size: 23px; }
-    body[data-card-face='jumbo'] .card-corner { left: 5px; top: 5px; font-size: 20px; }
-    body[data-card-face='jumbo'] .card-corner i { font-size: 15px; }
-    body[data-card-face='jumbo'] .card-center { margin-left: 13px; font-size: 42px; }
-    body[data-card-face='jumbo'] .court-letter { font-size: 43px; }
-    body[data-card-face='minimal'] .card-center { font-size: 40px; }
-    body[data-card-face='minimal'] .court-letter { font-size: 42px; }
-    .hole-card-row { height: 78px; margin-bottom: 6px; }
-    .dealer-button { width: 32px; height: 32px; border-width: 2px; font-size: 13px; }
-    .community-slot { width: 62px; height: 88px; border-radius: 8px; }
-    .card-face-select { max-width: 84px; padding-left: 6px; }
-    .quick-bets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .raise-tuner { grid-template-columns: 86px 36px minmax(80px, 1fr) 36px; }
-    .main-actions { gap: 6px; }
-    .poker-action { font-size: 14px; }
+
+  /* Table surface and rail */
+  body.poker-playing > header,body.poker-playing > footer,#room.game-room #settings-panel { display:none; }
+  body.poker-playing { background:#07110f; }
+  #room.game-room { max-width:none; padding:0; font-variant-numeric:tabular-nums; background:radial-gradient(ellipse at 50% 40%,#1d3932,transparent 67%),repeating-linear-gradient(110deg,#081311 0 3px,#091612 3px 4px); }
+  #room.game-room > header { margin:0; padding:12px 3vw; align-items:center; border-bottom:1px solid #c7a66938; background:#081311d9; }
+  .game-room #room-name { font:italic 22px Georgia,serif; color:#fff3d4; }
+  .game-room #room-code,.game-room .text-accent-alt { color:var(--gold); }
+  .game-room .game-layout { display:block; }
+  .game-room aside { max-width:900px; margin:auto; padding:12px; }
+  .game-room #chat-list { height:130px; }
+  .poker-stage { display:flex; flex-direction:column; align-items:center; padding:10px 0 16px; }
+  .table-hud { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 18px; font-size:12px; text-transform:capitalize; }
+  .table-hud > span:first-child,#turn-clock:empty { display:none; }
+  .card-face-select { color:#d5e0d9; background:#112620; padding:4px 8px; border:1px solid #ffffff24; border-radius:7px; }
+  .poker-table { position:relative; isolation:isolate; width:min(80vw,1180px); height:clamp(345px,calc(100dvh - 425px),620px); margin:76px 0 80px; border-radius:48% / 49%; background:radial-gradient(ellipse,#197354 0%,#105a45 45%,#073829 90%); box-shadow:inset 0 0 50px #001b16,0 0 0 2px #c5a15e,0 0 0 5px #19170e,0 0 0 6px #74582f,0 0 0 19px #24231f,0 0 0 21px #524332,0 0 0 23px #171815,0 11px 0 22px #090b09,0 34px 46px 18px #0009; }
+  .poker-table::before { opacity:.55; }
+  .poker-table::after { content:""; position:absolute; inset:7% 5%; border-radius:inherit; border:1px solid #ffe4a443; box-shadow:0 0 0 4px #0b34252b,inset 0 0 0 4px #0b34252b; z-index:-1; }
+  .board-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; }
+  .felt-mark { margin-bottom:10px; opacity:.74; white-space:nowrap; }
+  .felt-mark::before,.felt-mark::after { content:'◆'; margin:0 10px; font-size:7px; }
+  .community-slot { display:grid; place-items:center; flex:none; width:88px; height:124px; border-radius:10px; border:1px solid #fff4bf3a; box-shadow:inset 0 3px 14px #001a1233; background:#022e241c; }
+  .community-slot::after { content:'♠'; font:32px Georgia; color:#f6ffcf19; }
+  .board-center > .flex { zoom:.78; }
+  .pot-display { display:inline-flex; align-items:center; gap:12px; height:40px; margin-top:12px; padding:0 18px; color:#fff0c8; border-radius:28px; background:#032b22bb; border:1px solid #e6cd8345; font-weight:650; white-space:nowrap; }
+  .pot-display .chip-rack { zoom:.58; margin-top:-18px; }
+  .pot-display .denom-stack:nth-child(n+5) { display:none; }
+  .poker-seat { position:absolute; transform:translate(-50%,-50%); width:clamp(124px,12vw,164px); z-index:3; }
+  .hole-card-row { height:62px; margin-bottom:-3px; }
+  .hole-card-row .playing-card { zoom:.51; rotate:-6deg; }
+  .hole-card-row .playing-card + .playing-card { rotate:6deg; }
+  .is-me .hole-card-row .playing-card { zoom:.69; }
+  body .poker-table .playing-card.back { border:3px solid #f6e8cb; background:repeating-linear-gradient(45deg,transparent 0 6px,#ffdda044 6px 7px),repeating-linear-gradient(-45deg,transparent 0 6px,#ffdda044 6px 7px),#642235; box-shadow:inset 0 0 0 3px #491627,inset 0 0 0 4px #dbbc7e,0 6px 12px #0005; }
+  .playing-card.back::before { content:'♠'; display:grid; place-items:center; border-radius:50%; width:42px; height:42px; border:3px double; color:#f4d395; background:#521b2c; font-size:26px; }
+  .seat-panel { position:relative; border:1px solid #687169; padding:7px 5px 7px 48px; border-radius:15px; background:linear-gradient(#1b302c,#091513); box-shadow:0 6px 13px #0007,inset 0 1px #ffffff12; }
+  .seat-panel > div:last-child { color:#c6d9cd; font-weight:600; }
+  .seat-avatar { position:absolute; top:50%; left:6px; transform:translateY(-50%); display:grid; width:35px; height:35px; place-items:center; font:600 14px Georgia; color:#fff6e2; background:linear-gradient(145deg,hsl(var(--h) 32% 45%),hsl(var(--h) 42% 19%)); border:1px solid #fff4; border-radius:50%; box-shadow:inset 0 0 0 3px #0002; }
+  .seat-panel.active { border-color:#ffdf8c; box-shadow:0 0 0 2px #f2bf57,0 0 25px #ffbd4970,0 6px 12px #0009; }
+  .seat-panel.active::after { content:''; position:absolute; right:6px; top:-5px; width:10px; height:10px; background:#fff3b1; border-radius:50%; box-shadow:0 0 9px #ffba37; animation:breathe 1.4s infinite alternate; }
+  @keyframes breathe { to { box-shadow:0 0 0 6px #ffd47126,0 0 12px #ffba37; } }
+  .mini-dealer { position:absolute; left:-8px; top:-9px; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#fff3ce; color:#312311; border:2px solid #c9ab6a; font-size:11px; box-shadow:0 2px 6px #0009; }
+  .bet-tag { display:inline-block; margin-left:5px; color:#ffdb87; }
+  .bet-tag::before { content:''; display:inline-block; width:9px; height:9px; margin-right:3px; border-radius:50%; background:#b33142; border:2px dashed #ffd9a3; }
+  .bet-tag.arriving { animation:post-bet .3s ease-out; }
+  @keyframes post-bet { from { opacity:0; translate:0 -8px; } }
+  #room #action-bar { width:min(940px,96%); margin:0; border:1px solid #e6c98240; border-radius:20px; background:linear-gradient(155deg,#172b25,#0a1512); box-shadow:0 12px 30px #0005,inset 0 1px #fff1; }
+  .action-deck { display:grid; grid-template-columns:1fr 1.15fr; gap:12px; }
+  .quick-bets,.raise-tuner,.main-actions { display:grid; gap:8px; grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .raise-tuner { grid-template-columns:auto 34px minmax(50px,1fr) 34px; align-items:center; }
+  .quick-bet,.raise-step { min-height:34px; border-radius:9px; border:1px solid #98b3a43d; color:#f8e4b7; background:#ffffff08; font-size:12px; }
+  .raise-step { font-size:18px; }
+  .raise-slider { width:100%; accent-color:var(--gold); cursor:pointer; }
+  .raise-readout { font-size:11px; color:#acbeb5; }
+  .raise-readout strong { display:block; font-size:13px; color:white; }
+  .main-actions { grid-column:1/-1; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .main-actions.two-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .poker-action { border-radius:13px; padding:10px 4px; font-size:17px; font-weight:650; border:1px solid #ffffff26; transition:filter .15s,translate .15s; }
+  .poker-action small { display:block; font-size:12px; font-weight:500; opacity:.83; }
+  .action-fold { background:#312628; color:#ffb7ab; }
+  .action-call,.action-check { background:linear-gradient(160deg,#19835e,#116047); color:white; }
+  .game-room button:active { scale:.98; }
+  .hand-result { max-width:94%; margin:0 auto 10px; background:#d7b36412; border-color:#e3c88a55; color:#ffe4a3; }
+  @media(max-width:1050px) {
+    .board-center > .flex { zoom:.61; }
+    .poker-seat { width:116px; }
+    .seat-avatar { display:none; }
+    .seat-panel { text-align:center; padding:6px 3px; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .playing-card.card-deal, .playing-card.card-reveal, .poker-seat.just-folded .hole-card-row { opacity: 1; animation: none; transform: none; }
-    .table-wager.chips-in { opacity: 1; animation: none; transform: translate(-50%, -50%); }
-    .dealer-button.moving { animation: none; }
+  @media(max-width:800px) {
+    .game-room #room-name { font-size:17px; }
+    #room.game-room > header { gap:5px; padding:8px 3%; }
+    .game-room #share-link,.game-room #copy-link span { display:none; }
+    .table-hud { gap:5px 9px; font-size:11px; }
+    .poker-table { height:clamp(355px,calc(100dvh - 430px),540px); width:78vw; margin:56px 0 66px; box-shadow:inset 0 0 30px #02251d,0 0 0 2px #ac8952,0 0 0 11px #24231f,0 0 0 13px #625235,0 6px 0 14px #080f0e,0 20px 36px #0009; }
+    .poker-seat { width:min(23vw,110px); }
+    .seat-panel { padding:4px 1px; border-radius:11px; }
+    .seat-panel > div { font-size:11px; }
+    .seat-panel > div:last-child { font-size:10px; }
+    .hole-card-row { height:43px; }
+    .hole-card-row .playing-card { zoom:.37; }
+    .is-me .hole-card-row .playing-card { zoom:.49; }
+    .board-center > .flex { zoom:.48; }
+    .pot-display { height:30px; font-size:13px; padding:0 9px; margin-top:7px; }
+    .pot-display .chip-rack { zoom:.42; }
+    .felt-mark { font-size:8px; }
+    .action-deck { grid-template-columns:1fr; gap:7px; }
+    #room #action-bar { padding:10px; }
+    .poker-action { font-size:15px; }
+    .poker-action small { font-size:10px; }
+    .quick-bet { font-size:11px; }
   }
+  @media(max-width:540px) {
+    .board-center > .flex { zoom:.355; }
+    .pot-display .chip-rack { display:none; }
+    .mini-dealer { left:-4px; width:17px; height:17px; font-size:9px; }
+    .seat-panel > div:last-child { white-space:normal; line-height:12px; }
+    .bet-tag { margin-left:3px; }
+    .quick-bet span { display:none; }
+    .seat-panel .truncate { max-width:100%; }
+  }
+  @media(max-width:374px) { .board-center > .flex { zoom:.29; } .felt-mark { letter-spacing:.12em; } }
+  @media(prefers-reduced-motion:reduce) {
+    .playing-card.card-deal,.playing-card.card-reveal,.poker-seat.just-folded .hole-card-row,.seat-panel.active::after,.bet-tag.arriving { animation:none; opacity:1; }
+  }
+  @media(min-width:961px) { .lounge .max-w-2xl { max-width:54%; } }
+  @media(min-width:761px) and (max-width:960px) { .lounge .sm\\:flex-row { flex-wrap:wrap; } }
+  .lounge #solo-form span { flex-basis:100%; }
+  .seat-panel > div:last-child { white-space:normal; line-height:13px; overflow:visible; }
+  @media(min-width:801px) { .poker-table.large-table { min-height:416px; } }
 </style>
 
 <script>
+  import { BotTable } from '@/lib/pokerBots';
   import { supabase } from '@/lib/supabase';
   import { cardInfo, cleanLobbyCode, formatChips, getGuestId, getPeytzName, getPlayerToken, pokerError, pokerRpc, savePlayerToken, type PokerPlayer, type PokerSnapshot } from '@/lib/poker';
 
@@ -261,7 +312,7 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
     let remaining = Math.max(0, Math.floor(amount)); const stacks: string[] = [];
     for (const denomination of denominations) {
       let count = Math.floor(remaining / denomination); remaining %= denomination;
-      while (count > 0) {
+      while (count > 0 && stacks.length < 4) {
         const stackSize = Math.min(10, count); count -= stackSize;
         const chips = Array.from({ length: stackSize }, (_, index) => `<i class="poker-chip denom-${denomination}" style="bottom:${index * 5}px">${index === stackSize - 1 ? `<span class="chip-top-label">${denomination === 1000 ? '1K' : denomination}</span>` : ''}</i>`).join('');
         stacks.push(`<span class="denom-stack" title="${stackSize} × ${formatChips(denomination)}">${chips}</span>`);
@@ -350,8 +401,15 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
       refreshQueued = false;
       const previous = snapshot;
       const next = await pokerRpc<PokerSnapshot>('poker_snapshot', { p_code: code, p_token: token });
+      applySnapshot(previous, next);
+    } while (refreshQueued);
+    })();
+    try { await refreshTask; } finally { refreshTask = null; }
+  }
+
+  function applySnapshot(previous: PokerSnapshot | null, next: PokerSnapshot) {
       const preflopContenders = previous?.game?.street === 'preflop' ? previous.players.filter(player => !player.isSpectator && !player.folded) : [];
-      const slowRunout = Boolean(previous?.game && next.game && previous.game.street === 'preflop' && previous.game.handNumber === next.game.handNumber && next.game.board.length > previous.game.board.length && preflopContenders.filter(player => !player.allIn && player.chips > 0).length <= 1);
+      const slowRunout = Boolean(previous?.game && next.game && previous.game.street === 'preflop' && !solo && previous.game.handNumber === next.game.handNumber && next.game.board.length > previous.game.board.length && preflopContenders.filter(player => !player.allIn && player.chips > 0).length <= 1);
       visualTransition = {
         deal: Boolean(next.game && (!previous?.game || next.game.handNumber !== previous.game.handNumber)),
         revealFrom: previous?.game && next.game && previous.game.handNumber === next.game.handNumber ? previous.game.board.length : 0,
@@ -361,10 +419,41 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
         dealerFromSeat: previous?.game && next.game && previous.game.dealerSeat !== next.game.dealerSeat ? previous.game.dealerSeat : null,
       };
       snapshot = next; render(); playSnapshotSounds(previous, next);
-    } while (refreshQueued);
-    })();
-    try { await refreshTask; } finally { refreshTask = null; }
   }
+
+  let solo: BotTable | null = null;
+  let botTimer = 0;
+  function refreshSolo() {
+    window.clearTimeout(botTimer);
+    if (!solo) return;
+    applySnapshot(snapshot, solo.snapshot());
+    if (solo.actor > 0) {
+      botTimer = window.setTimeout(() => {
+        solo?.bot();
+        refreshSolo();
+      }, 650 + Math.random() * 400);
+    }
+  }
+
+  function startSolo() {
+    solo = new BotTable(Number((document.getElementById('bot-count') as HTMLSelectElement).value));
+    snapshot = null;
+    lastMainState = '';
+    landing.classList.add('hidden');
+    room.classList.remove('hidden');
+    room.classList.add('solo');
+    room.querySelector('aside')!.hidden = true;
+    document.getElementById('copy-link')!.parentElement!.innerHTML =
+      '<button data-exit class="rounded-lg border border-border-strong bg-bg-elevated px-3 py-2 text-sm">Leave table</button>';
+    room.querySelector('[data-exit]')!.addEventListener('click', () => location.assign('/poker/'));
+    document.getElementById('connection-pill')!.textContent = 'Local';
+    refreshSolo();
+    window.scrollTo(0, 0);
+  }
+  document.getElementById('solo-form')!.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!code) startSolo();
+  });
 
   function showRoom() {
     loading.classList.add('hidden'); loading.classList.remove('flex'); joinScreen.classList.add('hidden'); room.classList.remove('hidden');
@@ -388,13 +477,15 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
     if (!snapshot) return;
     const isPlaying = snapshot.lobby.status === 'playing' || Boolean(snapshot.game);
     room.classList.toggle('game-room', isPlaying);
+
     document.getElementById('pregame-layout')!.classList.toggle('game-layout', isPlaying);
     document.body.classList.toggle('poker-playing', isPlaying);
-    document.getElementById('room-code')!.textContent = `Lobby ${snapshot.lobby.code}`;
+    document.getElementById('room-code')!.textContent = solo ? 'Solo practice' : `Lobby ${snapshot.lobby.code}`;
     document.getElementById('room-name')!.textContent = snapshot.lobby.name;
     // Chat and heartbeat updates must not reset a bet being selected.
     const mainState = JSON.stringify([snapshot.lobby, snapshot.game, snapshot.me, snapshot.players, snapshot.spectators]);
     if (mainState !== lastMainState) { renderMain(); lastMainState = mainState; }
+    if (solo) return;
     if (!settingsEditing || snapshot.lobby.status !== 'lobby' || !snapshot.me.isHost) renderSettings();
     renderChat();
   }
@@ -443,37 +534,42 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
   function gameHtml() {
     if (!snapshot?.game) return ''; const g = snapshot.game; const players = snapshot.players.filter(p => !p.isSpectator); const me = snapshot.me;
     const mySeat = me.seat ?? 0;
-    const arranged = [...players].sort((a,b) => (((a.seat ?? 0) - mySeat + 8) % 8) - (((b.seat ?? 0) - mySeat + 8) % 8));
-    const dealerPosition = (seat: number | null) => {
-      const index = arranged.findIndex(player => player.seat === seat); if (index < 0) return null;
-      const angle = (Math.PI * 2 * index) / arranged.length;
-      return { x: 50 - Math.sin(angle) * 40 + Math.cos(angle) * 18, y: 50 + Math.cos(angle) * 38 + Math.sin(angle) * 14 };
+    const capacity = Math.max(snapshot.lobby.settings.maxPlayers, ...players.map(p => (p.seat ?? 0) + 1));
+    const distance = (p: PokerPlayer) => ((p.seat ?? 0) - mySeat + capacity) % capacity;
+    const arranged = [...players].sort((a,b) => distance(a) - distance(b));
+    // Clockwise from the viewer, with the center reserved for community cards.
+    const layouts: Record<number, number[][]> = {
+      1: [[50,100]],
+      2: [[50,100],[50,0]],
+      3: [[50,100],[19,9],[81,9]],
+      4: [[50,100],[2,50],[50,0],[98,50]],
+      5: [[50,100],[2,56],[28,4],[72,4],[98,56]],
+      6: [[50,100],[6,77],[6,23],[50,0],[94,23],[94,77]],
+      7: [[50,100],[12,90],[2,48],[29,3],[71,3],[98,48],[88,90]],
+      8: [[50,100],[12,90],[2,48],[12,10],[50,0],[88,10],[98,48],[88,90]],
+      9: [[50,100],[12,93],[2,64],[2,34],[29,3],[71,3],[98,34],[98,64],[88,93]],
     };
-    const dealerTo = dealerPosition(g.dealerSeat); const dealerFrom = dealerPosition(visualTransition.dealerFromSeat) || dealerTo;
-    const dealerButton = dealerTo ? `<div class="dealer-button ${visualTransition.dealerFromSeat != null ? 'moving' : ''}" style="left:${dealerTo.x}%;top:${dealerTo.y}%;--dealer-from-x:${dealerFrom!.x}%;--dealer-from-y:${dealerFrom!.y}%;--dealer-to-x:${dealerTo.x}%;--dealer-to-y:${dealerTo.y}%" aria-label="Dealer button">D</div>` : '';
+    const positions = layouts[arranged.length];
     return `<div class="poker-stage"><div class="table-hud"><span><strong class="text-white">${formatChips(g.pot)}</strong> <span class="text-fg-subtle">pot</span></span><span class="text-fg-muted">${formatChips(g.smallBlind || snapshot.lobby.settings.smallBlind)} / ${formatChips(g.bigBlind || snapshot.lobby.settings.bigBlind)}</span><span class="text-accent-alt">Hand ${g.handNumber} · ${g.street}</span><span id="turn-clock" class="rounded-full border px-2 py-0.5 text-fg-muted"></span><select id="card-face-select" class="card-face-select" aria-label="Card face style"><option value="classic" ${cardFacePreference === 'classic' ? 'selected' : ''}>Classic</option><option value="jumbo" ${cardFacePreference === 'jumbo' ? 'selected' : ''}>Jumbo</option><option value="minimal" ${cardFacePreference === 'minimal' ? 'selected' : ''}>Minimal</option></select><button id="sound-toggle" class="sound-toggle ${soundEnabled ? '' : 'sound-off'}" type="button" aria-label="${soundEnabled ? 'Mute table sounds' : 'Enable table sounds'}" title="${soundEnabled ? 'Mute table sounds' : 'Enable table sounds'}">${soundEnabled ? '🔊' : '🔇'}</button></div>
-      <div class="poker-table">${arranged.map((p, i) => {
-        const angle = (Math.PI * 2 * i) / arranged.length;
-        const x = 50 - Math.sin(angle) * 48; const y = 50 + Math.cos(angle) * 49;
+      <div class="poker-table ${arranged.length >= 7 ? 'large-table' : ''}">${arranged.map((p, i) => {
+        const [x,y] = positions[i];
         const active = p.seat === g.actorSeat; const dealDelay = i * 45;
         const cards = p.holeCards?.length ? p.holeCards.map((value, cardIndex) => card(value, visualTransition.deal ? 'card-deal' : '', dealDelay + cardIndex * 85)).join('') : (!p.folded && snapshot!.lobby.status === 'playing' ? backs(visualTransition.deal, dealDelay) : '');
         const initials = p.nickname.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
-        return `<div class="poker-seat ${p.id === me.id ? 'is-me' : ''} ${visualTransition.foldedIds.has(p.id) ? 'just-folded' : ''}" style="left:${x}%;top:${y}%"><div class="hole-card-row flex items-end justify-center gap-1 ${p.id === me.id ? 'scale-100' : 'scale-[.82]'}">${cards}</div><div class="seat-panel ${active ? 'active' : ''} ${p.folded ? 'opacity-50' : ''}"><span class="seat-avatar">${esc(initials)}</span><div class="truncate text-xs font-medium text-white">${esc(p.nickname)}</div><div class="mt-0.5 truncate text-[11px] text-fg-muted">${formatChips(p.chips)} chips${p.allIn ? ' · <span class="text-amber-300">ALL IN</span>' : ''}</div></div></div>`;
-      }).join('')}${arranged.map((p, i) => {
-        if (!p.currentBet) return '';
-        const angle = (Math.PI * 2 * i) / arranged.length;
-        const x = 50 - Math.sin(angle) * 30;
-        const verticalRadius = Math.cos(angle) < 0 ? 31 : 23;
-        const y = 50 + Math.cos(angle) * verticalRadius;
-        return `<div class="table-wager ${visualTransition.changedBetIds.has(p.id) ? 'chips-in' : ''}" style="left:${x}%;top:${y}%" aria-label="${esc(p.nickname)} bet ${formatChips(p.currentBet)}">${chipStack(p.currentBet)}<span class="wager-amount">${formatChips(p.currentBet)}</span></div>`;
-      }).join('')}${dealerButton}<div class="table-brand"><span class="block text-gradient opacity-60">Peytz</span><span class="block">Poker</span></div><div class="absolute left-1/2 top-[43%] z-[4] -translate-x-1/2 -translate-y-1/2 text-center"><div class="flex justify-center gap-2">${g.board.map((value, index) => card(value, index >= visualTransition.revealFrom ? 'card-reveal' : '', visualTransition.slowRunout ? [0, 360, 720, 1650, 2600][index] : Math.max(0, index - visualTransition.revealFrom) * 90)).join('')}${Array.from({length: 5-g.board.length}, () => '<span class="community-slot"></span>').join('')}</div><div class="pot-display">${chipStack(g.pot)}<span>Pot ${formatChips(g.pot)}</span></div></div></div>
-      ${g.lastResult ? `<div class="mt-3 rounded-lg border border-accent/20 bg-accent/10 px-4 py-3 text-center text-sm text-fg">${esc(g.lastResult)}</div>` : ''}
+        return `<div class="poker-seat ${p.id === me.id ? 'is-me' : ''} ${visualTransition.foldedIds.has(p.id) ? 'just-folded' : ''}" style="left:${x}%;top:${y}%;--h:${(165 + (p.seat ?? i)*79)%360}"><div class="hole-card-row flex items-end justify-center gap-1 ${p.id === me.id ? 'scale-100' : 'scale-[.82]'}">${cards}</div><div class="seat-panel ${active ? 'active' : ''} ${p.folded ? 'opacity-50' : ''}"><span class="seat-avatar">${esc(initials)}</span><div class="truncate text-xs font-medium text-white">${p.seat === g.dealerSeat ? '<b class="mini-dealer" aria-label="Dealer">D</b>' : ''}${esc(p.nickname)}</div><div class="mt-0.5 truncate text-[11px] text-fg-muted">${p.eliminated ? 'Out' : p.allIn ? 'All in' : formatChips(p.chips)}${p.currentBet ? `<span class="bet-tag ${visualTransition.changedBetIds.has(p.id) ? 'arriving' : ''}" aria-label="Bet ${p.currentBet}">${formatChips(p.currentBet)}</span>` : ''}</div></div></div>`;
+      }).join('')}<div class="board-center"><div class="felt-mark">Peytz Poker</div><div class="flex justify-center gap-2">${g.board.map((value, index) => card(value, index >= visualTransition.revealFrom ? 'card-reveal' : '', visualTransition.slowRunout ? [0, 360, 720, 1650, 2600][index] : Math.max(0, index - visualTransition.revealFrom) * 90)).join('')}${Array.from({length: 5-g.board.length}, () => '<span class="community-slot"></span>').join('')}</div><div class="pot-display">${chipStack(g.pot)}<span>Pot ${formatChips(g.pot)}</span></div></div></div>
+      ${g.lastResult && !solo ? `<div class="hand-result mt-3 rounded-lg border border-accent/20 bg-accent/10 px-4 py-3 text-center text-sm text-fg">${esc(g.lastResult)}</div>` : ''}
       <div id="action-bar" class="mt-4 rounded-xl border border-border bg-bg-elevated p-4">${actionHtml(me)}</div>
     </div>`;
   }
 
   function actionHtml(me: PokerPlayer) {
     if (!snapshot?.game) return ''; const g = snapshot.game; const legal = g.legalActions || {}; const myTurn = !me.isSpectator && me.seat !== null && me.seat === g.actorSeat;
+    if (solo && g.street === 'showdown') {
+      return `<div class="flex flex-wrap items-center justify-between gap-3"><span role="status" class="text-sm">${esc(solo.result)}</span>
+        <button data-command="deal" class="rounded-lg bg-accent px-5 py-3 font-medium text-white">${solo.finished ? 'Play again' : 'Next hand'}</button></div>`;
+    }
+    if (solo && !myTurn) return `<p class="text-center text-sm text-fg-muted" role="status">${solo.lastMove ? esc(solo.lastMove) + ' · ' : ''}${esc(solo.seats[solo.actor].nickname)} is thinking…</p>`;
     if (snapshot.lobby.status === 'finished') return me.isHost ? `<button data-command="rematch" class="w-full rounded-lg bg-accent px-5 py-3 font-medium text-white">Play again in this lobby</button>` : '<p class="text-center text-sm text-fg-muted">Waiting for the host to set up the next game…</p>';
     if (g.street === 'showdown') return '<p class="text-center text-sm text-fg-muted">Hand complete. The next hand starts shortly…</p>';
     if (!myTurn) return `<p class="text-center text-sm text-fg-muted">${g.actorSeat == null ? 'Dealing the next street…' : 'Waiting for another player…'}</p>`;
@@ -502,7 +598,7 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
     const raiseControls = minRaise ? `<div class="quick-bets">${presets.map(preset => `<button type="button" class="quick-bet" data-raise-preset="${preset.amount}">${preset.label}<span class="ml-1 opacity-60">${formatChips(preset.amount)}</span></button>`).join('')}</div>
       <div class="raise-tuner"><div class="raise-readout">Raise to<strong id="raise-readout">${formatChips(minRaise)} · ${bbLabel(minRaise)}</strong></div><button type="button" id="raise-minus" class="raise-step" aria-label="Decrease raise">−</button><input id="raise-amount" class="raise-slider" type="range" min="${minRaise}" max="${maxRaise}" step="1" value="${minRaise}" aria-label="Raise amount" /><button type="button" id="raise-plus" class="raise-step" aria-label="Increase raise">+</button></div>` : '';
     const aggressiveButton = minRaise ? `<button data-action="raise" class="poker-action ${openingBet ? 'action-bet' : 'action-raise'}">${openingBet ? 'Bet' : 'Raise to'}<small id="raise-button-label">${formatChips(minRaise)} · ${bbLabel(minRaise)}</small></button>` : '<button class="poker-action action-raise opacity-40" disabled>Raise<small>Unavailable</small></button>';
-    return `<div class="action-deck">${raiseControls}<div class="main-actions ${openingBet ? 'two-actions' : ''}">${openingBet ? '' : '<button data-action="fold" class="poker-action action-fold">Fold<small>Give up this hand</small></button>'}${middleAction}${aggressiveButton}</div></div>`;
+    return `${solo ? '<p class="mb-2 text-center text-xs text-accent-alt">' + (solo.lastMove ? esc(solo.lastMove) + ' · ' : '') + 'Your turn</p>' : ''}<div class="action-deck">${raiseControls}<div class="main-actions ${openingBet ? 'two-actions' : ''}">${openingBet ? '' : '<button data-action="fold" class="poker-action action-fold">Fold<small>Give up this hand</small></button>'}${middleAction}${aggressiveButton}</div></div>`;
   }
 
   function renderSettings() {
@@ -516,7 +612,7 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
     settingsEditing = true;
     if (!snapshot) return; const s = snapshot.lobby.settings; const panel = document.getElementById('settings-panel')!;
     panel.innerHTML = `<form id="settings-form" class="grid grid-cols-2 gap-3 text-xs"><label class="col-span-2 text-fg-muted">Lobby name<input name="name" value="${esc(snapshot.lobby.name)}" maxlength="50" required class="mt-1 w-full rounded-md border border-border-strong bg-bg px-2.5 py-2 text-sm text-fg outline-none focus:border-accent" /></label>
-      <label class="text-fg-muted">Players<input name="maxPlayers" type="number" min="2" max="8" value="${s.maxPlayers}" class="mt-1 w-full rounded-md border border-border-strong bg-bg px-2.5 py-2 text-sm text-fg" /></label>
+      <label class="text-fg-muted">Players<input name="maxPlayers" type="number" min="2" max="9" value="${s.maxPlayers}" class="mt-1 w-full rounded-md border border-border-strong bg-bg px-2.5 py-2 text-sm text-fg" /></label>
       <label class="text-fg-muted">Starting chips<input name="startingChips" type="number" min="500" max="100000" step="100" value="${s.startingChips}" class="mt-1 w-full rounded-md border border-border-strong bg-bg px-2.5 py-2 text-sm text-fg" /></label>
       <label class="text-fg-muted">Small blind<input name="smallBlind" type="number" min="1" value="${s.smallBlind}" class="mt-1 w-full rounded-md border border-border-strong bg-bg px-2.5 py-2 text-sm text-fg" /></label>
       <label class="text-fg-muted">Big blind<input name="bigBlind" type="number" min="2" value="${s.bigBlind}" class="mt-1 w-full rounded-md border border-border-strong bg-bg px-2.5 py-2 text-sm text-fg" /></label>
@@ -594,9 +690,18 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
   function updateClock() { const el = document.getElementById('turn-clock'); const deadline = snapshot?.game?.deadline; if (!el) return; if (!deadline) { el.textContent = ''; return; } const seconds = Math.max(0, Math.ceil((new Date(deadline).getTime() - Date.now()) / 1000)); el.textContent = snapshot?.game?.street === 'showdown' ? `Next hand in ${seconds}s` : `${seconds}s to act`; el.classList.toggle('text-red-300', seconds <= 5); }
 
   async function command(commandName: string, payload: Record<string, unknown>, quiet = false) {
+    if (solo && commandName === 'deal') {
+      if (solo.finished) startSolo();
+      else { solo.deal(); refreshSolo(); }
+      return true;
+    }
     if (!token) return; try { await pokerRpc('poker_lobby_command', { p_code: code, p_token: token, p_command: commandName, p_payload: payload }); if (commandName === 'leave') location.href = '/poker/'; else await refresh(); return true; } catch (error) { if (!quiet) alert(pokerError(error)); return false; }
   }
   async function action(actionName: string, amount: number | null) {
+    if (solo) {
+      if (solo.actor === 0) { solo.move(actionName, amount ?? 0); refreshSolo(); }
+      return;
+    }
     if (!token || actionPending) return;
     actionPending = true;
     document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach(button => button.disabled = true);
