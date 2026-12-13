@@ -58,8 +58,12 @@ dialog::backdrop{background:#0008}
 @media(max-width:780px){
 main{width:100%;max-width:760px;padding:8px 0}header,#training{margin-inline:5px}section{display:block}header{margin-bottom:10px}h1{font-size:19px;gap:5px}.logo{width:29px}nav button{font-size:12px;padding:8px}article{padding:14px}aside{margin-top:10px;gap:10px}h2{font-size:22px;margin:5px 0}#side{float:right;margin-top:-29px;font-size:13px}#msg{min-height:42px;margin:6px 0;font-size:14px}#moves:empty{display:none}#moves{margin-bottom:4px}button{padding:10px}}
 
-.sq.own{cursor:grab;touch-action:none}
-.ghost{position:fixed;z-index:1000;pointer-events:none;filter:drop-shadow(0 7px 5px #0005)}
+.sq.own{cursor:grab;touch-action:none;-webkit-touch-callout:none}
+#board.dragging .sq{cursor:grabbing}
+#board.dragging .sq:not(.target):hover{box-shadow:none}
+#board.dragging .sq.target{box-shadow:inset 0 0 0 4px #fff;background:#b8d969}
+#board.dragging .sq.target:after{display:none}
+.ghost{position:fixed;left:0;top:0;will-change:transform;z-index:1000;pointer-events:none;filter:drop-shadow(0 7px 5px #0005)}
 .sq.target{box-shadow:inset 0 0 0 4px #fffa}
 .sq.selected{cursor:grabbing}
 .sq b,.sq i{pointer-events:none}
@@ -2439,58 +2443,111 @@ async function movePiece(move,dropped){
  sound(m.captured?'capture':'move')
  return m
 }
+// Use the same board coordinates for highlighting and releasing, even when
+// the last pointermove event was skipped or the board is flipped.
+function dropSquare(e,d){
+ const rect=board.getBoundingClientRect()
+ const x=(e.clientX-rect.left)*8/rect.width,y=(e.clientY-rect.top)*8/rect.height
+ if(!Number.isFinite(x+y))return null
+ const file=Math.floor(x),row=Math.floor(y)
+ const name=(c,r)=>'abcdefgh'[flipped?7-c:c]+(flipped?r+1:8-r)
+ const inside=file>=0&&file<8&&row>=0&&row<8
+ const direct=inside?name(file,row):null
+ if(direct===d.from||d.targets.has(direct))return direct
+ // Only assist a narrow miss if there is exactly one nearby legal square.
+ const pad=Math.min(d.touch?10:5,rect.width/64)*8/rect.width
+ let near=null
+ for(let c=Math.max(0,Math.floor(x-pad));c<=Math.min(7,Math.floor(x+pad));c++){
+  for(let r=Math.max(0,Math.floor(y-pad));r<=Math.min(7,Math.floor(y+pad));r++){
+   const s=name(c,r)
+   if(!d.targets.has(s))continue
+   if(near)return null
+   near=s
+  }
+ }
+ return near
+}
 function trackDrag(e){
  const d=drag
  if(!d||e.pointerId!==d.id)return
  if(!d.ghost){
-  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<5)return
-  selected=d.from;draw()
+  const to=dropSquare(e,d)
+  if(!d.targets.has(to)&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<(d.touch?9:4))return
   const src=square(d.from),svg=src.querySelector('svg')
   d.ghost=svg.cloneNode(true)
   d.ghost.setAttribute('class','ghost')
-  d.size=src.getBoundingClientRect().width*(e.pointerType==='touch'?1.32:1.09)
+  d.size=src.getBoundingClientRect().width*(d.touch?1.26:1.04)
   d.ghost.style.width=d.size+'px'
   document.body.append(d.ghost)
-  svg.style.opacity=.18
+  svg.style.opacity=.16
+  board.classList.add('dragging')
+  if(selected&&selected!==d.from){
+   square(selected).classList.remove('selected')
+   for(const m of legal)if(m.from===selected)square(m.to).classList.remove('dot','capture')
+  }
+  src.classList.add('selected')
+  for(const s of d.targets){
+   const cell=square(s)
+   cell.classList.add('dot')
+   if(game.get(s))cell.classList.add('capture')
+  }
  }
- d.ghost.style.left=e.clientX-d.size/2+'px'
- d.ghost.style.top=e.clientY-d.size/2+'px'
- d.hover?.classList.remove('target')
- d.hover=document.elementFromPoint(e.clientX,e.clientY)?.closest('.sq')
- d.hover?.classList.add('target')
+ const x=e.clientX-d.size/2,y=e.clientY-d.size*(d.touch ? .77 : .5)
+ d.ghost.style.transform='translate3d('+x+'px,'+y+'px,0)'
+ const target=dropSquare(e,d)
+ if(target!==d.to){
+  d.hover?.classList.remove('target')
+  d.to=target
+  d.hover=d.targets.has(target)?square(target):null
+  d.hover?.classList.add('target')
+ }
 }
+board.ondragstart=e=>e.preventDefault()
 board.onpointerdown=e=>{
  if(replay||busy||finished||drag||e.button!==0||!e.isPrimary)return
  const from=e.target.closest('.sq')?.dataset.square
  if(!from||game.get(from)?.color!==player)return
  e.preventDefault()
- board.setPointerCapture(e.pointerId)
+ const targets=new Set(legal.filter(m=>m.from===from).map(m=>m.to))
+ drag={from,targets,id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'}
+ try{board.setPointerCapture(e.pointerId)}catch{} // Window listeners handle missing capture.
  lock(true)
- drag={from,id:e.pointerId,x:e.clientX,y:e.clientY}
 }
 board.onpointermove=trackDrag
-async function release(e,cancel=false){
- if(!drag||drag.id!==e.pointerId)return
- if(!cancel)trackDrag(e)
+function release(e,cancel=false){
  const d=drag
+ if(!d||d.id!==e.pointerId)return
+ const to=cancel?null:dropSquare(e,d)
  drag=null
- lock(false)
  if(board.hasPointerCapture(d.id))board.releasePointerCapture(d.id)
- if(!d.ghost){if(!cancel)return choose(d.from);return}
- const to=d.hover?.dataset.square
- if(!cancel&&legal.some(m=>m.from===d.from&&m.to===to)){
-  d.ghost.remove()
-  draw()
+ d.ghost?.remove()
+ board.classList.remove('dragging')
+ lock(false)
+ if(cancel){if(d.ghost)draw();return}
+ if(d.targets.has(to)){
+  selected=d.from
+  if(legal.some(m=>m.from===d.from&&m.to===to&&m.promotion))draw()
   return choose(to,true)
  }
- lock(true)
- const a=d.ghost.getBoundingClientRect(),b=square(d.from).getBoundingClientRect()
- await animate(d.ghost,[{transform:'none'},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale(.9)'}],145)
- d.ghost.remove()
- selected=null;draw();lock(false)
+ if(to===d.from&&!d.ghost)return choose(d.from)
+ selected=to===d.from?d.from:null
+ draw()
+ if(d.ghost&&to!==d.from){
+  const svg=square(d.from).querySelector('svg')
+  const rect=square(d.from).getBoundingClientRect()
+  const x=e.clientX-rect.left-rect.width/2,y=e.clientY-rect.top-rect.height/2
+  // Animate only the returning piece. A new grab can interrupt this immediately.
+  if(Math.abs(x)+Math.abs(y)<rect.width*10)
+   void animate(svg,[{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'}],145)
+ }
 }
 board.onpointerup=e=>release(e)
 board.onlostpointercapture=board.onpointercancel=e=>release(e,true)
+function cancelGrab(){if(drag)release({pointerId:drag.id},true)}
+window.addEventListener('pointerup',e=>release(e))
+window.addEventListener('pointercancel',e=>release(e,true))
+window.addEventListener('blur',cancelGrab)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGrab()})
 function update(){
  record.mode=mode
  try{localStorage.setItem(key,JSON.stringify(record))}catch{}
@@ -2522,7 +2579,10 @@ function draw(){
   if(selected&&legal.some(m=>m.from===selected&&m.to===s))cell.className+=p?' dot capture':' dot'
   cell.innerHTML=(i%8===0?'<b>'+s[1]+'</b>':'')+(i>=56?'<i>'+s[0]+'</i>':'')+(p?piece(p.type,p.color==='w'):'')
   if(!replay&&!finished&&p?.color===player)cell.className+=' own'
-  cell.onclick=()=>{if(!busy&&!drag)return choose(s)}
+  cell.onclick=e=>{
+   if(e?.detail>0&&p?.color===player)return // Already handled by pointerup.
+   if(!busy&&!drag)return choose(s)
+  }
   cells.push(cell)
  }
  $('board').replaceChildren(...cells)
