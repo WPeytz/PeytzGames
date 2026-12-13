@@ -1,0 +1,119 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { ArrowLeft, ChevronDown, Spade } from '@lucide/astro';
+---
+
+<BaseLayout title="Create a poker home game" description="Set up a private Texas Hold’em game for friends.">
+  <section class="container-wide py-10 pb-24 sm:py-16">
+    <a href="/poker/" class="inline-flex items-center gap-1.5 text-sm text-fg-muted no-underline transition-colors hover:text-fg">
+      <ArrowLeft class="h-4 w-4" aria-hidden="true" /> Poker Home Games
+    </a>
+
+    <div class="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div class="rounded-2xl border border-border bg-bg-elevated p-5 sm:p-8">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent"><Spade class="h-5 w-5" /></div>
+          <div>
+            <p class="text-xs font-medium uppercase tracking-[0.18em] text-accent-alt">Private table</p>
+            <h1 class="text-3xl font-semibold tracking-tightest">Create your home game</h1>
+          </div>
+        </div>
+
+        <form id="create-form" class="mt-8 grid gap-5 sm:grid-cols-2">
+          <label class="sm:col-span-2 flex flex-col gap-1.5 text-sm text-fg-muted">
+            Your nickname
+            <input id="nickname" name="nickname" required minlength="2" maxlength="20" autocomplete="nickname" placeholder="How friends will see you" class="rounded-lg border border-border-strong bg-bg px-3.5 py-2.5 text-fg outline-none transition-colors focus:border-accent" />
+          </label>
+          <label class="sm:col-span-2 flex flex-col gap-1.5 text-sm text-fg-muted">
+            Lobby name
+            <input id="lobby-name" name="lobbyName" required minlength="2" maxlength="50" class="rounded-lg border border-border-strong bg-bg px-3.5 py-2.5 text-fg outline-none transition-colors focus:border-accent" />
+          </label>
+          <label class="flex flex-col gap-1.5 text-sm text-fg-muted">Maximum players
+            <select name="maxPlayers" class="rounded-lg border border-border-strong bg-bg px-3.5 py-2.5 text-fg outline-none focus:border-accent">
+              {Array.from({ length: 7 }, (_, i) => i + 2).map((n) => <option value={n} selected={n === 6}>{n} players</option>)}
+            </select>
+          </label>
+          <label class="flex flex-col gap-1.5 text-sm text-fg-muted">Starting chips
+            <input name="startingChips" type="number" required min="500" max="100000" step="100" value="5000" class="rounded-lg border border-border-strong bg-bg px-3.5 py-2.5 text-fg outline-none focus:border-accent" />
+          </label>
+          <label class="flex flex-col gap-1.5 text-sm text-fg-muted">Small blind
+            <input name="smallBlind" type="number" required min="1" max="5000" value="25" class="rounded-lg border border-border-strong bg-bg px-3.5 py-2.5 text-fg outline-none focus:border-accent" />
+          </label>
+          <label class="flex flex-col gap-1.5 text-sm text-fg-muted">Big blind
+            <input name="bigBlind" type="number" required min="2" max="10000" value="50" class="rounded-lg border border-border-strong bg-bg px-3.5 py-2.5 text-fg outline-none focus:border-accent" />
+          </label>
+          <label class="flex flex-col gap-1.5 text-sm text-fg-muted">Turn timer
+            <select name="turnTimer" class="rounded-lg border border-border-strong bg-bg px-3.5 py-2.5 text-fg outline-none focus:border-accent">
+              {[15, 20, 30, 45, 60].map((n) => <option value={n} selected={n === 30}>{n} seconds</option>)}
+            </select>
+          </label>
+          <label class="flex flex-col gap-1.5 text-sm text-fg-muted">Blind increases
+            <select name="blindIncreaseMinutes" class="rounded-lg border border-border-strong bg-bg px-3.5 py-2.5 text-fg outline-none focus:border-accent">
+              <option value="">Disabled</option><option value="10">Every 10 minutes</option><option value="15">Every 15 minutes</option><option value="20">Every 20 minutes</option><option value="30">Every 30 minutes</option>
+            </select>
+          </label>
+          <label class="sm:col-span-2 flex items-center justify-between gap-4 rounded-lg border border-border bg-bg px-4 py-3">
+            <span><span class="block text-sm text-fg">Allow spectators</span><span class="text-xs text-fg-subtle">Friends can watch without taking a seat.</span></span>
+            <input name="spectatorsAllowed" type="checkbox" class="h-5 w-5 accent-accent" />
+          </label>
+          <p id="form-error" class="sm:col-span-2 hidden rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300" role="alert"></p>
+          <button id="create-button" type="submit" class="sm:col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 font-medium text-white transition-colors hover:bg-accent/85 disabled:opacity-60">
+            Create Home Game <ChevronDown class="h-4 w-4 -rotate-90" />
+          </button>
+        </form>
+      </div>
+
+      <aside class="h-fit rounded-2xl border border-border bg-gradient-to-br from-accent/10 to-accent-alt/5 p-6">
+        <p class="text-sm font-medium text-fg">Your game, your rules</p>
+        <ul class="mt-4 space-y-3 text-sm leading-6 text-fg-muted">
+          <li>• Private invite link</li><li>• 2–8 friends</li><li>• Fictional play chips only</li><li>• No account or download required</li>
+        </ul>
+        <p class="mt-5 border-t border-border pt-5 text-xs leading-5 text-fg-subtle">You can change settings in the lobby before the first hand.</p>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { getGuestId, getPeytzName, pokerError, pokerRpc, savePlayerToken } from '@/lib/poker';
+
+  const form = document.getElementById('create-form') as HTMLFormElement;
+  const nickname = document.getElementById('nickname') as HTMLInputElement;
+  const lobbyName = document.getElementById('lobby-name') as HTMLInputElement;
+  const errorEl = document.getElementById('form-error')!;
+  const button = document.getElementById('create-button') as HTMLButtonElement;
+  lobbyName.value = 'My Poker Night';
+  getPeytzName().then(profileName => {
+    if (profileName && !nickname.value) nickname.value = profileName.slice(0, 20);
+    if (!lobbyName.dataset.edited) lobbyName.value = nickname.value ? `${nickname.value}’s Poker Night` : 'My Poker Night';
+  }).catch(() => {});
+  nickname.addEventListener('input', () => {
+    if (!lobbyName.dataset.edited) lobbyName.value = `${nickname.value.trim() || 'My'}’s Poker Night`;
+  });
+  lobbyName.addEventListener('input', () => lobbyName.dataset.edited = 'true');
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    errorEl.classList.add('hidden');
+    button.disabled = true;
+    const data = new FormData(form);
+    try {
+      if (Number(data.get('bigBlind')) <= Number(data.get('smallBlind'))) throw new Error('BIG_BLIND_TOO_SMALL');
+      if (String(data.get('nickname')).trim().length < 2) throw new Error('INVALID_NICKNAME');
+      const result = await pokerRpc<{ code: string; token: string }>('poker_create_lobby', {
+        p_nickname: String(data.get('nickname')).trim(), p_guest_id: getGuestId(),
+        p_lobby_name: String(data.get('lobbyName')).trim(), p_max_players: Number(data.get('maxPlayers')),
+        p_starting_chips: Number(data.get('startingChips')), p_small_blind: Number(data.get('smallBlind')),
+        p_big_blind: Number(data.get('bigBlind')), p_turn_timer: Number(data.get('turnTimer')),
+        p_blind_increase_minutes: data.get('blindIncreaseMinutes') ? Number(data.get('blindIncreaseMinutes')) : null,
+        p_spectators_allowed: data.get('spectatorsAllowed') === 'on',
+      });
+      savePlayerToken(result.code, result.token);
+      window.location.href = import.meta.env.DEV
+        ? `/poker/?code=${result.code}`
+        : `/poker/${result.code}/`;
+    } catch (error) {
+      errorEl.textContent = pokerError(error); errorEl.classList.remove('hidden'); button.disabled = false;
+    }
+  });
+</script>

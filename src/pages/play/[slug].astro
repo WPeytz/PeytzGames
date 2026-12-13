@@ -4,7 +4,9 @@ import { ArrowLeft, Maximize } from '@lucide/astro';
 import { GAMES } from '@/data/games';
 
 export function getStaticPaths() {
-  return GAMES.filter((game) => game.embed && !game.hidden).map((game) => ({
+  return GAMES.filter(
+    (game) => game.embed && !game.hidden && game.slug !== 'lastnamelegacy',
+  ).map((game) => ({
     params: { slug: game.slug },
     props: { game },
   }));
@@ -57,6 +59,7 @@ const gameOrigin = import.meta.env.DEV && isPeytzGamesHosted
         id="game-frame"
         src={gameUrl}
         title={game.title}
+        data-game-name={game.title}
         data-sso={game.sso ? 'true' : undefined}
         class="block h-[85vh] min-h-[640px] w-full border-0"
         allow="fullscreen; autoplay"
@@ -70,11 +73,12 @@ const gameOrigin = import.meta.env.DEV && isPeytzGamesHosted
           data-game={game.slug}
           data-origin={gameOrigin}
           data-kind={game.scoreKind ?? 'points'}
+          data-mode={game.leaderboardMode ?? 'best'}
           class="mt-8 max-w-md"
         >
           <div class="flex items-baseline justify-between gap-4">
             <h2 class="text-2xl font-semibold tracking-tightest">
-              Leaderboard
+              {game.leaderboardTitle ?? 'Leaderboard'}
             </h2>
             <p id="lb-status" class="text-sm text-fg-subtle" />
           </div>
@@ -91,10 +95,21 @@ const gameOrigin = import.meta.env.DEV && isPeytzGamesHosted
 </BaseLayout>
 
 <script>
+  import {
+    handleEmbeddedAnalyticsMessage,
+    trackGameLoaded,
+    trackGamePageViewed,
+    trackLeaderboardOpened,
+  } from '@/lib/analytics';
+
   // Games that report their content height (embed:height via postMessage)
   // get an iframe sized to fit, so there's no nested scrollbar.
   const gameFrame = document.getElementById('game-frame') as HTMLIFrameElement;
   const frameOrigin = new URL(gameFrame.src).origin;
+  const gameName = gameFrame.dataset.gameName!;
+  const gameLoadStartedAt = performance.now();
+
+  trackGamePageViewed(gameName);
 
   // Fullscreen the game in place — the page stays on /play/<slug>.
   const fullscreenBtn = document.getElementById('fullscreen-btn');
@@ -107,6 +122,7 @@ const gameOrigin = import.meta.env.DEV && isPeytzGamesHosted
   // scroll the parent page down to reveal it. Pin the page back to wherever
   // the user was for a short window after the frame loads to cancel the jump.
   gameFrame.addEventListener('load', () => {
+    trackGameLoaded(gameName, performance.now() - gameLoadStartedAt);
     const x = window.scrollX;
     const y = window.scrollY;
     const start = performance.now();
@@ -134,14 +150,31 @@ const gameOrigin = import.meta.env.DEV && isPeytzGamesHosted
   });
 
   window.addEventListener('message', (event) => {
-    if (event.origin !== frameOrigin) return;
+    if (
+      event.origin !== frameOrigin ||
+      event.source !== gameFrame.contentWindow
+    ) return;
     const msg = event.data;
+    handleEmbeddedAnalyticsMessage(msg, gameName);
     if (msg?.type === 'embed:height' && typeof msg.height === 'number') {
       const height = Math.min(Math.max(Math.ceil(msg.height), 480), 4000);
       gameFrame.style.height = `${height}px`;
       gameFrame.style.minHeight = '0';
     }
   });
+
+  const leaderboard = document.getElementById('leaderboard');
+  if (leaderboard) {
+    let captured = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!captured && entry?.isIntersecting) {
+        captured = true;
+        trackLeaderboardOpened(gameName);
+        observer.disconnect();
+      }
+    });
+    observer.observe(leaderboard);
+  }
 </script>
 
 <script>
@@ -223,6 +256,7 @@ const gameOrigin = import.meta.env.DEV && isPeytzGamesHosted
     // 'time' scores are milliseconds where lower is better (speedruns);
     // default 'points' scores are higher-is-better numbers.
     const isTime = root.dataset.kind === 'time';
+    const useLatest = root.dataset.mode === 'latest';
     const list = document.getElementById('lb-list')!;
     const status = document.getElementById('lb-status')!;
 
@@ -236,12 +270,15 @@ const gameOrigin = import.meta.env.DEV && isPeytzGamesHosted
 
     async function loadLeaderboard() {
       // Pull extra rows, then keep each player's best score.
-      const { data, error } = await supabase
+      let query = supabase
         .from('scores')
-        .select('score, profiles(username)')
+        .select(useLatest ? 'score, created_at, profiles(username)' : 'score, profiles(username)')
         .eq('game', gameSlug)
-        .order('score', { ascending: isTime })
         .limit(50);
+      query = useLatest
+        ? query.order('created_at', { ascending: false })
+        : query.order('score', { ascending: isTime });
+      const { data, error } = await query;
 
       if (error || !data) {
         list.innerHTML = `<li class="px-4 py-3 text-sm text-fg-subtle">Couldn't load the leaderboard.</li>`;
@@ -255,7 +292,9 @@ const gameOrigin = import.meta.env.DEV && isPeytzGamesHosted
           'anonymous';
         if (!best.has(name)) best.set(name, row.score);
       }
-      const top = [...best.entries()].slice(0, 10);
+      const top = [...best.entries()]
+        .sort((a, b) => (isTime ? a[1] - b[1] : b[1] - a[1]))
+        .slice(0, 10);
 
       list.innerHTML =
         top.length === 0

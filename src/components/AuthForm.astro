@@ -103,6 +103,7 @@ const isLogin = mode === 'login';
 
 <script>
   import { supabase } from '@/lib/supabase';
+  import { trackUserLoggedIn, trackUserRegistered } from '@/lib/analytics';
 
   const form = document.getElementById('auth-form') as HTMLFormElement;
   const message = document.getElementById('auth-message')!;
@@ -133,6 +134,7 @@ const isLogin = mode === 'login';
         show(error.message, true);
         submit.disabled = false;
       } else {
+        trackUserLoggedIn();
         window.location.href = '/';
       }
     } else {
@@ -158,8 +160,10 @@ const isLogin = mode === 'login';
         show(error.message, true);
         submit.disabled = false;
       } else if (result.session) {
+        trackUserRegistered();
         window.location.href = '/';
       } else {
+        trackUserRegistered();
         show('Check your email for a confirmation link to finish signing up.', false);
       }
     }

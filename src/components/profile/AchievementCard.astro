@@ -1,0 +1,81 @@
+---
+import { CalendarDays, Grid2X2, Pin, Route, Sparkles, Target } from '@lucide/astro';
+import type { PlayerAchievement } from '@/types/profile';
+
+interface Props {
+  achievement: PlayerAchievement;
+}
+
+const { achievement } = Astro.props;
+const unlocked = Boolean(achievement.unlockedAt);
+const Icon = {
+  spark: Sparkles,
+  grid: Grid2X2,
+  maze: Route,
+  world: Target,
+  calendar: CalendarDays,
+}[achievement.icon];
+const progress =
+  achievement.progress && achievement.target
+    ? Math.min(100, (achievement.progress / achievement.target) * 100)
+    : 0;
+---
+
+<article
+  data-achievement={achievement.id}
+  class:list={[
+    'relative rounded-xl border p-4',
+    unlocked
+      ? 'border-border bg-bg-elevated'
+      : 'border-border/70 bg-bg-elevated/45',
+  ]}
+>
+  {
+    achievement.pinned && (
+      <span
+        class="absolute right-3 top-3 text-accent"
+        title="Pinned achievement"
+      >
+        <Pin class="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+      </span>
+    )
+  }
+  <div
+    class:list={[
+      'flex h-9 w-9 items-center justify-center rounded-lg border',
+      unlocked
+        ? 'border-accent/30 bg-accent/10 text-accent'
+        : 'border-border bg-bg text-fg-subtle',
+    ]}
+  >
+    <Icon class="h-4 w-4" aria-hidden="true" />
+  </div>
+  <h3 class:list={['mt-3 text-sm font-medium', unlocked ? 'text-fg' : 'text-fg-muted']}>
+    {achievement.name}
+  </h3>
+  <p class="mt-1 text-xs leading-5 text-fg-subtle">{achievement.description}</p>
+  {
+    unlocked ? (
+      <p class="mt-3 text-[11px] text-fg-subtle">
+        Unlocked{' '}
+        {new Date(achievement.unlockedAt!).toLocaleDateString('en-GB', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        })}
+      </p>
+    ) : achievement.progress !== undefined && achievement.target ? (
+      <div class="mt-3">
+        <div class="mb-1.5 flex justify-between text-[11px] text-fg-subtle">
+          <span>Progress</span>
+          <span>{achievement.progress} / {achievement.target}</span>
+        </div>
+        <div class="h-1 overflow-hidden rounded-full bg-bg">
+          <div class="h-full rounded-full bg-accent/70" style={`width: ${progress}%`} />
+        </div>
+      </div>
+    ) : (
+      <p class="mt-3 text-[11px] text-fg-subtle">Locked</p>
+    )
+  }
+</article>

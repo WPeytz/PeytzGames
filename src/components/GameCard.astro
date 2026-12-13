@@ -9,7 +9,7 @@ interface Props {
 const { game } = Astro.props;
 const playable = game.status !== 'coming soon';
 const href = game.embed ? `/play/${game.slug}` : game.url;
-const external = !game.embed;
+const external = !game.embed && /^https?:\/\//.test(game.url);
 
 const statusStyles = {
   live: 'bg-accent/15 text-accent border-accent/30',

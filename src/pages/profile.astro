@@ -1,0 +1,1005 @@
+---
+import {
+  Gamepad2,
+  Layers3,
+  Medal,
+  Sparkles,
+  Trophy,
+  Users,
+  Zap,
+} from '@lucide/astro';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import AchievementCard from '@/components/profile/AchievementCard.astro';
+import EmptyState from '@/components/profile/EmptyState.astro';
+import GameProgressCard from '@/components/profile/GameProgressCard.astro';
+import ProfileHeader from '@/components/profile/ProfileHeader.astro';
+import ProfileStat from '@/components/profile/ProfileStat.astro';
+import { EMPTY_PROFILE } from '@/data/profile';
+
+const profile = EMPTY_PROFILE;
+---
+
+<BaseLayout
+  title="Player profile"
+  description="Your games, personal bests, achievements, and recent PeytzGames activity."
+>
+  <div
+    id="profile-loading"
+    class="container-wide flex min-h-[60vh] items-center justify-center py-20"
+  >
+    <p class="text-sm text-fg-subtle">Loading your player profile…</p>
+  </div>
+
+  <div
+    id="profile-signed-out"
+    class="container-wide hidden min-h-[60vh] items-center justify-center py-20"
+  >
+    <div class="w-full max-w-md rounded-xl border border-border bg-bg-elevated p-8 text-center">
+      <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-lg bg-accent/10 text-accent">
+        <Gamepad2 class="h-5 w-5" aria-hidden="true" />
+      </div>
+      <h1 class="mt-4 text-2xl font-semibold tracking-tightest">
+        Sign in to see your profile
+      </h1>
+      <p class="mt-2 text-sm leading-6 text-fg-muted">
+        Your profile uses only activity recorded against your PeytzGames account.
+      </p>
+      <a
+        href="/login"
+        class="mt-5 inline-flex min-h-10 items-center justify-center rounded-md bg-accent px-4 py-2 text-sm font-medium text-white no-underline transition-colors hover:bg-accent/85"
+      >
+        Log in
+      </a>
+    </div>
+  </div>
+
+  <div
+    id="profile-root"
+    class="container-wide hidden py-8 pb-20 sm:py-12 sm:pb-24"
+  >
+    <div class="mb-5 flex items-center justify-between gap-4">
+      <div>
+        <p class="text-xs font-medium uppercase tracking-[0.18em] text-accent-alt">
+          Player profile
+        </p>
+        <p id="profile-data-note" class="mt-1 text-xs text-fg-subtle">
+          Live data from your PeytzGames account
+        </p>
+      </div>
+      <div class="flex flex-wrap justify-end gap-1">
+        <a
+          href="/players"
+          class="inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-sm text-fg-muted no-underline transition-colors hover:bg-bg-elevated hover:text-fg"
+        >
+          <Users class="h-4 w-4" aria-hidden="true" />
+          Find players
+        </a>
+        <a
+          href="/#games"
+          class="inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-sm text-fg-muted no-underline transition-colors hover:bg-bg-elevated hover:text-fg"
+        >
+          <Gamepad2 class="h-4 w-4" aria-hidden="true" />
+          Browse games
+        </a>
+      </div>
+    </div>
+
+    <ProfileHeader {profile} />
+
+    <section aria-labelledby="stats-heading" class="mt-8">
+      <div class="mb-4 flex items-center gap-2">
+        <Zap class="h-4 w-4 text-accent" aria-hidden="true" />
+        <h2 id="stats-heading" class="text-lg font-semibold tracking-tightest">
+          At a glance
+        </h2>
+      </div>
+      <div
+        id="profile-stats"
+        class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
+      >
+        <div data-stat="gamesPlayed">
+          <ProfileStat label="Games played" value={profile.stats.gamesPlayed} />
+        </div>
+        <div data-stat="totalSessions">
+          <ProfileStat label="Play sessions" value={profile.stats.totalSessions} />
+        </div>
+        <div data-stat="achievementsUnlocked">
+          <ProfileStat
+            label="Achievements"
+            value={profile.stats.achievementsUnlocked}
+          />
+        </div>
+        <div data-stat="currentStreak">
+          <ProfileStat
+            label="Day streak"
+            value={`${profile.stats.currentStreak} days`}
+          />
+        </div>
+        <div data-stat="personalBests">
+          <ProfileStat label="Personal bests" value={profile.stats.personalBests} />
+        </div>
+        <div data-stat="mostPlayedGame">
+          <ProfileStat
+            label="Most played"
+            value={profile.stats.mostPlayedGame}
+            accent
+          />
+        </div>
+      </div>
+      <div id="new-player-empty" class="mt-3 hidden">
+        <EmptyState
+          title="Your player story starts here"
+          description="You haven’t played anything yet. Choose your first game and start building your profile."
+        />
+      </div>
+    </section>
+
+    <div class="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,.75fr)]">
+      <div class="min-w-0">
+        <section aria-labelledby="games-heading">
+          <div class="mb-4 flex items-end justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <Layers3 class="h-4 w-4 text-accent" aria-hidden="true" />
+                <h2 id="games-heading" class="text-xl font-semibold tracking-tightest">
+                  Your Games
+                </h2>
+              </div>
+              <p class="mt-1 text-sm text-fg-subtle">
+                Progress across the PeytzGames collection.
+              </p>
+            </div>
+          </div>
+          <div id="game-progress-list" class="grid gap-3">
+            {profile.games.map((game) => <GameProgressCard {game} />)}
+          </div>
+          <div id="games-empty" class="hidden">
+            <EmptyState
+              title="No games played yet"
+              description="Pick any game to record your first play and begin building a collection of personal bests."
+            />
+          </div>
+        </section>
+
+        <section aria-labelledby="achievements-heading" class="mt-12">
+          <div class="mb-4">
+            <div class="flex items-center gap-2">
+              <Medal class="h-4 w-4 text-accent" aria-hidden="true" />
+              <h2
+                id="achievements-heading"
+                class="text-xl font-semibold tracking-tightest"
+              >
+                Achievements
+              </h2>
+            </div>
+            <p class="mt-1 text-sm text-fg-subtle">
+              Earned from recorded play. Pinning will arrive with profile persistence.
+            </p>
+          </div>
+          <div
+            id="achievement-list"
+            class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
+          >
+            {
+              profile.achievements.map((achievement) => (
+                <AchievementCard {achievement} />
+              ))
+            }
+          </div>
+          <div id="achievements-empty" class="hidden">
+            <EmptyState
+              title="Achievements await"
+              description="Playing across the collection will reveal goals and mark the milestones you reach."
+            />
+          </div>
+        </section>
+      </div>
+
+      <aside class="min-w-0">
+        <section aria-labelledby="friends-heading" class="mb-10">
+          <div class="mb-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <Users class="h-4 w-4 text-accent" aria-hidden="true" />
+              <h2
+                id="friends-heading"
+                class="text-xl font-semibold tracking-tightest"
+              >
+                Friends
+              </h2>
+            </div>
+            <a
+              href="/players"
+              class="text-xs font-medium text-accent no-underline hover:underline"
+            >
+              Find players
+            </a>
+          </div>
+          <div
+            id="friends-panel"
+            class="overflow-hidden rounded-xl border border-border bg-bg-elevated"
+          >
+            <p class="p-4 text-sm text-fg-subtle">Loading friends…</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="activity-heading">
+          <div class="mb-3 flex items-center gap-2">
+            <Sparkles class="h-4 w-4 text-accent" aria-hidden="true" />
+            <h2
+              id="activity-heading"
+              class="text-xl font-semibold tracking-tightest"
+            >
+              Recent Activity
+            </h2>
+          </div>
+          <div
+            id="activity-panel"
+            class="rounded-xl border border-border bg-bg-elevated px-4"
+          >
+            <ol id="activity-list" class="divide-y divide-border">
+              {profile.activity.map((activity) => <ActivityItem {activity} />)}
+            </ol>
+          </div>
+          <div id="activity-empty" class="hidden">
+            <EmptyState
+              title="No recent activity"
+              description="Your scores, completed runs, and newly unlocked achievements will appear here."
+            />
+          </div>
+        </section>
+
+        <section aria-labelledby="most-played-heading" class="mt-10">
+          <div class="mb-3 flex items-center gap-2">
+            <Trophy class="h-4 w-4 text-accent" aria-hidden="true" />
+            <h2
+              id="most-played-heading"
+              class="text-xl font-semibold tracking-tightest"
+            >
+              Most Played
+            </h2>
+          </div>
+          <div
+            id="most-played-list"
+            class="overflow-hidden rounded-xl border border-border bg-bg-elevated"
+          >
+            <p class="p-4 text-sm text-fg-subtle">No recorded plays yet.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <dialog
+    id="edit-profile-dialog"
+    class="w-[calc(100%-2rem)] max-w-md rounded-xl border border-border bg-bg-elevated p-0 text-fg shadow-2xl backdrop:bg-black/70"
+  >
+    <form method="dialog" id="edit-profile-form" class="p-6">
+      <h2 class="text-xl font-semibold tracking-tightest">Edit profile</h2>
+      <p class="mt-1 text-sm text-fg-muted">
+        Your avatar and profile details are visible to other PeytzGames players.
+      </p>
+      <div class="mt-5 flex items-center gap-4">
+        <div
+          id="edit-avatar-preview"
+          class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-accent/30 bg-gradient-to-br from-accent/25 to-accent-alt/15 text-sm font-semibold"
+        >
+          PG
+        </div>
+        <label class="min-w-0 text-sm text-fg-muted">
+          <span class="block font-medium text-fg">Profile image</span>
+          <span class="mt-1 block text-xs text-fg-subtle">
+            JPG, PNG, or WebP · maximum 2 MB
+          </span>
+          <input
+            id="edit-avatar"
+            name="avatar"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            class="mt-2 block w-full text-xs text-fg-muted file:mr-3 file:rounded-md file:border-0 file:bg-accent/15 file:px-3 file:py-2 file:text-xs file:font-medium file:text-accent hover:file:bg-accent/25"
+          />
+        </label>
+      </div>
+      <label class="mt-5 flex flex-col gap-1.5 text-sm text-fg-muted">
+        Display name
+        <input
+          id="edit-display-name"
+          name="displayName"
+          maxlength="40"
+          class="rounded-md border border-border-strong bg-bg px-3 py-2.5 text-fg outline-none transition-colors focus:border-accent"
+        />
+      </label>
+      <label class="mt-4 flex flex-col gap-1.5 text-sm text-fg-muted">
+        Bio
+        <textarea
+          id="edit-bio"
+          name="bio"
+          rows="4"
+          maxlength="160"
+          class="resize-none rounded-md border border-border-strong bg-bg px-3 py-2.5 text-fg outline-none transition-colors focus:border-accent"></textarea>
+      </label>
+      <p id="edit-profile-error" class="mt-3 hidden text-sm text-red-300" role="alert"></p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button
+          value="cancel"
+          class="min-h-10 rounded-md px-4 py-2 text-sm text-fg-muted transition-colors hover:bg-bg hover:text-fg"
+        >
+          Cancel
+        </button>
+        <button
+          id="save-profile-button"
+          value="default"
+          class="min-h-10 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent/85"
+        >
+          Save changes
+        </button>
+      </div>
+    </form>
+  </dialog>
+</BaseLayout>
+
+<script>
+  import { supabase } from '@/lib/supabase';
+
+  type ScoreRow = {
+    game: string;
+    score: number;
+    created_at: string;
+  };
+
+  type FriendshipRow = {
+    id: number;
+    requester_id: string;
+    addressee_id: string;
+    status: 'pending' | 'accepted';
+  };
+
+  type FriendProfile = {
+    id: string;
+    username: string;
+    display_name: string | null;
+    avatar_url: string | null;
+  };
+
+  const root = document.getElementById('profile-root')!;
+  const note = document.getElementById('profile-data-note')!;
+  const loading = document.getElementById('profile-loading')!;
+  const signedOut = document.getElementById('profile-signed-out')!;
+  const dialog = document.getElementById(
+    'edit-profile-dialog',
+  ) as HTMLDialogElement;
+  const form = document.getElementById('edit-profile-form') as HTMLFormElement;
+  const displayNameInput = document.getElementById(
+    'edit-display-name',
+  ) as HTMLInputElement;
+  const bioInput = document.getElementById('edit-bio') as HTMLTextAreaElement;
+  const avatarInput = document.getElementById('edit-avatar') as HTMLInputElement;
+  const avatarPreview = document.getElementById('edit-avatar-preview')!;
+  const profileError = document.getElementById('edit-profile-error')!;
+  let activeUserId = '';
+  let activeUsername = 'Player';
+  let activeAvatarUrl = '';
+
+  const setText = (selector: string, value: string) => {
+    const element = document.querySelector<HTMLElement>(selector);
+    if (element) element.textContent = value;
+  };
+
+  function renderAvatar(container: HTMLElement, username: string, url?: string | null) {
+    container.replaceChildren();
+    if (url) {
+      const image = document.createElement('img');
+      image.src = url;
+      image.alt = '';
+      image.className = 'h-full w-full object-cover';
+      container.append(image);
+    } else {
+      container.textContent = username.slice(0, 2).toUpperCase();
+    }
+  }
+
+  function profileLevel(totalSessions: number) {
+    // Profile progression is a transparent view over real score submissions:
+    // each recorded session earns 100 XP, with progressively wider levels.
+    const totalXp = totalSessions * 100;
+    const level = Math.max(1, Math.floor(Math.sqrt(totalXp / 120)) + 1);
+    const previousThreshold = (level - 1) ** 2 * 120;
+    const nextThreshold = level ** 2 * 120;
+    return {
+      level,
+      xp: totalXp - previousThreshold,
+      next: nextThreshold - previousThreshold,
+    };
+  }
+
+  function currentPlayStreak(scores: ScoreRow[]) {
+    const playedDays = new Set(
+      scores.map((score) =>
+        new Date(score.created_at).toLocaleDateString('en-CA'),
+      ),
+    );
+    if (!playedDays.size) return 0;
+
+    const cursor = new Date();
+    const today = cursor.toLocaleDateString('en-CA');
+    if (!playedDays.has(today)) {
+      cursor.setDate(cursor.getDate() - 1);
+      if (!playedDays.has(cursor.toLocaleDateString('en-CA'))) return 0;
+    }
+
+    let streak = 0;
+    while (playedDays.has(cursor.toLocaleDateString('en-CA'))) {
+      streak += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return streak;
+  }
+
+  function formatScore(game: string, score: number) {
+    if (['labyrinth-escape', 'worldeater', 'gravityflipper'].includes(game)) {
+      const minutes = Math.floor(score / 60000);
+      const seconds = Math.floor((score % 60000) / 1000);
+      const milliseconds = score % 1000;
+      return `${minutes}:${String(seconds).padStart(2, '0')}.${String(milliseconds).padStart(3, '0')}`;
+    }
+    return score.toLocaleString();
+  }
+
+  function applyIdentity(
+    user: import('@supabase/supabase-js').User,
+    profileRow: {
+      username?: string;
+      display_name?: string;
+      bio?: string;
+      joined_at?: string;
+      avatar_url?: string;
+    } | null,
+  ) {
+    activeUserId = user.id;
+    const username =
+      profileRow?.username ??
+      user.user_metadata?.username ??
+      user.email?.split('@')[0] ??
+      'Player';
+    activeUsername = username;
+    activeAvatarUrl = profileRow?.avatar_url ?? '';
+    const displayName =
+      profileRow?.display_name ??
+      user.user_metadata?.display_name ??
+      '';
+    const bio =
+      profileRow?.bio ??
+      'Playing across PeytzGames, one personal best at a time.';
+
+    setText('[data-profile-username]', username);
+    setText('[data-profile-initials]', username.slice(0, 2).toUpperCase());
+    renderAvatar(
+      document.getElementById('profile-avatar-large')!,
+      username,
+      activeAvatarUrl,
+    );
+    renderAvatar(avatarPreview, username, activeAvatarUrl);
+    setText('[data-profile-display-name]', displayName);
+    setText('[data-profile-bio]', bio);
+    setText(
+      '[data-profile-joined]',
+      new Date(profileRow?.joined_at ?? user.created_at).toLocaleDateString('en-GB', {
+        month: 'long',
+        year: 'numeric',
+      }),
+    );
+    const displayNameElement = document.querySelector<HTMLElement>(
+      '[data-profile-display-name]',
+    );
+    displayNameElement?.classList.toggle('hidden', !displayName);
+    displayNameInput.value = displayName;
+    bioInput.value = bio;
+  }
+
+  async function loadFriends(userId: string) {
+    const panel = document.getElementById('friends-panel')!;
+    const { data, error } = await supabase
+      .from('friendships')
+      .select('id, requester_id, addressee_id, status')
+      .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`)
+      .order('created_at', { ascending: false });
+    if (error) {
+      panel.innerHTML =
+        '<p class="p-4 text-sm text-fg-subtle">Friends will appear after the social database update is applied.</p>';
+      return;
+    }
+
+    const friendships = (data as FriendshipRow[] | null) ?? [];
+    const profileIds = [
+      ...new Set(
+        friendships.map((friendship) =>
+          friendship.requester_id === userId
+            ? friendship.addressee_id
+            : friendship.requester_id,
+        ),
+      ),
+    ];
+    const { data: profileRows } = profileIds.length
+      ? await supabase
+          .from('profiles')
+          .select('id, username, display_name, avatar_url')
+          .in('id', profileIds)
+      : { data: [] };
+    const profiles = new Map(
+      ((profileRows as FriendProfile[] | null) ?? []).map((profile) => [
+        profile.id,
+        profile,
+      ]),
+    );
+    const incoming = friendships.filter(
+      (friendship) =>
+        friendship.status === 'pending' && friendship.addressee_id === userId,
+    );
+    const outgoing = friendships.filter(
+      (friendship) =>
+        friendship.status === 'pending' && friendship.requester_id === userId,
+    );
+    const accepted = friendships.filter(
+      (friendship) => friendship.status === 'accepted',
+    );
+
+    panel.replaceChildren();
+    const rows = [
+      ...incoming.map((friendship) => ({
+        friendship,
+        kind: 'incoming' as const,
+      })),
+      ...accepted.map((friendship) => ({
+        friendship,
+        kind: 'accepted' as const,
+      })),
+      ...outgoing.map((friendship) => ({
+        friendship,
+        kind: 'outgoing' as const,
+      })),
+    ];
+    if (!rows.length) {
+      const empty = document.createElement('div');
+      empty.className = 'p-5 text-center';
+      const copy = document.createElement('p');
+      copy.className = 'text-sm text-fg-muted';
+      copy.textContent = 'No friends yet.';
+      const link = document.createElement('a');
+      link.href = '/players';
+      link.className =
+        'mt-2 inline-block text-xs font-medium text-accent no-underline hover:underline';
+      link.textContent = 'Find your first friend';
+      empty.append(copy, link);
+      panel.append(empty);
+      return;
+    }
+
+    for (const { friendship, kind } of rows) {
+      const otherId =
+        friendship.requester_id === userId
+          ? friendship.addressee_id
+          : friendship.requester_id;
+      const profile = profiles.get(otherId);
+      if (!profile) continue;
+      const row = document.createElement('div');
+      row.className =
+        'flex items-center gap-3 border-b border-border p-3.5 last:border-0';
+      const avatar = document.createElement('span');
+      avatar.className =
+        'flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-accent/20 bg-accent/10 text-xs font-medium text-accent';
+      renderAvatar(avatar, profile.username, profile.avatar_url);
+      const link = document.createElement('a');
+      link.href = `/players/${encodeURIComponent(profile.username)}`;
+      link.className = 'min-w-0 flex-1 no-underline';
+      const name = document.createElement('span');
+      name.className = 'block truncate text-sm font-medium text-fg hover:text-accent';
+      name.textContent = profile.username;
+      const detail = document.createElement('span');
+      detail.className = 'mt-0.5 block text-xs text-fg-subtle';
+      detail.textContent =
+        kind === 'incoming'
+          ? 'Sent you a friend request'
+          : kind === 'outgoing'
+            ? 'Request sent'
+            : profile.display_name || 'Friend';
+      link.append(name, detail);
+      row.append(avatar, link);
+      if (kind === 'incoming') {
+        const accept = document.createElement('button');
+        accept.type = 'button';
+        accept.dataset.friendAccept = String(friendship.id);
+        accept.className =
+          'min-h-9 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent/85';
+        accept.textContent = 'Accept';
+        row.append(accept);
+      }
+      panel.append(row);
+    }
+  }
+
+  function applyScores(scores: ScoreRow[], exactSessionCount: number) {
+    const byGame = new Map<string, ScoreRow[]>();
+    for (const score of scores) {
+      const rows = byGame.get(score.game) ?? [];
+      rows.push(score);
+      byGame.set(score.game, rows);
+    }
+
+    const totalSessions = exactSessionCount;
+    const level = profileLevel(totalSessions);
+    setText('[data-profile-level]', String(level.level));
+    setText('[data-profile-xp]', level.xp.toLocaleString());
+    setText('[data-profile-xp-next]', level.next.toLocaleString());
+    const bar = document.querySelector<HTMLElement>('[data-profile-xp-bar]');
+    if (bar) bar.style.width = `${Math.min(100, (level.xp / level.next) * 100)}%`;
+
+    const uniqueGames = byGame.size;
+    const playedDays = new Set(
+      scores.map((score) =>
+        new Date(score.created_at).toLocaleDateString('en-CA'),
+      ),
+    ).size;
+    const hasBlocksBeginner = scores.some(
+      (score) => score.game === 'blocks' && score.score >= 1000,
+    );
+    const hasMazeRunner = scores.some(
+      (score) => score.game === 'labyrinth-escape',
+    );
+    const hasWorldDevourer = scores.some(
+      (score) => score.game === 'worldeater',
+    );
+    const achievementStates: Record<string, boolean> = {
+      'first-steps': totalSessions > 0,
+      'variety-player': uniqueGames >= 5,
+      'blocks-beginner': hasBlocksBeginner,
+      'maze-runner': hasMazeRunner,
+      'world-devourer': hasWorldDevourer,
+      'frequent-player': playedDays >= 7,
+    };
+    const achievementCount = Object.values(achievementStates).filter(Boolean).length;
+    const streak = currentPlayStreak(scores);
+    const statValues: Record<string, string> = {
+      gamesPlayed: String(uniqueGames),
+      totalSessions: String(totalSessions),
+      achievementsUnlocked: String(achievementCount),
+      currentStreak: `${streak} ${streak === 1 ? 'day' : 'days'}`,
+      personalBests: String(uniqueGames),
+      mostPlayedGame: '—',
+    };
+
+    let mostPlayed: [string, ScoreRow[]] | undefined;
+    for (const entry of byGame.entries()) {
+      if (!mostPlayed || entry[1].length > mostPlayed[1].length) mostPlayed = entry;
+    }
+    if (mostPlayed) {
+      const title =
+        document
+          .querySelector(`[data-game-card="${mostPlayed[0]}"] h3`)
+          ?.textContent?.trim() ?? mostPlayed[0];
+      statValues.mostPlayedGame = title;
+    }
+
+    for (const [name, value] of Object.entries(statValues)) {
+      const valueElement = document.querySelector<HTMLElement>(
+        `[data-stat="${name}"] p`,
+      );
+      if (valueElement) valueElement.textContent = value;
+    }
+
+    document.getElementById('profile-stats')?.classList.toggle('hidden', !totalSessions);
+    document.getElementById('new-player-empty')?.classList.toggle('hidden', !!totalSessions);
+    document.getElementById('game-progress-list')?.classList.toggle('hidden', !totalSessions);
+    document.getElementById('games-empty')?.classList.toggle('hidden', !!totalSessions);
+    document.getElementById('activity-panel')?.classList.toggle('hidden', !totalSessions);
+    document.getElementById('activity-empty')?.classList.toggle('hidden', !!totalSessions);
+    document.getElementById('most-played-list')?.classList.toggle('hidden', !totalSessions);
+    document.getElementById('achievement-list')?.classList.toggle('hidden', !totalSessions);
+    document.getElementById('achievements-empty')?.classList.toggle('hidden', !!totalSessions);
+
+    // Only infer achievements that the score table can honestly support.
+    // The remaining definitions stay visually locked until an achievement
+    // store is added.
+    for (const card of document.querySelectorAll<HTMLElement>('[data-achievement]')) {
+      const unlocked = achievementStates[card.dataset.achievement ?? ''] ?? false;
+      card.classList.toggle('opacity-50', !unlocked);
+      card.querySelector('[title="Pinned achievement"]')?.remove();
+      const status = card.querySelector<HTMLElement>('p:last-child');
+      if (status) {
+        status.textContent = unlocked ? 'Unlocked from recorded play' : 'Locked';
+      }
+    }
+
+    const activityList = document.getElementById('activity-list');
+    if (activityList && totalSessions) {
+      activityList.replaceChildren(
+        ...scores.slice(0, 5).map((score) => {
+          const card = document.querySelector<HTMLElement>(
+            `[data-game-card="${score.game}"]`,
+          );
+          const title = card?.querySelector('h3')?.textContent?.trim() ?? score.game;
+          const thumbnail = card?.querySelector<HTMLImageElement>('img')?.src;
+          const item = document.createElement('li');
+          item.className = 'flex items-center gap-3 py-3.5';
+          const artwork = document.createElement('div');
+          artwork.className =
+            'flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-bg';
+          if (thumbnail) {
+            const image = document.createElement('img');
+            image.src = thumbnail;
+            image.alt = '';
+            image.className = 'h-full w-full object-cover';
+            artwork.append(image);
+          }
+          const copy = document.createElement('div');
+          copy.className = 'min-w-0 flex-1';
+          const text = document.createElement('p');
+          text.className = 'text-sm text-fg';
+          text.textContent = `Recorded ${formatScore(score.game, score.score)} in ${title}`;
+          const timestamp = document.createElement('time');
+          timestamp.className = 'mt-0.5 block text-xs text-fg-subtle';
+          timestamp.dateTime = score.created_at;
+          timestamp.textContent = new Date(score.created_at).toLocaleString(
+            'en-GB',
+            { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' },
+          );
+          copy.append(text, timestamp);
+          const link = document.createElement('a');
+          link.href = `/play/${score.game}`;
+          link.className =
+            'flex min-h-10 shrink-0 items-center rounded-md px-2 text-xs font-medium text-fg-subtle no-underline hover:text-accent';
+          link.textContent = 'Play';
+          item.append(artwork, copy, link);
+          return item;
+        }),
+      );
+    }
+
+    const mostPlayedList = document.getElementById('most-played-list');
+    if (mostPlayedList && mostPlayed) {
+      const ranked = [...byGame.entries()]
+        .sort((a, b) => b[1].length - a[1].length)
+        .slice(0, 3);
+      mostPlayedList.replaceChildren(
+        ...ranked.map(([slug, rows], index) => {
+          const card = document.querySelector<HTMLElement>(`[data-game-card="${slug}"]`);
+          const title = card?.querySelector('h3')?.textContent?.trim() ?? slug;
+          const thumbnail = card?.querySelector<HTMLImageElement>('img')?.src;
+          const link = document.createElement('a');
+          link.href = `/play/${slug}`;
+          link.className =
+            'group flex items-center gap-3 border-b border-border p-3.5 no-underline last:border-0 hover:bg-bg/50';
+          const rank = document.createElement('span');
+          rank.className = 'w-4 text-xs tabular-nums text-fg-subtle';
+          rank.textContent = String(index + 1);
+          if (thumbnail) {
+            const image = document.createElement('img');
+            image.src = thumbnail;
+            image.alt = '';
+            image.className = 'h-9 w-11 rounded-md border border-border object-cover';
+            link.append(rank, image);
+          } else {
+            link.append(rank);
+          }
+          const name = document.createElement('span');
+          name.className =
+            'min-w-0 flex-1 truncate text-sm font-medium text-fg group-hover:text-accent';
+          name.textContent = title;
+          const plays = document.createElement('span');
+          plays.className = 'text-xs tabular-nums text-fg-subtle';
+          plays.textContent = `${rows.length} ${rows.length === 1 ? 'play' : 'plays'}`;
+          link.append(name, plays);
+          return link;
+        }),
+      );
+    }
+
+    for (const [game, rows] of byGame.entries()) {
+      const card = document.querySelector<HTMLElement>(`[data-game-card="${game}"]`);
+      if (!card) continue;
+      const latest = rows.reduce((a, b) =>
+        new Date(a.created_at) > new Date(b.created_at) ? a : b,
+      );
+      const isTime = [
+        'labyrinth-escape',
+        'worldeater',
+        'gravityflipper',
+      ].includes(game);
+      const best = rows.reduce((current, row) =>
+        isTime ? Math.min(current, row.score) : Math.max(current, row.score),
+      rows[0].score);
+      const lastPlayed = card.querySelector<HTMLElement>('[data-game-last-played]');
+      const sessions = card.querySelector<HTMLElement>('[data-game-sessions]');
+      const metric = card.querySelector<HTMLElement>('[data-game-metric]');
+      if (lastPlayed)
+        lastPlayed.textContent = `Last played ${new Date(latest.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
+      if (sessions) sessions.textContent = `${rows.length} ${rows.length === 1 ? 'session' : 'sessions'}`;
+      if (metric) metric.textContent = formatScore(game, best);
+    }
+  }
+
+  async function hydrateProfile() {
+    try {
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const session = data.session;
+      loading.classList.add('hidden');
+      loading.classList.remove('flex');
+      if (!session) {
+        signedOut.classList.remove('hidden');
+        signedOut.classList.add('flex');
+        return;
+      }
+
+      const [
+        { data: profileRow },
+        { data: scoreRows, error: scoreError },
+        { count: scoreCount, error: countError },
+      ] = await Promise.all([
+        supabase
+          .from('profiles')
+          .select('username, display_name, bio, joined_at, avatar_url')
+          .eq('id', session.user.id)
+          .maybeSingle(),
+        supabase
+          .from('scores')
+          .select('game, score, created_at')
+          .eq('user_id', session.user.id)
+          .order('created_at', { ascending: false })
+          .limit(1000),
+        supabase
+          .from('scores')
+          .select('*', { count: 'exact', head: true })
+          .eq('user_id', session.user.id),
+      ]);
+      if (scoreError) throw scoreError;
+      if (countError) throw countError;
+
+      applyIdentity(session.user, profileRow);
+      applyScores(
+        (scoreRows as ScoreRow[] | null) ?? [],
+        scoreCount ?? scoreRows?.length ?? 0,
+      );
+      await loadFriends(session.user.id);
+      root.classList.remove('hidden');
+    } catch {
+      loading.classList.remove('hidden');
+      loading.classList.add('flex');
+      loading.querySelector('p')!.textContent =
+        'We couldn’t load your recorded profile data. Please try again.';
+      note.textContent = 'Account data unavailable';
+    }
+  }
+
+  document.getElementById('edit-profile-button')?.addEventListener('click', () => {
+    const displayName =
+      document.querySelector('[data-profile-display-name]')?.textContent?.trim() ?? '';
+    const bio =
+      document.querySelector('[data-profile-bio]')?.textContent?.trim() ?? '';
+    displayNameInput.value = displayName;
+    bioInput.value = bio;
+    avatarInput.value = '';
+    profileError.classList.add('hidden');
+    renderAvatar(avatarPreview, activeUsername, activeAvatarUrl);
+    dialog.showModal();
+  });
+
+  avatarInput.addEventListener('change', () => {
+    profileError.classList.add('hidden');
+    const file = avatarInput.files?.[0];
+    if (!file) {
+      renderAvatar(avatarPreview, activeUsername, activeAvatarUrl);
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      avatarInput.value = '';
+      profileError.textContent = 'Choose an image smaller than 2 MB.';
+      profileError.classList.remove('hidden');
+      return;
+    }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      avatarInput.value = '';
+      profileError.textContent = 'Choose a JPG, PNG, or WebP image.';
+      profileError.classList.remove('hidden');
+      return;
+    }
+    const previewUrl = URL.createObjectURL(file);
+    renderAvatar(avatarPreview, activeUsername, previewUrl);
+  });
+
+  form.addEventListener('submit', async (event) => {
+    const submitter = (event as SubmitEvent).submitter as HTMLButtonElement | null;
+    if (submitter?.value === 'cancel') return;
+    event.preventDefault();
+    const displayName = displayNameInput.value.trim();
+    const bio = bioInput.value.trim();
+    const save = document.getElementById('save-profile-button') as HTMLButtonElement;
+    save.disabled = true;
+    profileError.classList.add('hidden');
+    let avatarUrl = activeAvatarUrl || null;
+    const avatarFile = avatarInput.files?.[0];
+    if (avatarFile) {
+      const extension = {
+        'image/jpeg': 'jpg',
+        'image/png': 'png',
+        'image/webp': 'webp',
+      }[avatarFile.type];
+      const path = `${activeUserId}/avatar.${extension}`;
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(path, avatarFile, {
+          upsert: true,
+          contentType: avatarFile.type,
+          cacheControl: '3600',
+        });
+      if (uploadError) {
+        save.disabled = false;
+        profileError.textContent = 'Your avatar could not be uploaded.';
+        profileError.classList.remove('hidden');
+        return;
+      }
+      const { data } = supabase.storage.from('avatars').getPublicUrl(path);
+      avatarUrl = `${data.publicUrl}?v=${Date.now()}`;
+    }
+    const { error } = await supabase
+      .from('profiles')
+      .update({ display_name: displayName || null, bio, avatar_url: avatarUrl })
+      .eq('id', activeUserId);
+    save.disabled = false;
+    if (error) {
+      profileError.textContent = 'Your profile changes could not be saved.';
+      profileError.classList.remove('hidden');
+      return;
+    }
+    activeAvatarUrl = avatarUrl ?? '';
+    renderAvatar(
+      document.getElementById('profile-avatar-large')!,
+      activeUsername,
+      activeAvatarUrl,
+    );
+    renderAvatar(
+      document.getElementById('profile-avatar')!,
+      activeUsername,
+      activeAvatarUrl,
+    );
+    setText('[data-profile-display-name]', displayName);
+    setText(
+      '[data-profile-bio]',
+      bio || 'Playing across PeytzGames, one personal best at a time.',
+    );
+    document
+      .querySelector<HTMLElement>('[data-profile-display-name]')
+      ?.classList.toggle('hidden', !displayName);
+    dialog.close();
+  });
+
+  document.getElementById('friends-panel')?.addEventListener('click', async (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>(
+      '[data-friend-accept]',
+    );
+    if (!button || !activeUserId) return;
+    button.disabled = true;
+    await supabase
+      .from('friendships')
+      .update({ status: 'accepted', accepted_at: new Date().toISOString() })
+      .eq('id', Number(button.dataset.friendAccept));
+    await loadFriends(activeUserId);
+  });
+
+  for (const time of document.querySelectorAll<HTMLTimeElement>('.relative-time')) {
+    const seconds = Math.round(
+      (new Date(time.dateTime).getTime() - Date.now()) / 1000,
+    );
+    const formatter = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+    const [value, unit] =
+      Math.abs(seconds) < 3600
+        ? [Math.round(seconds / 60), 'minute']
+        : Math.abs(seconds) < 86400
+          ? [Math.round(seconds / 3600), 'hour']
+          : [Math.round(seconds / 86400), 'day'];
+    time.textContent = formatter.format(
+      value,
+      unit as Intl.RelativeTimeFormatUnit,
+    );
+  }
+
+  hydrateProfile();
+</script>

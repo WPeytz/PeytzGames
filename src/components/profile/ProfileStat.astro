@@ -1,0 +1,21 @@
+---
+interface Props {
+  label: string;
+  value: string | number;
+  accent?: boolean;
+}
+
+const { label, value, accent = false } = Astro.props;
+---
+
+<div class="rounded-xl border border-border bg-bg-elevated p-4">
+  <p
+    class:list={[
+      'truncate text-xl font-semibold tracking-tightest tabular-nums',
+      accent ? 'text-accent-alt' : 'text-fg',
+    ]}
+  >
+    {value}
+  </p>
+  <p class="mt-1 text-xs text-fg-subtle">{label}</p>
+</div>

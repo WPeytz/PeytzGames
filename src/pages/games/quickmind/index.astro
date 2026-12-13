@@ -1,0 +1,1694 @@
+---
+import '@fontsource-variable/geist';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090b0e" />
+    <title>QuickMind · PeytzGames</title>
+    <meta
+      name="description"
+      content="Fast, adaptive training across mathematics, logic, probability, patterns, and estimation."
+    />
+    <meta property="og:image" content="/games/quickmind-og.png" />
+    <script is:inline defer src="/games/analytics-bridge.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <button class="brand" data-go-home aria-label="QuickMind home">
+          <span class="brand-mark">Q</span>
+          <span>QUICKMIND</span>
+        </button>
+        <div class="top-rating" aria-label="Current rating">
+          <span class="status-dot"></span>
+          <span id="top-rating-value">1000</span>
+          <small>RATING</small>
+        </div>
+      </header>
+
+      <section id="home-screen" class="screen home-screen">
+        <div class="home-intro">
+          <div>
+            <p class="eyebrow">NINE DOMAINS · ONE RATING</p>
+            <h1>Think faster.<br /><span>Beat yourself.</span></h1>
+          </div>
+          <button id="primary-play" class="button button-primary play-cta">
+            <span id="primary-play-label">PLAY ARITHMETIC</span>
+            <kbd>ENTER ↵</kbd>
+          </button>
+        </div>
+
+        <div class="stat-grid" aria-label="Player statistics">
+          <article class="stat-card stat-feature">
+            <p>RATING</p>
+            <strong id="home-rating">1000</strong>
+            <span id="rating-trend">Your run starts here</span>
+            <div id="rating-chart" class="rating-chart" aria-hidden="true"></div>
+          </article>
+          <article class="stat-card">
+            <p>DAILY STREAK</p>
+            <strong><span id="home-streak">0</span><small> DAYS</small></strong>
+            <span id="streak-note">Play today to start</span>
+          </article>
+          <article class="stat-card">
+            <p>ACCURACY</p>
+            <strong id="home-accuracy">—</strong>
+            <span id="accuracy-note">No answers yet</span>
+          </article>
+        </div>
+
+        <div class="domain-heading">
+          <div>
+            <p class="eyebrow">CHOOSE YOUR DOMAIN</p>
+            <h2>Train the edge you need.</h2>
+          </div>
+          <span id="domain-summary">Arithmetic · 9 skills</span>
+        </div>
+
+        <div class="domain-grid" id="domain-grid">
+          <button class="domain-card active" data-domain="arithmetic">
+            <span>01</span><strong>Arithmetic</strong><small>Speed with numbers</small>
+          </button>
+          <button class="domain-card" data-domain="algebra">
+            <span>02</span><strong>Algebra</strong><small>Manipulate structure</small>
+          </button>
+          <button class="domain-card" data-domain="calculus">
+            <span>03</span><strong>Calculus</strong><small>Reason about change</small>
+          </button>
+          <button class="domain-card" data-domain="statistics">
+            <span>04</span><strong>Statistics</strong><small>Read noisy evidence</small>
+          </button>
+          <button class="domain-card" data-domain="probability">
+            <span>05</span><strong>Probability</strong><small>Calibrate intuition</small>
+          </button>
+          <button class="domain-card" data-domain="linear-algebra">
+            <span>06</span><strong>Linear Algebra</strong><small>Think in vectors</small>
+          </button>
+          <button class="domain-card" data-domain="logic">
+            <span>07</span><strong>Logic</strong><small>Make reasoning exact</small>
+          </button>
+          <button class="domain-card" data-domain="patterns">
+            <span>08</span><strong>Patterns</strong><small>Find the hidden rule</small>
+          </button>
+          <button class="domain-card" data-domain="estimation">
+            <span>09</span><strong>Estimation</strong><small>Get close, fast</small>
+          </button>
+        </div>
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">CHOOSE YOUR RUN</p>
+            <h2>Pick the pressure.</h2>
+          </div>
+          <label class="category-select">
+            <span>FOCUS</span>
+            <select id="category-select"></select>
+          </label>
+        </div>
+
+        <div class="mode-grid">
+          <button class="mode-card active" data-mode="sprint">
+            <span class="mode-index">01</span>
+            <span class="mode-icon">⚡</span>
+            <strong>SPRINT</strong>
+            <span>60 seconds. Wrong answers cost 3 seconds.</span>
+            <small>FAST &amp; FOCUSED</small>
+          </button>
+          <button class="mode-card" data-mode="accuracy">
+            <span class="mode-index">02</span>
+            <span class="mode-icon">◎</span>
+            <strong>ACCURACY</strong>
+            <span>20 questions. No clock. Chase perfection.</span>
+            <small>ZERO MISTAKES</small>
+          </button>
+          <button class="mode-card" data-mode="endless">
+            <span class="mode-index">03</span>
+            <span class="mode-icon">∞</span>
+            <strong>ENDLESS</strong>
+            <span>Difficulty keeps climbing. Three lives.</span>
+            <small>FIND YOUR LIMIT</small>
+          </button>
+          <button class="mode-card daily" data-mode="daily">
+            <span class="mode-index">04</span>
+            <span class="mode-icon">◇</span>
+            <strong>DAILY</strong>
+            <span>Today's seeded 60-second global challenge.</span>
+            <small>SAME RUN FOR EVERYONE</small>
+          </button>
+        </div>
+
+        <div class="bests">
+          <p class="eyebrow">PERSONAL BESTS</p>
+          <div><span>FASTEST SOLVE</span><strong id="best-fastest">—</strong></div>
+          <div><span>PEAK RATING</span><strong id="best-rating">1000</strong></div>
+          <div><span>BEST ROUND STREAK</span><strong id="best-streak">0</strong></div>
+          <div><span>GAMES PLAYED</span><strong id="games-played">0</strong></div>
+        </div>
+      </section>
+
+      <section id="game-screen" class="screen game-screen hidden">
+        <div class="game-hud">
+          <button id="quit-button" class="text-button">← QUIT</button>
+          <div id="mode-label" class="mode-label">SPRINT · MIXED</div>
+          <div class="hud-stat">
+            <span id="game-primary-label">TIME</span>
+            <strong id="game-primary">60.0</strong>
+          </div>
+        </div>
+        <div class="progress-track"><div id="progress-bar"></div></div>
+
+        <div class="arena">
+          <div class="arena-meta">
+            <span id="question-count">QUESTION 01</span>
+            <span id="streak-display">STREAK 0</span>
+          </div>
+          <div id="question-prompt" class="question" aria-live="polite">37 + 48</div>
+          <p id="question-context" class="question-context"></p>
+          <div id="choice-grid" class="choice-grid hidden"></div>
+          <form id="answer-form" autocomplete="off">
+            <input
+              id="answer-input"
+              name="answer"
+              type="text"
+              inputmode="text"
+              placeholder="?"
+              aria-label="Your answer"
+            />
+            <button type="submit" class="answer-submit">ENTER ↵</button>
+          </form>
+          <p id="feedback" class="feedback" aria-live="polite">Type your answer</p>
+        </div>
+
+        <div class="game-footer">
+          <div><span>SCORE</span><strong id="score-display">0</strong></div>
+          <div><span>ACCURACY</span><strong id="live-accuracy">—</strong></div>
+          <div><span>PACE</span><strong id="pace-display">—</strong></div>
+          <div class="lives-wrap"><span>LIVES</span><strong id="lives-display">● ● ●</strong></div>
+        </div>
+      </section>
+
+      <section id="results-screen" class="screen results-screen hidden">
+        <div class="results-header">
+          <p class="eyebrow" id="result-kicker">SPRINT COMPLETE</p>
+          <h1><span id="result-score">0</span> solved.</h1>
+          <div id="record-pill" class="record-pill hidden">NEW PERSONAL BEST</div>
+        </div>
+
+        <div class="rating-result">
+          <div>
+            <span>RATING</span>
+            <strong id="result-rating">1000</strong>
+          </div>
+          <div id="rating-delta" class="rating-delta">+0</div>
+          <div class="rating-line"><span id="rating-line-fill"></span></div>
+        </div>
+
+        <div class="result-stats">
+          <article><span>ACCURACY</span><strong id="result-accuracy">—</strong></article>
+          <article><span>AVERAGE TIME</span><strong id="result-average">—</strong></article>
+          <article><span>BEST STREAK</span><strong id="result-streak">0</strong></article>
+        </div>
+
+        <div class="insights">
+          <article class="strength">
+            <span>STRENGTH</span>
+            <strong id="result-strength">Addition under pressure</strong>
+          </article>
+          <article>
+            <span>NEXT EDGE</span>
+            <strong id="result-weakness">Multiplication over 20</strong>
+          </article>
+        </div>
+
+        <div class="result-actions">
+          <button id="play-again" class="button button-primary">
+            <span>PLAY AGAIN</span><kbd>ENTER ↵</kbd>
+          </button>
+          <button data-go-home class="button button-secondary">CHANGE MODE</button>
+        </div>
+
+        <div class="daily-board">
+          <div>
+            <p class="eyebrow">DAILY LEADERBOARD</p>
+            <h3>Global pace</h3>
+          </div>
+          <span>COMING SOON</span>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      import { hashSeed, mulberry32 } from '@/games/quickmath/questions';
+      import {
+        DOMAINS,
+        generateDomainQuestion,
+        isCorrectAnswer,
+      } from '@/games/quickmath/domains';
+      import {
+        calculateQuestionRatingDelta,
+        performanceInsight,
+      } from '@/games/quickmath/rating';
+      import { loadStats, saveRound } from '@/games/quickmath/storage';
+      import type {
+        AnswerRecord,
+        DomainId,
+        GameMode,
+        GameResult,
+        PlayerStats,
+        Question,
+        SeededRandom,
+      } from '@/games/quickmath/types';
+
+      const $ = <T extends HTMLElement>(selector: string) =>
+        document.querySelector<T>(selector)!;
+      const all = <T extends HTMLElement>(selector: string) =>
+        [...document.querySelectorAll<T>(selector)];
+
+      let stats: PlayerStats = loadStats();
+      let mode: GameMode = 'sprint';
+      let domain: DomainId = 'arithmetic';
+      let topic = 'Mixed';
+      let currentQuestion: Question | null = null;
+      let answers: AnswerRecord[] = [];
+      let recentPrompts: string[] = [];
+      let questionStartedAt = 0;
+      let gameStartedAt = 0;
+      let timerFrame = 0;
+      let remainingMs = 60_000;
+      let lives = 3;
+      let streak = 0;
+      let bestStreak = 0;
+      let runningRating = stats.rating;
+      let random: SeededRandom = Math.random;
+
+      const screens = {
+        home: $('#home-screen'),
+        game: $('#game-screen'),
+        results: $('#results-screen'),
+      };
+
+      function showScreen(name: keyof typeof screens) {
+        Object.entries(screens).forEach(([key, screen]) => {
+          screen.classList.toggle('hidden', key !== name);
+        });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        requestAnimationFrame(reportHeight);
+      }
+
+      function reportHeight() {
+        window.parent.postMessage(
+          { type: 'embed:height', height: document.documentElement.scrollHeight },
+          '*',
+        );
+      }
+
+      function percent(value: number) {
+        return `${Math.round(value * 100)}%`;
+      }
+
+      function renderHome() {
+        const accuracy =
+          stats.totalAnswers > 0 ? stats.correctAnswers / stats.totalAnswers : null;
+        $('#top-rating-value').textContent = String(stats.rating);
+        $('#home-rating').textContent = String(stats.rating);
+        $('#home-streak').textContent = String(stats.currentDailyStreak);
+        $('#home-accuracy').textContent = accuracy === null ? '—' : percent(accuracy);
+        $('#accuracy-note').textContent =
+          accuracy === null ? 'No answers yet' : `${stats.totalAnswers} answers logged`;
+        $('#streak-note').textContent =
+          stats.currentDailyStreak > 0 ? 'Keep the chain alive' : 'Play today to start';
+        $('#best-fastest').textContent =
+          stats.fastestSolveMs === null ? '—' : `${(stats.fastestSolveMs / 1000).toFixed(2)}s`;
+        $('#best-rating').textContent = String(stats.peakRating);
+        $('#best-streak').textContent = String(stats.bestRoundStreak);
+        $('#games-played').textContent = String(stats.gamesPlayed);
+        $('#rating-trend').textContent =
+          stats.gamesPlayed === 0
+            ? 'Your run starts here'
+            : `${stats.rating >= stats.recentRatings[0] ? '▲' : '▼'} ${Math.abs(stats.rating - stats.recentRatings[0])} recent`;
+        renderRatingChart();
+        reportHeight();
+      }
+
+      function renderRatingChart() {
+        const chart = $('#rating-chart');
+        const values = stats.recentRatings.length > 1 ? stats.recentRatings : [980, 990, 1000];
+        const low = Math.min(...values) - 8;
+        const high = Math.max(...values) + 8;
+        chart.innerHTML = values
+          .map((value, index) => {
+            const height = 18 + ((value - low) / Math.max(1, high - low)) * 44;
+            return `<i style="height:${height}px;opacity:${0.35 + (index / values.length) * 0.65}"></i>`;
+          })
+          .join('');
+      }
+
+      function startGame(nextMode: GameMode = mode) {
+        mode = nextMode;
+        topic = ($('#category-select') as HTMLSelectElement).value;
+        answers = [];
+        recentPrompts = [];
+        remainingMs = 60_000;
+        lives = 3;
+        streak = 0;
+        bestStreak = 0;
+        runningRating = stats.rating;
+        gameStartedAt = performance.now();
+        window.PeytzGameAnalytics?.started({ mode, domain, topic });
+        random =
+          mode === 'daily'
+            ? mulberry32(
+                hashSeed(`${new Date().toLocaleDateString('en-CA')}:${domain}`),
+              )
+            : Math.random;
+        const domainName = DOMAINS.find((item) => item.id === domain)?.name ?? domain;
+        $('#mode-label').textContent =
+          `${mode.toUpperCase()} · ${domainName.toUpperCase()} · ${topic.toUpperCase()}`;
+        $('#game-primary-label').textContent =
+          mode === 'accuracy' ? 'LEFT' : mode === 'endless' ? 'LIVES' : 'TIME';
+        $('.lives-wrap').classList.toggle('hidden', mode !== 'endless');
+        $('#progress-bar').style.width = mode === 'accuracy' ? '0%' : '100%';
+        $('#feedback').textContent = 'Type your answer';
+        $('#feedback').className = 'feedback';
+        showScreen('game');
+        nextQuestion();
+        cancelAnimationFrame(timerFrame);
+        timerFrame = requestAnimationFrame(tick);
+      }
+
+      function nextQuestion() {
+        currentQuestion = generateDomainQuestion(
+          domain,
+          topic,
+          mode === 'daily' ? 1300 : runningRating,
+          random,
+          recentPrompts,
+        );
+        recentPrompts = [...recentPrompts, currentQuestion.prompt].slice(-8);
+        questionStartedAt = performance.now();
+        $('#question-prompt').textContent = currentQuestion.prompt;
+        $('#question-prompt').classList.toggle(
+          'compact',
+          currentQuestion.prompt.length > 18,
+        );
+        $('#question-context').textContent = currentQuestion.context ?? '';
+        $('#question-count').textContent = `QUESTION ${String(answers.length + 1).padStart(2, '0')}`;
+        $('#answer-input').value = '';
+        renderChoices(currentQuestion);
+        $('#answer-input').focus({ preventScroll: true });
+        renderLiveStats();
+      }
+
+      function renderChoices(question: Question) {
+        const grid = $('#choice-grid');
+        grid.innerHTML = '';
+        grid.classList.toggle('hidden', !question.choices?.length);
+        $('#answer-form').classList.toggle('choice-answer', !!question.choices?.length);
+        for (const [index, choice] of (question.choices ?? []).entries()) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'choice-button';
+          button.innerHTML = `<kbd>${index + 1}</kbd><span>${choice}</span>`;
+          button.addEventListener('click', () => {
+            ($('#answer-input') as HTMLInputElement).value = choice;
+            ($('#answer-form') as HTMLFormElement).requestSubmit();
+          });
+          grid.append(button);
+        }
+      }
+
+      function tick(now: number) {
+        if (screens.game.classList.contains('hidden')) return;
+        if (mode === 'sprint' || mode === 'daily') {
+          const elapsed = now - gameStartedAt;
+          const shown = Math.max(0, remainingMs - elapsed);
+          $('#game-primary').textContent = (shown / 1000).toFixed(1);
+          $('#progress-bar').style.width = `${(shown / 60_000) * 100}%`;
+          if (shown <= 0) return finishGame();
+        }
+        timerFrame = requestAnimationFrame(tick);
+      }
+
+      function submitAnswer(event: SubmitEvent) {
+        event.preventDefault();
+        if (!currentQuestion) return;
+        const input = $('#answer-input') as HTMLInputElement;
+        const submitted = input.value.trim();
+        if (submitted === '') {
+          input.classList.add('shake');
+          setTimeout(() => input.classList.remove('shake'), 220);
+          return;
+        }
+
+        const responseMs = performance.now() - questionStartedAt;
+        const correct = isCorrectAnswer(currentQuestion, submitted);
+        const ratingDelta = calculateQuestionRatingDelta(
+          runningRating,
+          currentQuestion,
+          correct,
+          responseMs,
+        );
+        runningRating = Math.max(100, runningRating + ratingDelta);
+        answers.push({
+          question: currentQuestion,
+          correct,
+          responseMs,
+          submitted,
+          ratingDelta,
+        });
+
+        if (correct) {
+          streak += 1;
+          bestStreak = Math.max(bestStreak, streak);
+          $('#feedback').textContent =
+            streak >= 5 ? `Correct · ${streak} streak` : 'Correct';
+          $('#feedback').className = 'feedback correct';
+          $('.arena').classList.add('flash-correct');
+          setTimeout(() => $('.arena').classList.remove('flash-correct'), 140);
+        } else {
+          streak = 0;
+          $('#feedback').textContent = `${currentQuestion.answer} · keep moving`;
+          $('#feedback').className = 'feedback wrong';
+          if (mode === 'sprint' || mode === 'daily') remainingMs -= 3000;
+          if (mode === 'endless') lives -= 1;
+        }
+
+        if (mode === 'accuracy' && answers.length >= 20) return finishGame();
+        if (mode === 'endless' && lives <= 0) return finishGame();
+        nextQuestion();
+      }
+
+      function renderLiveStats() {
+        const correctCount = answers.filter((answer) => answer.correct).length;
+        const average =
+          answers.length > 0
+            ? answers.reduce((sum, answer) => sum + answer.responseMs, 0) /
+              answers.length
+            : 0;
+        $('#score-display').textContent = String(correctCount);
+        $('#live-accuracy').textContent =
+          answers.length > 0 ? percent(correctCount / answers.length) : '—';
+        $('#pace-display').textContent = average > 0 ? `${(average / 1000).toFixed(1)}s` : '—';
+        $('#streak-display').textContent = `STREAK ${streak}`;
+        $('#lives-display').textContent = [0, 1, 2]
+          .map((index) => (index < lives ? '●' : '○'))
+          .join(' ');
+        if (mode === 'accuracy') {
+          $('#game-primary').textContent = String(20 - answers.length);
+          $('#progress-bar').style.width = `${(answers.length / 20) * 100}%`;
+        } else if (mode === 'endless') {
+          $('#game-primary').textContent = String(lives);
+          $('#progress-bar').style.width = `${(lives / 3) * 100}%`;
+        }
+      }
+
+      function finishGame() {
+        cancelAnimationFrame(timerFrame);
+        const correct = answers.filter((answer) => answer.correct);
+        const score = correct.length;
+        const accuracy = answers.length ? correct.length / answers.length : 0;
+        const averageMs = answers.length
+          ? answers.reduce((sum, answer) => sum + answer.responseMs, 0) /
+            answers.length
+          : 0;
+        const oldRating = stats.rating;
+        const rawRatingDelta = answers.reduce(
+          (sum, answer) => sum + answer.ratingDelta,
+          0,
+        );
+        const roundRatingDelta = Math.round(
+          (rawRatingDelta / Math.max(1, Math.sqrt(answers.length))) * 0.75,
+        );
+        const newRating = Math.max(100, oldRating + roundRatingDelta);
+        const result: GameResult = {
+          mode,
+          score,
+          accuracy,
+          averageMs,
+          bestStreak,
+          ratingDelta: newRating - oldRating,
+          oldRating,
+          newRating,
+          weakness: performanceInsight(answers, 'weakness'),
+          strength: performanceInsight(answers, 'strength'),
+          isPersonalBest: score > stats.highestScore,
+        };
+        const durationSeconds = Math.max(
+          0,
+          (performance.now() - gameStartedAt) / 1000,
+        );
+        window.PeytzGameAnalytics?.finished(
+          result.score,
+          durationSeconds,
+          answers.length,
+        );
+        if (result.isPersonalBest) {
+          window.PeytzGameAnalytics?.highScore(result.score);
+        }
+        stats = saveRound(stats, answers, result);
+        window.parent.postMessage(
+          { type: 'quickmind:gameover', score: result.newRating },
+          window.location.origin,
+        );
+        renderResults(result);
+        renderHome();
+        showScreen('results');
+      }
+
+      function renderResults(result: GameResult) {
+        $('#result-kicker').textContent = `${result.mode.toUpperCase()} COMPLETE`;
+        $('#result-score').textContent = String(result.score);
+        $('#result-rating').textContent = String(result.newRating);
+        $('#rating-delta').textContent = `${result.ratingDelta >= 0 ? '+' : ''}${result.ratingDelta}`;
+        $('#rating-delta').classList.toggle('negative', result.ratingDelta < 0);
+        $('#rating-line-fill').style.width = `${Math.max(8, Math.min(100, 50 + result.ratingDelta))}%`;
+        $('#result-accuracy').textContent = percent(result.accuracy);
+        $('#result-average').textContent =
+          result.averageMs > 0 ? `${(result.averageMs / 1000).toFixed(2)}s` : '—';
+        $('#result-streak').textContent = String(result.bestStreak);
+        $('#result-strength').textContent = result.strength;
+        $('#result-weakness').textContent = result.weakness;
+        $('#record-pill').classList.toggle('hidden', !result.isPersonalBest);
+        $('#top-rating-value').textContent = String(result.newRating);
+      }
+
+      function selectDomain(nextDomain: DomainId) {
+        domain = nextDomain;
+        const definition = DOMAINS.find((item) => item.id === domain)!;
+        all('[data-domain]').forEach((card) =>
+          card.classList.toggle('active', card.dataset.domain === domain),
+        );
+        const select = $('#category-select') as HTMLSelectElement;
+        select.innerHTML = definition.topics
+          .map((item) => `<option value="${item}">${item}</option>`)
+          .join('');
+        topic = 'Mixed';
+        $('#domain-summary').textContent =
+          `${definition.name} · ${definition.topics.length - 1} skills`;
+        $('#primary-play-label').textContent =
+          `PLAY ${definition.name.toUpperCase()}`;
+      }
+
+      all<HTMLButtonElement>('[data-domain]').forEach((button) => {
+        button.addEventListener('click', () =>
+          selectDomain(button.dataset.domain as DomainId),
+        );
+      });
+
+      all<HTMLButtonElement>('[data-mode]').forEach((button) => {
+        button.addEventListener('click', () => {
+          all('[data-mode]').forEach((card) => card.classList.remove('active'));
+          button.classList.add('active');
+          mode = button.dataset.mode as GameMode;
+          startGame(mode);
+        });
+      });
+      all<HTMLButtonElement>('[data-go-home]').forEach((button) =>
+        button.addEventListener('click', () => {
+          cancelAnimationFrame(timerFrame);
+          showScreen('home');
+          renderHome();
+        }),
+      );
+      $('#primary-play').addEventListener('click', () => startGame('sprint'));
+      $('#play-again').addEventListener('click', () => startGame(mode));
+      $('#quit-button').addEventListener('click', () => {
+        cancelAnimationFrame(timerFrame);
+        showScreen('home');
+      });
+      $('#answer-form').addEventListener('submit', submitAnswer);
+      document.addEventListener('keydown', (event) => {
+        if (
+          !screens.game.classList.contains('hidden') &&
+          currentQuestion?.choices?.length &&
+          ['1', '2', '3', '4'].includes(event.key)
+        ) {
+          const selected = currentQuestion.choices[Number(event.key) - 1];
+          if (selected) {
+            ($('#answer-input') as HTMLInputElement).value = selected;
+            ($('#answer-form') as HTMLFormElement).requestSubmit();
+          }
+          return;
+        }
+        if (
+          event.key === 'Enter' &&
+          !screens.game.classList.contains('hidden') === false &&
+          !screens.results.classList.contains('hidden')
+        ) {
+          startGame(mode);
+        } else if (
+          event.key === 'Enter' &&
+          !screens.home.classList.contains('hidden') &&
+          document.activeElement?.tagName !== 'SELECT'
+        ) {
+          startGame('sprint');
+        }
+      });
+      window.addEventListener('resize', reportHeight);
+      selectDomain('arithmetic');
+      renderHome();
+      reportHeight();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    color-scheme: dark;
+    --bg: #090b0e;
+    --panel: #101318;
+    --panel-2: #151920;
+    --line: #252a31;
+    --line-strong: #343b44;
+    --text: #f4f5f0;
+    --muted: #929aa4;
+    --dim: #5e6670;
+    --lime: #b8f34a;
+    --violet: #8b5cf6;
+    --danger: #ff6b6b;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--bg);
+    font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+    color: var(--text);
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    background:
+      radial-gradient(circle at 80% 5%, rgba(139, 92, 246, 0.08), transparent 26rem),
+      var(--bg);
+  }
+
+  button,
+  input,
+  select {
+    font: inherit;
+  }
+
+  button {
+    color: inherit;
+  }
+
+  .shell {
+    width: min(1160px, calc(100% - 40px));
+    margin: 0 auto;
+  }
+
+  .topbar {
+    height: 74px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand {
+    border: 0;
+    background: none;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0;
+    cursor: pointer;
+    font-weight: 760;
+    letter-spacing: -0.03em;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    background: var(--lime);
+    color: #080a0c;
+    border-radius: 7px;
+    font-weight: 900;
+  }
+
+  .top-rating {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    column-gap: 8px;
+    font-weight: 740;
+  }
+
+  .top-rating small {
+    grid-column: 2;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--dim);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    grid-row: 1 / 3;
+    border-radius: 50%;
+    background: var(--lime);
+    box-shadow: 0 0 12px rgba(184, 243, 74, 0.7);
+  }
+
+  .screen {
+    min-height: 760px;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .home-screen {
+    padding: 84px 0 90px;
+  }
+
+  .home-intro {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 40px;
+  }
+
+  .eyebrow {
+    margin: 0 0 14px;
+    color: var(--lime);
+    font-size: 11px;
+    font-weight: 760;
+    letter-spacing: 0.16em;
+  }
+
+  h1,
+  h2,
+  h3,
+  p {
+    margin-top: 0;
+  }
+
+  h1 {
+    margin-bottom: 0;
+    font-size: clamp(48px, 7vw, 86px);
+    line-height: 0.93;
+    letter-spacing: -0.065em;
+    font-weight: 720;
+  }
+
+  h1 span {
+    color: var(--muted);
+  }
+
+  .button {
+    border: 1px solid transparent;
+    border-radius: 9px;
+    min-height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 36px;
+    padding: 0 18px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 750;
+    letter-spacing: 0.02em;
+    transition:
+      transform 120ms ease,
+      background 120ms ease,
+      border-color 120ms ease;
+  }
+
+  .button:hover {
+    transform: translateY(-2px);
+  }
+
+  .button:active {
+    transform: translateY(0);
+  }
+
+  .button-primary {
+    background: var(--lime);
+    color: #090b0e;
+  }
+
+  .button-primary:hover {
+    background: #c6ff58;
+  }
+
+  .button-secondary {
+    background: var(--panel);
+    border-color: var(--line-strong);
+  }
+
+  kbd {
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    padding: 5px 7px;
+    font: inherit;
+    font-size: 9px;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 72px;
+  }
+
+  .stat-card {
+    min-height: 172px;
+    padding: 23px;
+    border: 1px solid var(--line);
+    background: rgba(16, 19, 24, 0.8);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card p,
+  .bests > div span,
+  .game-footer span,
+  .result-stats span,
+  .insights span,
+  .rating-result span,
+  .daily-board > span {
+    color: var(--dim);
+    font-size: 10px;
+    font-weight: 740;
+    letter-spacing: 0.13em;
+  }
+
+  .stat-card strong {
+    margin: auto 0 3px;
+    font-size: 43px;
+    line-height: 1;
+    letter-spacing: -0.055em;
+  }
+
+  .stat-card strong small {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--dim);
+  }
+
+  .stat-card > span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .stat-feature strong {
+    color: var(--lime);
+  }
+
+  .rating-chart {
+    position: absolute;
+    right: 20px;
+    bottom: 21px;
+    height: 66px;
+    display: flex;
+    align-items: end;
+    gap: 3px;
+  }
+
+  .rating-chart i {
+    display: block;
+    width: 3px;
+    background: var(--lime);
+    border-radius: 3px;
+  }
+
+  .domain-heading {
+    margin-top: 78px;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .domain-heading h2 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: -0.04em;
+  }
+
+  .domain-heading > span {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 680;
+  }
+
+  .domain-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .domain-card {
+    min-height: 112px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-content: space-between;
+    gap: 5px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    padding: 17px;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      transform 130ms ease,
+      border-color 130ms ease,
+      background 130ms ease;
+  }
+
+  .domain-card:hover,
+  .domain-card.active {
+    transform: translateY(-2px);
+    border-color: rgba(184, 243, 74, 0.65);
+    background:
+      linear-gradient(135deg, rgba(184, 243, 74, 0.07), transparent 55%),
+      var(--panel);
+  }
+
+  .domain-card > span {
+    grid-column: 2;
+    grid-row: 1;
+    color: var(--dim);
+    font-size: 9px;
+    font-weight: 720;
+  }
+
+  .domain-card strong {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 15px;
+  }
+
+  .domain-card small {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .section-heading {
+    margin-top: 78px;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .section-heading h2 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: -0.04em;
+  }
+
+  .category-select {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: var(--dim);
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 0.13em;
+  }
+
+  .category-select select {
+    min-width: 148px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--text);
+    padding: 10px 34px 10px 12px;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .mode-card {
+    min-height: 238px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    padding: 18px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    transition:
+      transform 140ms ease,
+      border-color 140ms ease,
+      background 140ms ease;
+  }
+
+  .mode-card:hover,
+  .mode-card.active {
+    transform: translateY(-3px);
+    border-color: rgba(184, 243, 74, 0.65);
+    background: #13171b;
+  }
+
+  .mode-index {
+    align-self: end;
+    color: var(--dim);
+    font-size: 10px;
+  }
+
+  .mode-icon {
+    margin: 26px 0 15px;
+    color: var(--lime);
+    font-size: 25px;
+    line-height: 1;
+  }
+
+  .mode-card strong {
+    font-size: 17px;
+    letter-spacing: -0.02em;
+  }
+
+  .mode-card > span:nth-of-type(3) {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .mode-card small {
+    margin-top: auto;
+    padding-top: 20px;
+    color: var(--dim);
+    font-size: 9px;
+    font-weight: 720;
+    letter-spacing: 0.12em;
+  }
+
+  .mode-card.daily .mode-icon {
+    color: var(--violet);
+  }
+
+  .bests {
+    margin-top: 78px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1.2fr repeat(4, 1fr);
+    gap: 20px;
+    padding-top: 24px;
+    align-items: center;
+  }
+
+  .bests .eyebrow {
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .bests > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .bests strong {
+    font-size: 20px;
+  }
+
+  .game-screen {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 46px;
+  }
+
+  .game-hud {
+    height: 82px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+  }
+
+  .text-button {
+    justify-self: start;
+    border: 0;
+    background: none;
+    color: var(--dim);
+    font-size: 10px;
+    font-weight: 740;
+    letter-spacing: 0.11em;
+    cursor: pointer;
+  }
+
+  .text-button:hover {
+    color: var(--text);
+  }
+
+  .mode-label {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 740;
+    letter-spacing: 0.14em;
+  }
+
+  .hud-stat {
+    justify-self: end;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .hud-stat span {
+    color: var(--dim);
+    font-size: 9px;
+    font-weight: 740;
+    letter-spacing: 0.12em;
+  }
+
+  .hud-stat strong {
+    font-variant-numeric: tabular-nums;
+    font-size: 21px;
+  }
+
+  .progress-track {
+    height: 3px;
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  .progress-track div {
+    height: 100%;
+    width: 100%;
+    background: var(--lime);
+    transition: width 100ms linear;
+  }
+
+  .arena {
+    flex: 1;
+    min-height: 535px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: background 120ms ease;
+  }
+
+  .arena.flash-correct {
+    background: radial-gradient(circle, rgba(184, 243, 74, 0.055), transparent 42%);
+  }
+
+  .arena-meta {
+    width: min(590px, 100%);
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    color: var(--dim);
+    font-size: 9px;
+    font-weight: 740;
+    letter-spacing: 0.13em;
+  }
+
+  .question {
+    max-width: 100%;
+    text-align: center;
+    white-space: pre-line;
+    font-size: clamp(56px, 9vw, 112px);
+    line-height: 1;
+    font-weight: 680;
+    letter-spacing: -0.07em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .question.compact {
+    max-width: 920px;
+    font-size: clamp(30px, 5.4vw, 64px);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+  }
+
+  .question-context {
+    min-height: 18px;
+    margin: 18px 0 -14px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 620;
+    letter-spacing: 0.04em;
+  }
+
+  .choice-grid {
+    width: min(640px, 100%);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 38px;
+  }
+
+  .choice-button {
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--panel);
+    padding: 10px 14px;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition:
+      border-color 120ms ease,
+      background 120ms ease;
+  }
+
+  .choice-button:hover {
+    border-color: var(--lime);
+    background: rgba(184, 243, 74, 0.06);
+  }
+
+  .choice-button kbd {
+    min-width: 25px;
+    border-color: var(--line-strong);
+    color: var(--lime);
+    text-align: center;
+  }
+
+  .choice-button span {
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  #answer-form.choice-answer {
+    width: min(320px, 100%);
+    margin-top: 18px;
+    opacity: 0.58;
+  }
+
+  #answer-form.choice-answer #answer-input {
+    font-size: 24px;
+    padding-left: 58px;
+  }
+
+  #answer-form {
+    width: min(480px, 100%);
+    margin-top: 47px;
+    display: flex;
+    border-bottom: 2px solid var(--line-strong);
+  }
+
+  #answer-input {
+    min-width: 0;
+    flex: 1;
+    border: 0;
+    background: transparent;
+    outline: 0;
+    color: var(--lime);
+    text-align: center;
+    font-size: 54px;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    padding: 8px 10px 14px 78px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #answer-input::placeholder {
+    color: var(--line-strong);
+  }
+
+  #answer-form:focus-within {
+    border-color: var(--lime);
+  }
+
+  .answer-submit {
+    border: 0;
+    background: none;
+    color: var(--dim);
+    font-size: 9px;
+    font-weight: 740;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+  }
+
+  .feedback {
+    height: 18px;
+    margin: 14px 0 0;
+    color: var(--dim);
+    font-size: 12px;
+  }
+
+  .feedback.correct {
+    color: var(--lime);
+  }
+
+  .feedback.wrong {
+    color: var(--danger);
+  }
+
+  .shake {
+    animation: shake 180ms ease;
+  }
+
+  @keyframes shake {
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  .game-footer {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+  }
+
+  .game-footer > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .game-footer strong {
+    font-size: 20px;
+  }
+
+  #lives-display {
+    color: var(--violet);
+    letter-spacing: 0.15em;
+  }
+
+  .results-screen {
+    padding: 76px 0 90px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .results-header {
+    text-align: center;
+  }
+
+  .results-header h1 {
+    font-size: clamp(56px, 8vw, 96px);
+  }
+
+  .record-pill {
+    display: inline-flex;
+    margin-top: 23px;
+    border: 1px solid rgba(184, 243, 74, 0.45);
+    border-radius: 999px;
+    padding: 7px 11px;
+    color: var(--lime);
+    font-size: 9px;
+    font-weight: 760;
+    letter-spacing: 0.13em;
+  }
+
+  .rating-result {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    margin-top: 64px;
+    padding: 23px 26px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--panel);
+  }
+
+  .rating-result > div:first-child {
+    display: flex;
+    align-items: baseline;
+    gap: 17px;
+  }
+
+  .rating-result strong {
+    font-size: 40px;
+    color: var(--violet);
+    letter-spacing: -0.04em;
+  }
+
+  .rating-delta {
+    color: var(--lime);
+    font-size: 24px;
+    font-weight: 730;
+  }
+
+  .rating-delta.negative {
+    color: var(--danger);
+  }
+
+  .rating-line {
+    grid-column: 1 / -1;
+    height: 3px;
+    margin-top: 20px;
+    background: var(--line);
+  }
+
+  .rating-line span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--violet), var(--lime));
+    transition: width 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .result-stats article,
+  .insights article {
+    min-height: 120px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .result-stats strong {
+    font-size: 28px;
+  }
+
+  .insights {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .insights article {
+    min-height: 105px;
+  }
+
+  .insights strong {
+    font-size: 16px;
+  }
+
+  .insights .strength {
+    border-left: 3px solid var(--lime);
+  }
+
+  .result-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .result-actions .button-primary {
+    min-width: 250px;
+  }
+
+  .daily-board {
+    margin-top: 64px;
+    padding: 22px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .daily-board .eyebrow {
+    margin-bottom: 6px;
+    color: var(--muted);
+  }
+
+  .daily-board h3 {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  .daily-board > span {
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 7px 10px;
+  }
+
+  @media (max-width: 760px) {
+    .shell {
+      width: min(100% - 28px, 1160px);
+    }
+
+    .home-screen {
+      padding-top: 52px;
+    }
+
+    .home-intro {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .play-cta {
+      width: 100%;
+    }
+
+    .stat-grid,
+    .result-stats {
+      grid-template-columns: 1fr;
+    }
+
+    .mode-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .domain-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .bests {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .bests .eyebrow {
+      grid-column: 1 / -1;
+    }
+
+    .game-hud {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .mode-label {
+      display: none;
+    }
+
+    .arena {
+      min-height: 480px;
+    }
+
+    .question {
+      font-size: clamp(58px, 18vw, 92px);
+    }
+
+    .question.compact {
+      font-size: clamp(28px, 9vw, 48px);
+    }
+
+    .game-footer {
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .insights {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 470px) {
+    .topbar {
+      height: 62px;
+    }
+
+    .home-screen,
+    .results-screen {
+      padding-top: 40px;
+    }
+
+    h1 {
+      font-size: 48px;
+    }
+
+    .stat-grid {
+      margin-top: 44px;
+    }
+
+    .section-heading {
+      margin-top: 54px;
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .mode-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .domain-heading {
+      margin-top: 54px;
+      align-items: start;
+      flex-direction: column;
+    }
+
+    .domain-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .domain-card {
+      min-height: 92px;
+    }
+
+    .mode-card {
+      min-height: 190px;
+    }
+
+    .mode-card .mode-icon {
+      margin: 12px 0;
+    }
+
+    .bests {
+      margin-top: 54px;
+    }
+
+    .arena-meta {
+      margin-bottom: 22px;
+    }
+
+    #answer-input {
+      font-size: 42px;
+      padding-left: 58px;
+    }
+
+    .choice-grid {
+      grid-template-columns: 1fr;
+      margin-top: 28px;
+    }
+
+    .result-actions {
+      flex-direction: column;
+    }
+
+    .result-actions .button {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>

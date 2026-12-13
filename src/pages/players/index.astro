@@ -1,0 +1,566 @@
+---
+import {
+  ArrowLeft,
+  CalendarDays,
+  Check,
+  Clock3,
+  Gamepad2,
+  Search,
+  UserCheck,
+  UserPlus,
+  Users,
+  X,
+} from '@lucide/astro';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { GAMES } from '@/data/games';
+
+const publicGames = GAMES.filter((game) => !game.hidden);
+---
+
+<BaseLayout
+  title="Find players"
+  description="Find PeytzGames players, explore public profiles, and add friends."
+>
+  <div class="container-wide py-8 pb-20 sm:py-12 sm:pb-24">
+    <a
+      href="/profile"
+      class="inline-flex min-h-10 items-center gap-1.5 text-sm text-fg-muted no-underline transition-colors hover:text-accent"
+    >
+      <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+      Your profile
+    </a>
+
+    <header class="mt-5 max-w-2xl">
+      <p class="text-xs font-medium uppercase tracking-[0.18em] text-accent-alt">
+        Players
+      </p>
+      <h1 class="mt-2 text-3xl font-semibold tracking-tightest sm:text-4xl">
+        Find your friends
+      </h1>
+      <p class="mt-3 text-fg-muted">
+        Search by username, view recorded game progress, and send a friend request.
+      </p>
+    </header>
+
+    <form id="player-search-form" class="mt-7 flex max-w-xl gap-2">
+      <label class="relative min-w-0 flex-1">
+        <span class="sr-only">Search players by username</span>
+        <Search
+          class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle"
+          aria-hidden="true"
+        />
+        <input
+          id="player-search-input"
+          type="search"
+          name="q"
+          minlength="2"
+          maxlength="20"
+          autocomplete="off"
+          placeholder="Search usernames"
+          class="min-h-11 w-full rounded-md border border-border-strong bg-bg-elevated py-2.5 pl-10 pr-3 text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-accent"
+        />
+      </label>
+      <button
+        type="submit"
+        class="min-h-11 rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent/85"
+      >
+        Search
+      </button>
+    </form>
+    <p id="player-search-status" class="mt-2 text-xs text-fg-subtle" role="status">
+      Enter at least two characters.
+    </p>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-[minmax(240px,.65fr)_minmax(0,1.35fr)]">
+      <section aria-labelledby="results-heading">
+        <div class="mb-3 flex items-center gap-2">
+          <Users class="h-4 w-4 text-accent" aria-hidden="true" />
+          <h2 id="results-heading" class="text-lg font-semibold tracking-tightest">
+            Players
+          </h2>
+        </div>
+        <div
+          id="player-results"
+          class="overflow-hidden rounded-xl border border-border bg-bg-elevated"
+        >
+          <div class="p-6 text-center">
+            <p class="text-sm text-fg-muted">Search to find a player.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-live="polite">
+        <div
+          id="player-placeholder"
+          class="rounded-xl border border-dashed border-border-strong bg-bg-elevated/40 p-10 text-center"
+        >
+          <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-lg bg-accent/10 text-accent">
+            <Users class="h-5 w-5" aria-hidden="true" />
+          </div>
+          <h2 class="mt-4 font-medium">Choose a player</h2>
+          <p class="mt-2 text-sm text-fg-muted">
+            Their public game progress and achievements will appear here.
+          </p>
+        </div>
+
+        <article
+          id="public-player-profile"
+          class="hidden overflow-hidden rounded-xl border border-border bg-bg-elevated"
+        >
+          <div class="h-1 bg-gradient-to-r from-accent via-accent-alt to-transparent"></div>
+          <div class="p-5 sm:p-7">
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-start">
+              <div
+                id="public-avatar"
+                class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-accent/30 bg-gradient-to-br from-accent/25 to-accent-alt/15 text-lg font-semibold"
+              >
+                PG
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <h2
+                      id="public-username"
+                      class="text-2xl font-semibold tracking-tightest"
+                    >
+                      Player
+                    </h2>
+                    <p id="public-display-name" class="mt-1 hidden text-sm text-fg-muted"></p>
+                  </div>
+                  <div id="friend-action"></div>
+                </div>
+                <p id="public-bio" class="mt-4 text-sm leading-6 text-fg-muted">
+                  No bio yet.
+                </p>
+                <p class="mt-4 flex items-center gap-1.5 text-xs text-fg-subtle">
+                  <CalendarDays class="h-3.5 w-3.5" aria-hidden="true" />
+                  Joined <span id="public-joined">PeytzGames</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div class="rounded-lg border border-border bg-bg p-3">
+                <p id="public-games-count" class="text-lg font-semibold tabular-nums">0</p>
+                <p class="mt-1 text-xs text-fg-subtle">Games played</p>
+              </div>
+              <div class="rounded-lg border border-border bg-bg p-3">
+                <p id="public-sessions-count" class="text-lg font-semibold tabular-nums">0</p>
+                <p class="mt-1 text-xs text-fg-subtle">Score sessions</p>
+              </div>
+              <div class="rounded-lg border border-border bg-bg p-3">
+                <p id="public-bests-count" class="text-lg font-semibold tabular-nums">0</p>
+                <p class="mt-1 text-xs text-fg-subtle">Personal bests</p>
+              </div>
+              <div class="rounded-lg border border-border bg-bg p-3">
+                <p id="public-most-played" class="truncate text-lg font-semibold text-accent-alt">—</p>
+                <p class="mt-1 text-xs text-fg-subtle">Most played</p>
+              </div>
+            </div>
+
+            <div class="mt-8 flex items-center gap-2">
+              <Gamepad2 class="h-4 w-4 text-accent" aria-hidden="true" />
+              <h3 class="font-semibold tracking-tightest">Game progress</h3>
+            </div>
+            <div id="public-games" class="mt-3 grid gap-3"></div>
+            <div
+              id="public-games-empty"
+              class="mt-3 hidden rounded-lg border border-dashed border-border-strong p-6 text-center text-sm text-fg-muted"
+            >
+              This player hasn’t recorded a score yet.
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <div id="player-game-catalogue" class="hidden" aria-hidden="true">
+    {
+      publicGames.map((game) => (
+        <span
+          data-game={game.slug}
+          data-title={game.title}
+          data-thumbnail={game.thumbnail}
+          data-score-kind={game.scoreKind ?? 'points'}
+        />
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<script>
+  import { supabase } from '@/lib/supabase';
+
+  type PublicProfile = {
+    id: string;
+    username: string;
+    display_name: string | null;
+    bio: string | null;
+    avatar_url: string | null;
+    joined_at: string;
+  };
+
+  type ScoreRow = {
+    game: string;
+    score: number;
+    created_at: string;
+  };
+
+  type Friendship = {
+    id: number;
+    requester_id: string;
+    addressee_id: string;
+    status: 'pending' | 'accepted';
+  };
+
+  const form = document.getElementById('player-search-form') as HTMLFormElement;
+  const input = document.getElementById('player-search-input') as HTMLInputElement;
+  const status = document.getElementById('player-search-status')!;
+  const results = document.getElementById('player-results')!;
+  const placeholder = document.getElementById('player-placeholder')!;
+  const profilePanel = document.getElementById('public-player-profile')!;
+  const friendAction = document.getElementById('friend-action')!;
+  let viewerId: string | null = null;
+  let selectedProfile: PublicProfile | null = null;
+  let selectedFriendship: Friendship | null = null;
+
+  const gameCatalogue = new Map(
+    [...document.querySelectorAll<HTMLElement>('[data-game]')].map((element) => [
+      element.dataset.game!,
+      {
+        title: element.dataset.title!,
+        thumbnail: element.dataset.thumbnail ?? '',
+        scoreKind: element.dataset.scoreKind!,
+      },
+    ]),
+  );
+
+  function renderAvatar(
+    container: HTMLElement,
+    username: string,
+    avatarUrl?: string | null,
+  ) {
+    container.replaceChildren();
+    if (avatarUrl) {
+      const image = document.createElement('img');
+      image.src = avatarUrl;
+      image.alt = '';
+      image.className = 'h-full w-full object-cover';
+      container.append(image);
+    } else {
+      container.textContent = username.slice(0, 2).toUpperCase();
+    }
+  }
+
+  function formatScore(game: string, score: number) {
+    if (gameCatalogue.get(game)?.scoreKind === 'time') {
+      const minutes = Math.floor(score / 60000);
+      const seconds = Math.floor((score % 60000) / 1000);
+      const milliseconds = score % 1000;
+      return `${minutes}:${String(seconds).padStart(2, '0')}.${String(milliseconds).padStart(3, '0')}`;
+    }
+    return score.toLocaleString();
+  }
+
+  function actionButton(
+    label: string,
+    action: string,
+    tone: 'primary' | 'neutral' | 'danger' = 'neutral',
+  ) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.friendAction = action;
+    button.className =
+      tone === 'primary'
+        ? 'min-h-10 rounded-md bg-accent px-3 py-2 text-sm font-medium text-white hover:bg-accent/85'
+        : tone === 'danger'
+          ? 'min-h-10 rounded-md border border-red-400/30 px-3 py-2 text-sm font-medium text-red-300 hover:border-red-400'
+          : 'min-h-10 rounded-md border border-border-strong px-3 py-2 text-sm font-medium text-fg-muted hover:border-accent hover:text-accent';
+    button.textContent = label;
+    return button;
+  }
+
+  function renderFriendAction() {
+    friendAction.replaceChildren();
+    if (!selectedProfile) return;
+    if (!viewerId) {
+      const link = document.createElement('a');
+      link.href = '/login';
+      link.className =
+        'inline-flex min-h-10 items-center rounded-md border border-border-strong px-3 py-2 text-sm font-medium text-fg no-underline hover:border-accent hover:text-accent';
+      link.textContent = 'Log in to add';
+      friendAction.append(link);
+      return;
+    }
+    if (viewerId === selectedProfile.id) {
+      const link = document.createElement('a');
+      link.href = '/profile';
+      link.className =
+        'inline-flex min-h-10 items-center rounded-md border border-border-strong px-3 py-2 text-sm font-medium text-fg no-underline hover:border-accent hover:text-accent';
+      link.textContent = 'Your profile';
+      friendAction.append(link);
+      return;
+    }
+    if (!selectedFriendship) {
+      friendAction.append(actionButton('Add friend', 'add', 'primary'));
+      return;
+    }
+    if (selectedFriendship.status === 'accepted') {
+      friendAction.append(actionButton('Friends · Remove', 'remove'));
+      return;
+    }
+    if (selectedFriendship.addressee_id === viewerId) {
+      const group = document.createElement('div');
+      group.className = 'flex gap-2';
+      group.append(
+        actionButton('Accept', 'accept', 'primary'),
+        actionButton('Decline', 'remove', 'danger'),
+      );
+      friendAction.append(group);
+      return;
+    }
+    friendAction.append(actionButton('Request sent · Cancel', 'remove'));
+  }
+
+  async function loadFriendship(targetId: string) {
+    selectedFriendship = null;
+    if (!viewerId || viewerId === targetId) {
+      renderFriendAction();
+      return;
+    }
+    const { data } = await supabase
+      .from('friendships')
+      .select('id, requester_id, addressee_id, status')
+      .or(`requester_id.eq.${viewerId},addressee_id.eq.${viewerId}`);
+    selectedFriendship =
+      ((data as Friendship[] | null) ?? []).find(
+        (friendship) =>
+          friendship.requester_id === targetId ||
+          friendship.addressee_id === targetId,
+      ) ?? null;
+    renderFriendAction();
+  }
+
+  function renderScores(scores: ScoreRow[]) {
+    const byGame = new Map<string, ScoreRow[]>();
+    for (const score of scores) {
+      const rows = byGame.get(score.game) ?? [];
+      rows.push(score);
+      byGame.set(score.game, rows);
+    }
+    const ranked = [...byGame.entries()].sort(
+      (a, b) => b[1].length - a[1].length,
+    );
+    document.getElementById('public-games-count')!.textContent = String(byGame.size);
+    document.getElementById('public-sessions-count')!.textContent = String(scores.length);
+    document.getElementById('public-bests-count')!.textContent = String(byGame.size);
+    document.getElementById('public-most-played')!.textContent =
+      gameCatalogue.get(ranked[0]?.[0])?.title ?? '—';
+
+    const games = document.getElementById('public-games')!;
+    const empty = document.getElementById('public-games-empty')!;
+    games.classList.toggle('hidden', !scores.length);
+    empty.classList.toggle('hidden', !!scores.length);
+    games.replaceChildren(
+      ...ranked.map(([slug, rows]) => {
+        const metadata = gameCatalogue.get(slug);
+        const isTime = metadata?.scoreKind === 'time';
+        const best = rows.reduce(
+          (value, row) =>
+            isTime ? Math.min(value, row.score) : Math.max(value, row.score),
+          rows[0].score,
+        );
+        const latest = rows.reduce((a, b) =>
+          new Date(a.created_at) > new Date(b.created_at) ? a : b,
+        );
+        const link = document.createElement('a');
+        link.href = `/play/${slug}`;
+        link.className =
+          'grid gap-3 rounded-lg border border-border bg-bg p-3 no-underline transition-colors hover:border-accent/50 sm:grid-cols-[48px_minmax(0,1fr)_auto] sm:items-center';
+        if (metadata?.thumbnail) {
+          const image = document.createElement('img');
+          image.src = metadata.thumbnail;
+          image.alt = '';
+          image.className = 'h-10 w-12 rounded-md border border-border object-cover';
+          link.append(image);
+        }
+        const copy = document.createElement('div');
+        copy.className = 'min-w-0';
+        const title = document.createElement('p');
+        title.className = 'text-sm font-medium text-fg';
+        title.textContent = metadata?.title ?? slug;
+        const detail = document.createElement('p');
+        detail.className = 'mt-1 flex items-center gap-1 text-xs text-fg-subtle';
+        detail.textContent = `${rows.length} ${rows.length === 1 ? 'play' : 'plays'} · ${new Date(latest.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
+        copy.append(title, detail);
+        const score = document.createElement('p');
+        score.className = 'text-sm font-medium tabular-nums text-accent-alt';
+        score.textContent = formatScore(slug, best);
+        link.append(copy, score);
+        return link;
+      }),
+    );
+  }
+
+  async function openProfile(profile: PublicProfile, updateUrl = true) {
+    selectedProfile = profile;
+    placeholder.classList.add('hidden');
+    profilePanel.classList.remove('hidden');
+    renderAvatar(
+      document.getElementById('public-avatar')!,
+      profile.username,
+      profile.avatar_url,
+    );
+    document.getElementById('public-username')!.textContent = profile.username;
+    const displayName = document.getElementById('public-display-name')!;
+    displayName.textContent = profile.display_name ?? '';
+    displayName.classList.toggle('hidden', !profile.display_name);
+    document.getElementById('public-bio')!.textContent =
+      profile.bio || 'No bio yet.';
+    document.getElementById('public-joined')!.textContent = new Date(
+      profile.joined_at,
+    ).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    if (updateUrl) {
+      history.pushState(
+        {},
+        '',
+        `/players/${encodeURIComponent(profile.username)}`,
+      );
+    }
+    const { data: scores } = await supabase
+      .from('scores')
+      .select('game, score, created_at')
+      .eq('user_id', profile.id)
+      .order('created_at', { ascending: false })
+      .limit(1000);
+    renderScores((scores as ScoreRow[] | null) ?? []);
+    await loadFriendship(profile.id);
+  }
+
+  function renderResults(profiles: PublicProfile[]) {
+    results.replaceChildren();
+    if (!profiles.length) {
+      const empty = document.createElement('p');
+      empty.className = 'p-6 text-center text-sm text-fg-muted';
+      empty.textContent = 'No players found.';
+      results.append(empty);
+      return;
+    }
+    for (const profile of profiles) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className =
+        'flex w-full items-center gap-3 border-b border-border p-3.5 text-left last:border-0 hover:bg-bg/50';
+      const avatar = document.createElement('span');
+      avatar.className =
+        'flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-accent/20 bg-accent/10 text-xs font-medium text-accent';
+      renderAvatar(avatar, profile.username, profile.avatar_url);
+      const copy = document.createElement('span');
+      copy.className = 'min-w-0';
+      const username = document.createElement('span');
+      username.className = 'block truncate text-sm font-medium text-fg';
+      username.textContent = profile.username;
+      const name = document.createElement('span');
+      name.className = 'mt-0.5 block truncate text-xs text-fg-subtle';
+      name.textContent = profile.display_name || 'PeytzGames player';
+      copy.append(username, name);
+      button.append(avatar, copy);
+      button.addEventListener('click', () => openProfile(profile));
+      results.append(button);
+    }
+  }
+
+  async function searchPlayers(query: string) {
+    if (query.length < 2) {
+      status.textContent = 'Enter at least two characters.';
+      return;
+    }
+    status.textContent = 'Searching…';
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, username, display_name, bio, avatar_url, joined_at')
+      .ilike('username', `%${query}%`)
+      .order('username')
+      .limit(20);
+    if (error) {
+      status.textContent = 'Player search is unavailable.';
+      return;
+    }
+    const profiles = (data as PublicProfile[] | null) ?? [];
+    status.textContent = `${profiles.length} ${profiles.length === 1 ? 'player' : 'players'} found`;
+    renderResults(profiles);
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    searchPlayers(input.value.trim());
+  });
+
+  friendAction.addEventListener('click', async (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>(
+      '[data-friend-action]',
+    );
+    if (!button || !viewerId || !selectedProfile) return;
+    button.disabled = true;
+    let error: { message: string } | null = null;
+    if (button.dataset.friendAction === 'add') {
+      ({ error } = await supabase.from('friendships').insert({
+        requester_id: viewerId,
+        addressee_id: selectedProfile.id,
+        status: 'pending',
+      }));
+    } else if (button.dataset.friendAction === 'accept' && selectedFriendship) {
+      ({ error } = await supabase
+        .from('friendships')
+        .update({ status: 'accepted', accepted_at: new Date().toISOString() })
+        .eq('id', selectedFriendship.id));
+    } else if (button.dataset.friendAction === 'remove' && selectedFriendship) {
+      ({ error } = await supabase
+        .from('friendships')
+        .delete()
+        .eq('id', selectedFriendship.id));
+    }
+    if (error) {
+      status.textContent = error.message.includes('duplicate')
+        ? 'A friend request already exists.'
+        : 'That friend action could not be completed.';
+    }
+    await loadFriendship(selectedProfile.id);
+  });
+
+  window.addEventListener('popstate', () => {
+    const username =
+      new URL(window.location.href).searchParams.get('username') ??
+      decodeURIComponent(window.location.pathname.split('/')[2] ?? '');
+    if (username) loadUsername(username, false);
+  });
+
+  async function loadUsername(username: string, updateUrl = false) {
+    const { data } = await supabase
+      .from('profiles')
+      .select('id, username, display_name, bio, avatar_url, joined_at')
+      .ilike('username', username)
+      .maybeSingle();
+    if (data) {
+      input.value = (data as PublicProfile).username;
+      renderResults([data as PublicProfile]);
+      await openProfile(data as PublicProfile, updateUrl);
+    }
+  }
+
+  supabase.auth.getSession().then(async ({ data }) => {
+    viewerId = data.session?.user.id ?? null;
+    const url = new URL(window.location.href);
+    const username =
+      url.searchParams.get('username') ??
+      decodeURIComponent(window.location.pathname.split('/')[2] ?? '');
+    const query = url.searchParams.get('q');
+    if (username) {
+      await loadUsername(username);
+    } else if (query) {
+      input.value = query;
+      await searchPlayers(query);
+    }
+  });
+</script>

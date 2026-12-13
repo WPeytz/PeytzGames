@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/lastnamelegacy/:path*",
+      "destination": "https://lastnamelegacy.com/api/:path*"
+    },
+    {
+      "source": "/players/:username",
+      "destination": "/players?username=:username"
+    },
+    {
+      "source": "/poker/:lobbyCode([A-Z0-9]{6})/",
+      "destination": "/poker/?code=:lobbyCode"
+    }
+  ]
+}

@@ -261,12 +261,18 @@ function finishGame() {
   finalTime.textContent = formatTime(score);
   const previousBest = Number(localStorage.getItem('labyrinth-escape-best'));
   if (!previousBest || score < previousBest) {
+    window.PeytzGameAnalytics?.highScore(score);
     localStorage.setItem('labyrinth-escape-best', String(score));
     bestTime.textContent = previousBest ? `New best — ${formatTime(previousBest - score)} faster.` : 'Your first escape is now your best.';
   } else {
     bestTime.textContent = `Best time: ${formatTime(previousBest)}`;
   }
   finishScreen.classList.remove('hidden');
+  window.PeytzGameAnalytics?.finished(
+    score,
+    accumulatedTime / 1000,
+    themes.length,
+  );
   window.parent.postMessage(
     { type: 'labyrinth-escape:gameover', score },
     window.location.origin,
@@ -302,6 +308,7 @@ function startGame() {
   pausedTime = 0;
   startedAt = performance.now();
   running = true;
+  window.PeytzGameAnalytics?.started();
   cancelAnimationFrame(timerFrame);
   updateTimer();
 }

@@ -1,0 +1,65 @@
+---
+import { ArrowRight, Clock3 } from '@lucide/astro';
+import type { GameProgress } from '@/types/profile';
+
+interface Props {
+  game: GameProgress;
+}
+
+const { game } = Astro.props;
+---
+
+<article
+  class="group grid gap-4 rounded-xl border border-border bg-bg-elevated p-4 transition-colors hover:border-border-strong sm:grid-cols-[64px_minmax(0,1fr)_auto] sm:items-center"
+  data-game-card={game.slug}
+>
+  <div class="flex items-center gap-3 sm:contents">
+    <div class="h-14 w-16 shrink-0 overflow-hidden rounded-lg border border-border bg-bg">
+      {
+        game.thumbnail ? (
+          <img
+            src={game.thumbnail}
+            alt=""
+            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            loading="lazy"
+          />
+        ) : (
+          <div class="h-full w-full bg-gradient-to-br from-accent/20 to-accent-alt/10" />
+        )
+      }
+    </div>
+    <div class="min-w-0 flex-1">
+      <h3 class="font-medium text-fg">{game.title}</h3>
+      <p class="mt-1 flex items-center gap-1.5 text-xs text-fg-subtle">
+        <Clock3 class="h-3 w-3" aria-hidden="true" />
+        <span data-game-last-played>
+          {
+            game.lastPlayedAt
+              ? `Last played ${new Date(game.lastPlayedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
+              : 'Not played yet'
+          }
+        </span>
+        <span aria-hidden="true">·</span>
+        <span data-game-sessions>{game.sessions} sessions</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="flex items-end justify-between gap-4 sm:justify-end">
+    <div class="sm:min-w-28 sm:text-right">
+      <p class="text-[11px] uppercase tracking-wider text-fg-subtle">
+        {game.metricLabel}
+      </p>
+      <p data-game-metric class="mt-1 text-sm font-medium tabular-nums text-accent-alt">
+        {game.metricValue}
+      </p>
+    </div>
+    <a
+      href={`/play/${game.slug}`}
+      class="inline-flex min-h-10 items-center gap-1 rounded-md border border-border-strong px-3 py-2 text-sm font-medium text-fg no-underline transition-colors hover:border-accent hover:text-accent"
+    >
+      {game.sessions ? 'Continue' : 'Play'}
+      <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+    </a>
+  </div>
+</article>

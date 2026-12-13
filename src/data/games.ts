@@ -2,7 +2,8 @@
 //
 // - `embed: true`  → the game gets a /play/<slug> page that iframes `url`
 //   (the game must allow being embedded, i.e. no X-Frame-Options/CSP block).
-// - `embed: false` → the card links straight out to `url`.
+// - `embed: false` → the card links straight to `url`, which can be either a
+//   first-party path or an external site.
 // - `thumbnail` is optional: drop an image in /public/thumbs (e.g.
 //   /public/thumbs/blocks.png) and set thumbnail: '/thumbs/blocks.png'.
 //   Without one, a styled placeholder with the title is shown.
@@ -22,6 +23,10 @@ export type Game = {
   /** Show an online leaderboard on the play page (the game must report
    * scores to the host page via postMessage). */
   leaderboard?: boolean;
+  /** Optional leaderboard heading shown below the game. */
+  leaderboardTitle?: string;
+  /** Whether each player's latest submitted value or personal best is ranked. */
+  leaderboardMode?: 'best' | 'latest';
   /** How leaderboard scores are interpreted. 'points' (default): higher is
    * better, shown as a number. 'time': the score is milliseconds, lower is
    * better, shown as M:SS.mmm. */
@@ -34,6 +39,58 @@ export type Game = {
 };
 
 export const GAMES: Game[] = [
+  {
+    slug: 'worldforge',
+    title: 'Worldforge',
+    tagline:
+      'Play eight mysterious cards into a tiny world. Every choice evolves what came before—and the order decides what survives.',
+    url: 'https://peytzgames.com/games/worldforge/',
+    embed: true,
+    year: 2026,
+    status: 'beta',
+    controls: 'Choose each card once. Replay in a different order to discover new reactions and endings.',
+    thumbnail: '/thumbs/worldforge.png',
+  },
+  {
+    slug: 'poker',
+    title: 'Poker Home Games',
+    tagline:
+      'Create a private Texas Hold’em table, send one link, and play with friends in real time.',
+    url: '/poker/',
+    embed: false,
+    year: 2026,
+    status: 'live',
+    controls: 'Create or join a private table. No account or download required.',
+    thumbnail: '/thumbs/poker.webp',
+  },
+  {
+    slug: 'quickmind',
+    title: 'QuickMind',
+    tagline:
+      'Fast, adaptive training across arithmetic, algebra, calculus, statistics, probability, logic, patterns, and more.',
+    url: 'https://peytzgames.com/games/quickmind/',
+    embed: true,
+    year: 2026,
+    status: 'live',
+    controls: 'Type your answer and press Enter. Keyboard-first, touch-ready.',
+    thumbnail: '/thumbs/quickmind.png',
+    leaderboard: true,
+    leaderboardTitle: 'Rating leaderboard',
+    leaderboardMode: 'latest',
+  },
+  {
+    slug: 'arena-of-ash',
+    title: 'Arena of Ash',
+    tagline:
+      'Rise from fresh blood to arena champion in a turn-based gladiator RPG. Train, trade, and fight your way through the Seven Arenas.',
+    url: 'https://peytzgames.com/games/arena-of-ash/',
+    embed: true,
+    year: 2026,
+    status: 'beta',
+    controls: 'Choose actions with mouse or touch. Manage stamina, distance, equipment, and training between fights.',
+    thumbnail: '/thumbs/arena-of-ash.svg',
+    hidden: true,
+  },
   {
     slug: 'labyrinth-escape',
     title: 'Labyrinth Escape',
@@ -59,6 +116,8 @@ export const GAMES: Game[] = [
     status: 'live',
     controls: 'WASD or arrows to move · eat things smaller than you · R to restart · M to mute.',
     thumbnail: '/thumbs/worldeater.svg',
+    leaderboard: true,
+    scoreKind: 'time',
   },
   {
     slug: 'gravityflipper',
@@ -71,11 +130,13 @@ export const GAMES: Game[] = [
     status: 'live',
     controls: 'A/D or ←/→ to move · Space to flip gravity · R to restart.',
     thumbnail: '/thumbs/gravityflipper.svg',
+    leaderboard: true,
+    scoreKind: 'time',
   },
   {
     slug: 'blocks',
     title: 'Blocks',
-    tagline: 'A falling-block puzzle. How long can you survive?',
+    tagline: 'An original falling-block puzzle. How long can you survive?',
     url: 'https://peytzgames.com/games/blocks/',
     embed: true,
     year: 2026,
@@ -89,8 +150,8 @@ export const GAMES: Game[] = [
     title: 'LifeRunner',
     tagline:
       'A life simulation where time, energy, and money are limited — feel the tradeoffs.',
-    url: 'https://peytzgames.com/games/liferunner/',
-    embed: true,
+    url: '/games/liferunner/',
+    embed: false,
     year: 2026,
     status: 'live',
     thumbnail: '/thumbs/liferunner.svg',
@@ -100,7 +161,7 @@ export const GAMES: Game[] = [
     title: 'LastNameLegacy',
     tagline:
       'I show you a famous surname, you guess the first name. Scored by AI.',
-    url: 'https://lastnamelegacy.com',
+    url: 'https://lastnamelegacy.com/play?mode=historical',
     embed: true,
     year: 2026,
     status: 'live',
@@ -130,6 +191,7 @@ export const GAMES: Game[] = [
     status: 'live',
     controls: 'Type your answer, then press Check Answer.',
     thumbnail: '/thumbs/buildthefuture.svg',
+    hidden: true,
   },
   {
     slug: 'liftoffjump',
@@ -154,5 +216,6 @@ export const GAMES: Game[] = [
     year: 2026,
     status: 'live',
     thumbnail: '/thumbs/peytzpvp.svg',
+    hidden: true,
   },
 ];

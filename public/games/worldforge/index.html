@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111426" />
+    <title>Worldforge</title>
+    <meta name="description" content="Play eight mysterious powers into a tiny evolving world." />
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="/games/analytics-bridge.js"></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="brand" href="https://peytzgames.com" target="_top" aria-label="PeytzGames home">
+          <span class="brand-sigil" aria-hidden="true"></span>
+          <span><b>WORLDFORGE</b><small>A tiny world remembers everything.</small></span>
+        </a>
+        <button class="archive-link" id="discoveries-button" type="button" aria-haspopup="dialog">Discoveries <span id="discovery-count">0</span></button>
+      </header>
+
+      <section class="play-area" aria-label="Worldforge game">
+        <div class="world-wrap">
+          <div class="world-shadow" aria-hidden="true"></div>
+          <div class="world" id="world" data-stage="empty" aria-label="An empty miniature island waiting to evolve">
+            <div class="world3d" id="world3d" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="event-line" id="event-card" aria-live="polite">
+          <span class="event-mark" id="event-icon" aria-hidden="true"></span>
+          <div><b id="event-label">THE WORLD IS QUIET</b><p id="event-copy">Choose a power. The order will shape what follows.</p></div>
+        </div>
+      </section>
+
+      <section class="hand" aria-label="Available powers">
+        <div class="hand-heading"><span>CHOOSE WHAT ENTERS THE WORLD</span><small id="turn-count">0 / 8</small></div>
+        <div class="cards" id="cards"></div>
+        <div class="turn-dots" id="turn-dots" aria-label="Powers played"></div>
+      </section>
+    </main>
+
+    <dialog class="discovery-dialog" id="discovery-dialog">
+      <div class="dialog-top"><div><span>THE ARCHIVE</span><h2>Discoveries</h2></div><button type="button" id="close-discoveries" aria-label="Close discoveries">×</button></div>
+      <p>Reactions found across every world forged in this browser.</p>
+      <div class="discovery-grid" id="discovery-grid"></div>
+    </dialog>
+
+    <dialog class="ending-dialog" id="ending-dialog">
+      <span class="ending-kicker">YOUR WORLD BECAME</span><span class="ending-seal" id="ending-icon" aria-hidden="true"></span>
+      <h2 id="ending-name">Gaia Civilization</h2><p id="ending-description"></p>
+      <div class="ending-section"><span>KEY DISCOVERIES</span><div class="ending-discoveries" id="ending-discoveries"></div></div>
+      <div class="ending-section"><span>YOUR ORDER</span><div class="ending-order" id="ending-order"></div></div>
+      <button class="play-again" id="play-again" type="button">Forge another world <span>↻</span></button>
+    </dialog>
+
+    <div class="discovery-toast" id="discovery-toast" role="status" aria-live="polite"><span>NEW DISCOVERY</span><b id="toast-name"></b></div>
+    <script src="./world3d.js"></script>
+    <script src="./interactions.js"></script>
+    <script src="./game.js"></script>
+  </body>
+</html>

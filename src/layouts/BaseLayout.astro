@@ -1,6 +1,15 @@
 ---
 import '@/styles/global.css';
 import { SITE_TITLE, SITE_DESCRIPTION, LINKS } from '@/consts';
+import {
+  Bell,
+  ChevronDown,
+  Gamepad2,
+  Search,
+  Settings,
+  Trophy,
+  Zap,
+} from '@lucide/astro';
 
 interface Props {
   title?: string;
@@ -29,39 +38,177 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonicalURL} />
   </head>
   <body class="flex min-h-screen flex-col">
-    <header class="sticky top-0 z-50 border-b border-border bg-bg/80 backdrop-blur">
-      <div class="container-wide flex h-14 items-center justify-between gap-6">
+    <header class="sticky top-0 z-50 border-b border-border bg-bg/90 backdrop-blur">
+      <div class="container-wide">
+        <div class="flex h-14 items-center gap-3 lg:gap-5">
         <a href="/" class="font-semibold tracking-tightest no-underline">
           <span class="text-gradient">Peytz</span><span class="text-fg">Games</span>
         </a>
-        <nav class="flex items-center gap-4 text-sm">
-          <div id="auth-area" class="flex items-center gap-2">
+
+          <nav class="hidden min-w-0 items-center gap-1 md:flex">
+            <a
+              href="/#games"
+              class="rounded-md px-2.5 py-2 text-sm text-fg-muted no-underline transition-colors hover:bg-bg-elevated hover:text-fg"
+            >
+              Browse Games
+            </a>
+            <a
+              href="/leaderboards"
+              class="rounded-md px-2.5 py-2 text-sm text-fg-muted no-underline transition-colors hover:bg-bg-elevated hover:text-fg"
+            >
+              Leaderboards
+            </a>
+            <a
+              href="/daily"
+              class="rounded-md px-2.5 py-2 text-sm text-fg-muted no-underline transition-colors hover:bg-bg-elevated hover:text-fg"
+            >
+              Daily Challenge
+            </a>
+          </nav>
+
+          <div class="ml-auto flex items-center gap-1.5">
+            <form
+              id="header-search-form"
+              action="/players"
+              class="relative hidden lg:block"
+            >
+              <label>
+                <span class="sr-only">Search players</span>
+                <Search
+                  class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-subtle"
+                  aria-hidden="true"
+                />
+                <input
+                  name="q"
+                  type="search"
+                  minlength="2"
+                  placeholder="Search players"
+                  class="h-9 w-36 rounded-md border border-border bg-bg-elevated py-1.5 pl-8 pr-2 text-sm text-fg outline-none transition-all placeholder:text-fg-subtle focus:w-44 focus:border-accent"
+                />
+              </label>
+            </form>
+            <a
+              href="/players"
+              class="flex h-9 w-9 items-center justify-center rounded-md text-fg-muted no-underline transition-colors hover:bg-bg-elevated hover:text-fg lg:hidden"
+              aria-label="Search players"
+            >
+              <Search class="h-4 w-4" aria-hidden="true" />
+            </a>
+
             <a
               href="/login"
               data-auth="out"
-              class="text-fg-muted hover:text-fg transition-colors no-underline px-2 py-1"
+              class="px-2 py-1 text-sm text-fg-muted no-underline transition-colors hover:text-fg"
             >
               Log in
             </a>
             <a
               href="/register"
               data-auth="out"
-              class="rounded-md bg-accent px-3 py-1.5 font-medium text-white hover:bg-accent/85 transition-colors no-underline"
+              class="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white no-underline transition-colors hover:bg-accent/85"
             >
               Register
             </a>
-            <span
+
+            <div data-auth="in" class="relative hidden">
+              <button
+                id="notifications-button"
+                type="button"
+                class="relative flex h-9 w-9 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-bg-elevated hover:text-fg"
+                aria-label="Notifications"
+                aria-expanded="false"
+              >
+                <Bell class="h-4 w-4" aria-hidden="true" />
+                <span
+                  id="notifications-badge"
+                  class="absolute right-1 top-1 hidden h-2 w-2 rounded-full bg-accent-alt ring-2 ring-bg"
+                ></span>
+              </button>
+              <div
+                id="notifications-menu"
+                class="absolute right-0 top-11 hidden w-72 overflow-hidden rounded-xl border border-border bg-bg-elevated shadow-2xl"
+              >
+                <div class="flex items-center justify-between border-b border-border px-4 py-3">
+                  <p class="text-sm font-medium">Notifications</p>
+                  <span id="notifications-count" class="text-xs text-fg-subtle">0 new</span>
+                </div>
+                <div id="notifications-list">
+                  <p class="p-4 text-sm text-fg-subtle">No new notifications.</p>
+                </div>
+              </div>
+            </div>
+
+            <a
               data-auth="in"
-              id="auth-email"
-              class="hidden max-w-[16ch] truncate text-fg-muted"></span>
-            <button
-              data-auth="in"
-              id="logout-btn"
-              class="hidden rounded-md border border-border-strong px-3 py-1.5 text-fg-muted hover:border-accent hover:text-accent transition-colors"
+              href="/profile"
+              id="profile-avatar"
+              class="hidden h-9 w-9 items-center justify-center rounded-lg border border-accent/30 bg-gradient-to-br from-accent/25 to-accent-alt/15 text-xs font-semibold text-fg no-underline transition-colors hover:border-accent"
+              aria-label="Open your profile"
             >
-              Log out
-            </button>
+              PG
+            </a>
+
+            <div data-auth="in" class="relative hidden">
+              <button
+                id="settings-button"
+                type="button"
+                class="flex h-9 items-center gap-1 rounded-md px-2 text-fg-muted transition-colors hover:bg-bg-elevated hover:text-fg"
+                aria-label="Settings"
+                aria-expanded="false"
+              >
+                <Settings class="h-4 w-4" aria-hidden="true" />
+                <ChevronDown class="h-3 w-3" aria-hidden="true" />
+              </button>
+              <div
+                id="settings-menu"
+                class="absolute right-0 top-11 hidden w-48 overflow-hidden rounded-xl border border-border bg-bg-elevated p-1.5 shadow-2xl"
+              >
+                <a
+                  href="/profile"
+                  class="block rounded-md px-3 py-2 text-sm text-fg-muted no-underline hover:bg-bg hover:text-fg"
+                >
+                  Profile settings
+                </a>
+                <a
+                  href="/players"
+                  class="block rounded-md px-3 py-2 text-sm text-fg-muted no-underline hover:bg-bg hover:text-fg"
+                >
+                  Find players
+                </a>
+                <div class="my-1 border-t border-border"></div>
+                <button
+                  id="logout-btn"
+                  class="w-full rounded-md px-3 py-2 text-left text-sm text-fg-muted transition-colors hover:bg-bg hover:text-red-300"
+                >
+                  Log out
+                </button>
+              </div>
+            </div>
           </div>
+        </div>
+
+        <nav class="flex h-10 items-center justify-between border-t border-border/70 md:hidden">
+          <a
+            href="/#games"
+            class="inline-flex min-h-9 items-center gap-1.5 px-1 text-xs text-fg-muted no-underline hover:text-fg"
+          >
+            <Gamepad2 class="h-3.5 w-3.5" aria-hidden="true" />
+            Browse
+          </a>
+          <a
+            href="/leaderboards"
+            class="inline-flex min-h-9 items-center gap-1.5 px-1 text-xs text-fg-muted no-underline hover:text-fg"
+          >
+            <Trophy class="h-3.5 w-3.5" aria-hidden="true" />
+            Leaderboards
+          </a>
+          <a
+            href="/daily"
+            class="inline-flex min-h-9 items-center gap-1.5 px-1 text-xs text-fg-muted no-underline hover:text-fg"
+          >
+            <Zap class="h-3.5 w-3.5" aria-hidden="true" />
+            Daily
+          </a>
         </nav>
       </div>
     </header>
@@ -97,9 +244,23 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
     <script>
       import { supabase } from '@/lib/supabase';
+      import {
+        identifyUser,
+        initAnalytics,
+        resetUser,
+        trackPageContext,
+        trackUserLoggedOut,
+      } from '@/lib/analytics';
 
-      const emailEl = document.getElementById('auth-email');
+      const avatarEl = document.getElementById('profile-avatar');
       const logoutBtn = document.getElementById('logout-btn');
+      const notificationsButton = document.getElementById('notifications-button');
+      const notificationsMenu = document.getElementById('notifications-menu');
+      const settingsButton = document.getElementById('settings-button');
+      const settingsMenu = document.getElementById('settings-menu');
+
+      initAnalytics();
+      trackPageContext();
 
       function render(session: import('@supabase/supabase-js').Session | null) {
         document.querySelectorAll<HTMLElement>('[data-auth="out"]').forEach((el) => {
@@ -108,15 +269,136 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
         document.querySelectorAll<HTMLElement>('[data-auth="in"]').forEach((el) => {
           el.classList.toggle('hidden', !session);
         });
-        if (emailEl)
-          emailEl.textContent =
-            session?.user.user_metadata?.username ?? session?.user.email ?? '';
+        const username =
+          session?.user.user_metadata?.username ??
+          session?.user.email?.split('@')[0] ??
+          'Player';
+        if (avatarEl) {
+          avatarEl.textContent = username.slice(0, 2).toUpperCase();
+          avatarEl.style.display = session ? 'flex' : 'none';
+        }
+        if (session) {
+          // Use the stable account ID only. Email/username are deliberately not
+          // sent to analytics, and identify() merges earlier anonymous activity.
+          identifyUser(session.user.id);
+          loadHeaderProfile(session.user.id, username);
+          loadNotifications(session.user.id);
+        }
       }
 
+      async function loadHeaderProfile(userId: string, fallbackUsername: string) {
+        const { data } = await supabase
+          .from('profiles')
+          .select('username, avatar_url')
+          .eq('id', userId)
+          .maybeSingle();
+        if (!avatarEl) return;
+        const username = data?.username ?? fallbackUsername;
+        avatarEl.replaceChildren();
+        if (data?.avatar_url) {
+          const image = document.createElement('img');
+          image.src = data.avatar_url;
+          image.alt = '';
+          image.className = 'h-full w-full rounded-lg object-cover';
+          avatarEl.append(image);
+        } else {
+          avatarEl.textContent = username.slice(0, 2).toUpperCase();
+        }
+      }
+
+      async function loadNotifications(userId: string) {
+        const { data } = await supabase
+          .from('friendships')
+          .select('id, requester_id')
+          .eq('addressee_id', userId)
+          .eq('status', 'pending')
+          .order('created_at', { ascending: false })
+          .limit(8);
+        const requests = (data as { id: number; requester_id: string }[] | null) ?? [];
+        const badge = document.getElementById('notifications-badge');
+        const count = document.getElementById('notifications-count');
+        const list = document.getElementById('notifications-list');
+        badge?.classList.toggle('hidden', requests.length === 0);
+        if (count) count.textContent = `${requests.length} new`;
+        if (!list || !requests.length) return;
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('id, username, avatar_url')
+          .in('id', requests.map((request) => request.requester_id));
+        const players = new Map(
+          ((
+            profiles as {
+              id: string;
+              username: string;
+              avatar_url: string | null;
+            }[] | null
+          ) ?? []).map(
+            (profile) => [profile.id, profile],
+          ),
+        );
+        list.replaceChildren(
+          ...requests.map((request) => {
+            const player = players.get(request.requester_id);
+            const username = player?.username ?? 'A player';
+            const link = document.createElement('a');
+            link.href = `/players/${encodeURIComponent(username)}`;
+            link.className =
+              'flex items-center gap-3 border-b border-border px-4 py-3 no-underline last:border-0 hover:bg-bg/50';
+            const avatar = document.createElement('span');
+            avatar.className =
+              'flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-accent/10 text-xs font-medium text-accent';
+            if (player?.avatar_url) {
+              const image = document.createElement('img');
+              image.src = player.avatar_url;
+              image.alt = '';
+              image.className = 'h-full w-full object-cover';
+              avatar.append(image);
+            } else {
+              avatar.textContent = username.slice(0, 2).toUpperCase();
+            }
+            const copy = document.createElement('span');
+            copy.className = 'text-sm text-fg-muted';
+            copy.textContent = `${username} sent you a friend request`;
+            link.append(avatar, copy);
+            return link;
+          }),
+        );
+      }
+
+      function toggleMenu(
+        button: HTMLElement | null,
+        menu: HTMLElement | null,
+        otherMenu: HTMLElement | null,
+      ) {
+        if (!button || !menu) return;
+        const opening = menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', !opening);
+        otherMenu?.classList.add('hidden');
+        button.setAttribute('aria-expanded', String(opening));
+      }
+
+      notificationsButton?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        toggleMenu(notificationsButton, notificationsMenu, settingsMenu);
+      });
+      settingsButton?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        toggleMenu(settingsButton, settingsMenu, notificationsMenu);
+      });
+      document.addEventListener('click', (event) => {
+        const target = event.target as Node;
+        if (!notificationsMenu?.contains(target)) notificationsMenu?.classList.add('hidden');
+        if (!settingsMenu?.contains(target)) settingsMenu?.classList.add('hidden');
+      });
+
       supabase.auth.getSession().then(({ data }) => render(data.session));
-      supabase.auth.onAuthStateChange((_event, session) => render(session));
+      supabase.auth.onAuthStateChange((event, session) => {
+        render(session);
+        if (event === 'SIGNED_OUT') resetUser();
+      });
 
       logoutBtn?.addEventListener('click', async () => {
+        trackUserLoggedOut();
         await supabase.auth.signOut();
         window.location.href = '/';
       });

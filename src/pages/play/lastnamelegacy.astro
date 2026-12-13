@@ -1,0 +1,603 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { ArrowLeft, Clock3, Lightbulb, RotateCcw } from '@lucide/astro';
+
+const description =
+  'I show you a famous surname, you guess the first name and everything else you know. Scored by AI.';
+---
+
+<BaseLayout title="LastNameLegacy" description={description}>
+  <section class="container-wide py-8">
+    <a
+      href="/"
+      class="inline-flex items-center gap-1 text-sm text-fg-muted no-underline transition-colors hover:text-accent"
+    >
+      <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
+      All games
+    </a>
+
+    <div class="mx-auto mt-8 max-w-2xl">
+      <header class="mb-8">
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+          LastNameLegacy
+        </p>
+        <h1 class="mt-2 text-4xl font-semibold tracking-tightest">
+          How much does a surname reveal?
+        </h1>
+        <p class="mt-3 text-fg-muted">
+          Name the person and write everything else you know. Each answer is
+          judged across eight categories.
+        </p>
+      </header>
+
+      <div id="menu-panel">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <button
+            type="button"
+            data-start-mode="historical"
+            class="group rounded-xl border border-border bg-bg-elevated p-6 text-left transition-colors hover:border-accent/70"
+          >
+            <span class="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+              Historical
+            </span>
+            <h2 class="mt-3 text-2xl font-semibold tracking-tightest">
+              Historical Legacy
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed text-fg-muted">
+              Identify a notable figure from history and write everything you
+              know about their life and work.
+            </p>
+            <span class="mt-6 inline-flex text-sm font-medium text-accent">
+              Start historical →
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-start-mode="living"
+            class="group rounded-xl border border-border bg-bg-elevated p-6 text-left transition-colors hover:border-accent-alt/70"
+          >
+            <span class="text-xs font-semibold uppercase tracking-[0.18em] text-accent-alt">
+              Living
+            </span>
+            <h2 class="mt-3 text-2xl font-semibold tracking-tightest">
+              Living Legacy
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed text-fg-muted">
+              Identify a living public figure and recall their achievements,
+              work, and wider influence.
+            </p>
+            <span class="mt-6 inline-flex text-sm font-medium text-accent-alt">
+              Start living →
+            </span>
+          </button>
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-3">
+          <a
+            href="/leaderboards"
+            class="rounded-md border border-border bg-bg-elevated px-4 py-2 text-sm text-fg-muted no-underline transition-colors hover:border-border-strong hover:text-fg"
+          >
+            View leaderboards
+          </a>
+          <a
+            href="/profile"
+            class="rounded-md border border-border bg-bg-elevated px-4 py-2 text-sm text-fg-muted no-underline transition-colors hover:border-border-strong hover:text-fg"
+          >
+            Your game history
+          </a>
+        </div>
+      </div>
+
+      <div
+        id="auth-required"
+        class="hidden rounded-xl border border-border bg-bg-elevated p-8 text-center"
+      >
+        <h2 class="text-2xl font-semibold tracking-tightest">Log in to play</h2>
+        <p class="mt-2 text-sm text-fg-muted">
+          Your answers and scores are saved to your PeytzGames profile.
+        </p>
+        <a
+          href="/login?next=/play/lastnamelegacy"
+          class="mt-5 inline-flex rounded-md bg-accent px-4 py-2 text-sm font-medium text-white no-underline transition-colors hover:bg-accent/85"
+        >
+          Log in
+        </a>
+      </div>
+
+      <div
+        id="game-loading"
+        class="hidden rounded-xl border border-border bg-bg-elevated p-10 text-center text-fg-muted"
+      >
+        <span class="animate-pulse">Loading your challenge…</span>
+      </div>
+
+      <div id="game-error" class="hidden rounded-xl border border-red-900/70 bg-red-950/40 p-5">
+        <p id="game-error-message" class="text-sm text-red-200"></p>
+        <button
+          id="retry-button"
+          type="button"
+          class="mt-4 inline-flex items-center gap-2 rounded-md border border-red-800 px-3 py-2 text-sm text-red-200 transition-colors hover:bg-red-900/40"
+        >
+          <RotateCcw class="h-4 w-4" aria-hidden="true" />
+          Try again
+        </button>
+      </div>
+
+      <div id="game-panel" class="hidden">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <button
+              id="game-menu-button"
+              type="button"
+              class="mb-2 text-sm text-fg-muted transition-colors hover:text-fg"
+            >
+              ← Game menu
+            </button>
+            <p id="mode-title" class="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+              Historical Legacy
+            </p>
+          </div>
+          <div class="flex gap-2 self-end text-xs">
+            <button
+              type="button"
+              data-mode="historical"
+              class="mode-button rounded-full border px-3 py-1.5 transition-colors"
+            >
+              Historical
+            </button>
+            <button
+              type="button"
+              data-mode="living"
+              class="mode-button rounded-full border px-3 py-1.5 transition-colors"
+            >
+              Living
+            </button>
+          </div>
+        </div>
+
+        <article class="rounded-xl border border-border bg-bg-elevated p-6 sm:p-8">
+          <div class="text-center">
+            <p id="prompt-label" class="text-sm uppercase tracking-wide text-fg-subtle">
+              Who is this historical figure?
+            </p>
+            <h2
+              id="surname"
+              class="mt-2 text-5xl font-semibold tracking-tightest text-accent sm:text-6xl"
+            ></h2>
+            <p id="hint" class="mt-3 hidden text-sm text-fg-subtle"></p>
+
+            <div class="mt-6 flex items-center justify-center gap-2">
+              <Clock3 class="h-5 w-5 text-fg-subtle" aria-hidden="true" />
+              <span id="timer" class="font-mono text-3xl font-semibold tabular-nums">1:30</span>
+            </div>
+            <div class="mx-auto mt-3 h-2 max-w-xs overflow-hidden rounded-full bg-bg">
+              <div
+                id="timer-bar"
+                class="h-full rounded-full bg-accent transition-[width] duration-1000 ease-linear"
+                style="width: 100%"
+              ></div>
+            </div>
+          </div>
+
+          <form id="answer-form" class="mt-8">
+            <label for="answer" class="block text-sm font-medium text-fg">
+              Write everything you know about this person
+            </label>
+            <textarea
+              id="answer"
+              name="answer"
+              rows="8"
+              maxlength="5000"
+              required
+              placeholder="Their first name, country, profession, famous works, accomplishments, associates, time period, fun facts…"
+              class="mt-2 w-full resize-none rounded-lg border border-border bg-bg px-4 py-3 text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-accent"
+            ></textarea>
+            <div class="mt-1 flex justify-between text-xs text-fg-subtle">
+              <span>Include specific details for a stronger score.</span>
+              <span><span id="answer-count">0</span> / 5000</span>
+            </div>
+
+            <div class="mt-5 rounded-lg border border-border bg-bg/60 p-4">
+              <div class="flex items-center gap-2 text-sm font-medium">
+                <Lightbulb class="h-4 w-4 text-accent-alt" aria-hidden="true" />
+                Answer coverage
+              </div>
+              <div id="coverage-list" class="mt-3 flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="mt-5 flex gap-3">
+              <button
+                id="submit-button"
+                type="submit"
+                class="flex-1 rounded-md bg-accent px-4 py-3 font-medium text-white transition-colors hover:bg-accent/85 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Submit answer
+              </button>
+              <button
+                id="skip-button"
+                type="button"
+                class="rounded-md border border-border bg-bg px-5 py-3 text-fg-muted transition-colors hover:border-border-strong hover:text-fg disabled:opacity-50"
+              >
+                Skip
+              </button>
+            </div>
+          </form>
+        </article>
+      </div>
+
+      <div id="results-panel" class="hidden">
+        <div class="text-center">
+          <p id="result-mode" class="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+          </p>
+          <p class="mt-4 text-sm uppercase tracking-wide text-fg-subtle">Results for</p>
+          <h2 id="result-surname" class="mt-1 text-5xl font-semibold tracking-tightest text-accent"></h2>
+          <p class="mt-2 text-fg-muted">
+            The answer was <strong id="canonical-name" class="text-fg"></strong>
+          </p>
+        </div>
+
+        <article class="mt-8 overflow-hidden rounded-xl border border-border bg-bg-elevated">
+          <div class="flex items-end justify-between border-b border-border p-5">
+            <div>
+              <p class="text-sm text-fg-muted">Total score</p>
+              <p class="mt-1 text-4xl font-semibold tracking-tightest">
+                <span id="total-score">0</span><span class="text-lg text-fg-subtle"> / 13</span>
+              </p>
+            </div>
+            <p id="score-percent" class="text-xl font-medium text-accent"></p>
+          </div>
+          <div id="score-breakdown" class="divide-y divide-border"></div>
+        </article>
+
+        <article class="mt-5 rounded-xl border border-border bg-bg-elevated p-5">
+          <h3 class="text-sm font-medium">Your answer</h3>
+          <p id="submitted-answer" class="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-fg-muted"></p>
+        </article>
+
+        <div class="mt-5 flex gap-3">
+          <button
+            id="play-again-button"
+            type="button"
+            class="flex-1 rounded-md bg-accent px-4 py-3 font-medium text-white transition-colors hover:bg-accent/85"
+          >
+            Play again
+          </button>
+          <button
+            id="results-menu-button"
+            type="button"
+            class="rounded-md border border-border bg-bg-elevated px-5 py-3 text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+          >
+            Game menu
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { supabase } from '@/lib/supabase';
+
+  type Mode = 'historical' | 'living';
+  type Subject = { id: string; surname: string; hint: string | null };
+  type CategoryResult = { score: number; reasoning: string };
+  type Evaluation = Record<string, CategoryResult>;
+  type EvaluateResponse = {
+    gameId: string;
+    mode: Mode;
+    evaluation: Evaluation;
+    totalScore: number;
+    surname: string;
+    canonicalName: string;
+  };
+
+  const TIMER_SECONDS = 90;
+  const categories = [
+    { key: 'first_name', label: 'First Name', max: 2 },
+    { key: 'country', label: 'Country', max: 1.5 },
+    { key: 'profession', label: 'Profession', max: 1.5 },
+    { key: 'creative_works', label: 'Creative Works / Contributions', max: 2 },
+    { key: 'accomplishments', label: 'Accomplishments', max: 2 },
+    { key: 'famous_associates', label: 'Famous Associates', max: 1 },
+    { key: 'era', label: 'Era / Time Period', max: 1 },
+    { key: 'extra_facts', label: 'Extra Facts', max: 2 },
+  ] as const;
+
+  const coverageChecks = [
+    { label: 'First Name', test: (a: string) => /\b[A-Za-z\u00C0-\u024F'’-]{2,}\b/.test(a.trim()) },
+    { label: 'Country', test: (a: string) => /\b(country|nation|born in|from|american|british|french|german|italian|spanish|russian|chinese|japanese|indian|african|european)\b/i.test(a) },
+    { label: 'Profession', test: (a: string) => /\b(scientist|composer|painter|artist|author|writer|poet|philosopher|inventor|doctor|explorer|leader|president|queen|king|politician|activist|musician|singer|actor|director|architect|astronaut)\b/i.test(a) },
+    { label: 'Creative Works', test: (a: string) => /\b(wrote|painted|composed|created|built|designed|published|directed|invented|book|novel|film|theory|equation)\b/i.test(a) },
+    { label: 'Accomplishments', test: (a: string) => /\b(nobel|prize|award|founded|discovered|pioneered|won|known for|developed|proved)\b/i.test(a) },
+    { label: 'Associates', test: (a: string) => /\b(worked with|collaborated|student of|teacher of|mentor|friend|married|partner|rival|colleague)\b/i.test(a) },
+    { label: 'Era', test: (a: string) => /\b(\d{2,4}s?|century|era|medieval|renaissance|victorian|ancient|modern|world war|cold war)\b/i.test(a) },
+    { label: 'Extra Facts', test: (a: string) => a.length > 200 },
+  ];
+
+  const $ = <T extends HTMLElement>(id: string) =>
+    document.getElementById(id) as T;
+
+  const menuPanel = $('menu-panel');
+  const authRequired = $('auth-required');
+  const loading = $('game-loading');
+  const errorPanel = $('game-error');
+  const errorMessage = $('game-error-message');
+  const gamePanel = $('game-panel');
+  const resultsPanel = $('results-panel');
+  const answerForm = $<HTMLFormElement>('answer-form');
+  const answer = $<HTMLTextAreaElement>('answer');
+  const submitButton = $<HTMLButtonElement>('submit-button');
+  const skipButton = $<HTMLButtonElement>('skip-button');
+  const modeButtons = [...document.querySelectorAll<HTMLButtonElement>('.mode-button')];
+
+  let mode: Mode =
+    new URLSearchParams(window.location.search).get('mode') === 'living'
+      ? 'living'
+      : 'historical';
+  let subject: Subject | null = null;
+  let timeLeft = TIMER_SECONDS;
+  let timer: ReturnType<typeof setInterval> | undefined;
+  let submitting = false;
+
+  function showOnly(panel: HTMLElement) {
+    [menuPanel, authRequired, loading, errorPanel, gamePanel, resultsPanel].forEach((item) =>
+      item.classList.toggle('hidden', item !== panel),
+    );
+  }
+
+  function showMenu() {
+    stopTimer();
+    subject = null;
+    showOnly(menuPanel);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('mode');
+    history.replaceState(null, '', url);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function modeMeta() {
+    return mode === 'living'
+      ? {
+          title: 'Living Legacy',
+          prompt: 'Which living icon has this last name?',
+          accent: 'text-accent-alt',
+        }
+      : {
+          title: 'Historical Legacy',
+          prompt: 'Who is this historical figure?',
+          accent: 'text-accent',
+        };
+  }
+
+  function renderMode() {
+    const meta = modeMeta();
+    $('mode-title').textContent = meta.title;
+    $('prompt-label').textContent = meta.prompt;
+    const surname = $('surname');
+    surname.classList.remove('text-accent', 'text-accent-alt');
+    surname.classList.add(meta.accent);
+
+    modeButtons.forEach((button) => {
+      const active = button.dataset.mode === mode;
+      button.className = `mode-button rounded-full border px-3 py-1.5 transition-colors ${
+        active
+          ? mode === 'living'
+            ? 'border-accent-alt text-accent-alt'
+            : 'border-accent text-accent'
+          : 'border-border text-fg-muted hover:border-border-strong hover:text-fg'
+      }`;
+    });
+  }
+
+  function stopTimer() {
+    if (timer) clearInterval(timer);
+    timer = undefined;
+  }
+
+  function renderTimer() {
+    const timerText = $('timer');
+    timerText.textContent = `${Math.floor(timeLeft / 60)}:${String(timeLeft % 60).padStart(2, '0')}`;
+    timerText.className = `font-mono text-3xl font-semibold tabular-nums ${
+      timeLeft <= 10
+        ? 'text-red-400'
+        : timeLeft <= 30
+          ? 'text-accent'
+          : 'text-fg'
+    }`;
+    const bar = $('timer-bar');
+    bar.style.width = `${(timeLeft / TIMER_SECONDS) * 100}%`;
+    bar.className = `h-full rounded-full transition-[width] duration-1000 ease-linear ${
+      timeLeft <= 10
+        ? 'bg-red-400'
+        : timeLeft <= 30
+          ? 'bg-accent'
+          : 'bg-emerald-500'
+    }`;
+  }
+
+  function startTimer() {
+    stopTimer();
+    timeLeft = TIMER_SECONDS;
+    renderTimer();
+    timer = setInterval(() => {
+      timeLeft = Math.max(0, timeLeft - 1);
+      renderTimer();
+      if (timeLeft === 0) {
+        stopTimer();
+        if (answer.value.trim()) answerForm.requestSubmit();
+      }
+    }, 1000);
+  }
+
+  function renderCoverage() {
+    $('answer-count').textContent = String(answer.value.length);
+    $('coverage-list').replaceChildren(
+      ...coverageChecks.map(({ label, test }) => {
+        const covered = test(answer.value);
+        const pill = document.createElement('span');
+        pill.className = `inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs ${
+          covered
+            ? 'border-emerald-800 bg-emerald-950/40 text-emerald-300'
+            : 'border-border bg-bg text-fg-subtle'
+        }`;
+        pill.textContent = covered ? `✓ ${label}` : label;
+        return pill;
+      }),
+    );
+  }
+
+  async function accessToken() {
+    const { data } = await supabase.auth.getSession();
+    return data.session?.access_token ?? null;
+  }
+
+  async function loadSubject() {
+    showOnly(loading);
+    stopTimer();
+    answer.value = '';
+    renderCoverage();
+    renderMode();
+
+    try {
+      const token = await accessToken();
+      if (!token) {
+        showOnly(authRequired);
+        return;
+      }
+      const response = await fetch(`/api/lastnamelegacy/game?mode=${mode}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to load a subject');
+      subject = await response.json();
+      $('surname').textContent = subject?.surname ?? '';
+      const hint = $('hint');
+      hint.textContent = subject?.hint ? `Hint: ${subject.hint}` : '';
+      hint.classList.toggle('hidden', !subject?.hint);
+      showOnly(gamePanel);
+      startTimer();
+      answer.focus({ preventScroll: true });
+    } catch {
+      errorMessage.textContent =
+        'Failed to load a subject. Please try again in a moment.';
+      showOnly(errorPanel);
+    }
+  }
+
+  function renderResults(data: EvaluateResponse, submittedAnswer: string) {
+    const meta = modeMeta();
+    $('result-mode').textContent = meta.title;
+    $('result-surname').textContent = data.surname;
+    $('canonical-name').textContent = data.canonicalName;
+    $('total-score').textContent = String(data.totalScore);
+    $('score-percent').textContent = `${Math.round((data.totalScore / 13) * 100)}%`;
+    $('submitted-answer').textContent = submittedAnswer;
+
+    $('score-breakdown').replaceChildren(
+      ...categories.map(({ key, label, max }) => {
+        const result = data.evaluation[key];
+        const points = result ? result.score * max : 0;
+        const row = document.createElement('div');
+        row.className = 'p-5';
+        const top = document.createElement('div');
+        top.className = 'flex items-center justify-between gap-4';
+        const name = document.createElement('p');
+        name.className = 'font-medium';
+        name.textContent = label;
+        const score = document.createElement('p');
+        score.className = points > 0 ? 'font-medium text-accent' : 'text-fg-subtle';
+        score.textContent = `${points} / ${max}`;
+        const reasoning = document.createElement('p');
+        reasoning.className = 'mt-1 text-sm leading-relaxed text-fg-muted';
+        reasoning.textContent = result?.reasoning ?? '';
+        top.append(name, score);
+        row.append(top, reasoning);
+        return row;
+      }),
+    );
+    showOnly(resultsPanel);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  answer.addEventListener('input', renderCoverage);
+  answerForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const submittedAnswer = answer.value.trim();
+    if (!subject || !submittedAnswer || submitting) return;
+
+    stopTimer();
+    submitting = true;
+    submitButton.disabled = true;
+    skipButton.disabled = true;
+    submitButton.textContent = 'Evaluating…';
+
+    try {
+      const token = await accessToken();
+      if (!token) {
+        showOnly(authRequired);
+        return;
+      }
+      const response = await fetch('/api/lastnamelegacy/evaluate', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          subjectId: subject.id,
+          answer: submittedAnswer,
+          mode,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Evaluation failed');
+      renderResults(data, submittedAnswer);
+    } catch (error) {
+      errorMessage.textContent =
+        error instanceof Error ? error.message : 'Evaluation failed. Please try again.';
+      showOnly(errorPanel);
+    } finally {
+      submitting = false;
+      submitButton.disabled = false;
+      skipButton.disabled = false;
+      submitButton.textContent = 'Submit answer';
+    }
+  });
+
+  skipButton.addEventListener('click', loadSubject);
+  $('retry-button').addEventListener('click', loadSubject);
+  $('play-again-button').addEventListener('click', loadSubject);
+  $('game-menu-button').addEventListener('click', showMenu);
+  $('results-menu-button').addEventListener('click', showMenu);
+
+  document.querySelectorAll<HTMLButtonElement>('[data-start-mode]').forEach((button) => {
+    button.addEventListener('click', () => {
+      mode = button.dataset.startMode as Mode;
+      const url = new URL(window.location.href);
+      url.searchParams.set('mode', mode);
+      history.replaceState(null, '', url);
+      loadSubject();
+    });
+  });
+
+  modeButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const nextMode = button.dataset.mode as Mode;
+      if (nextMode === mode) return;
+      mode = nextMode;
+      const url = new URL(window.location.href);
+      url.searchParams.set('mode', mode);
+      history.replaceState(null, '', url);
+      loadSubject();
+    });
+  });
+
+  supabase.auth.onAuthStateChange((_event, session) => {
+    if (session && authRequired && !authRequired.classList.contains('hidden')) {
+      loadSubject();
+    }
+  });
+
+  renderCoverage();
+  showMenu();
+</script>
