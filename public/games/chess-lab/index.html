@@ -7,7 +7,7 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--lime:#c0f581;--edge:#303639;--dim:#a5aeaf}
 body{margin:0;background:#101416;color:#f6f7f3;font:15px system-ui,sans-serif}
-main{width:min(1030px,96%);margin:auto;padding:21px 0}
+main{width:min(1200px,98%);margin:auto;padding:21px 0}
 header,.row,nav,.stats,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
 header{margin-bottom:20px}
 h1{font-size:25px;letter-spacing:-1px;margin:0;display:flex;align-items:center;gap:10px}
@@ -18,7 +18,7 @@ button:focus-visible{outline:3px solid #ffbd61;z-index:2}
 nav{background:#1b2023;padding:4px;border:1px solid var(--edge);border-radius:13px;gap:2px}
 nav button{background:none;border:0;color:var(--dim);padding:9px 16px}
 nav .active{color:var(--lime);background:#333e32}
-section{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start}
+section{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
 #board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1;border-radius:13px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .sq{appearance:none;position:relative;border:0;padding:0;border-radius:0;background:#eeeed2;color:#65814a;display:grid;place-items:center}
 .dark{background:#769656;color:#eeeed2}
@@ -56,7 +56,7 @@ dialog{background:#1a1f22;border:1px solid var(--edge);border-radius:15px}
 dialog::backdrop{background:#0008}
 [hidden]{display:none!important}
 @media(max-width:780px){
-main{max-width:570px;padding:10px 0}section{display:block}header{margin-bottom:10px}h1{font-size:19px;gap:5px}.logo{width:29px}nav button{font-size:12px;padding:8px}article{padding:14px}aside{margin-top:10px;gap:10px}h2{font-size:22px;margin:5px 0}#side{float:right;margin-top:-29px;font-size:13px}#msg{min-height:42px;margin:6px 0;font-size:14px}#moves:empty{display:none}#moves{margin-bottom:4px}button{padding:10px}}
+main{width:100%;max-width:760px;padding:8px 0}header,#training{margin-inline:5px}section{display:block}header{margin-bottom:10px}h1{font-size:19px;gap:5px}.logo{width:29px}nav button{font-size:12px;padding:8px}article{padding:14px}aside{margin-top:10px;gap:10px}h2{font-size:22px;margin:5px 0}#side{float:right;margin-top:-29px;font-size:13px}#msg{min-height:42px;margin:6px 0;font-size:14px}#moves:empty{display:none}#moves{margin-bottom:4px}button{padding:10px}}
 
 .sq.own{cursor:grab;touch-action:none}
 .ghost{position:fixed;z-index:1000;pointer-events:none;filter:drop-shadow(0 7px 5px #0005)}
@@ -93,6 +93,15 @@ select{display:block;width:100%;margin-top:7px;padding:10px 6px;border-radius:8p
 #cursor{min-width:57px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums;color:var(--dim)}
 #moves mark{background:var(--lime);color:#182214;border-radius:4px;padding:2px}
 #board.readonly .sq{cursor:default}
+@media(min-width:781px) and (max-width:980px){
+ section{grid-template-columns:minmax(0,1fr) 276px;gap:12px}
+ article{padding:14px}
+ #number{letter-spacing:.7px}
+ #flip,#sound{padding:6px}
+}
+@media(min-width:781px){
+ :fullscreen main{max-width:clamp(780px,calc(100svh + 152px),1200px)}
+}
 </style>
 <main>
 <header><h1><span id="logo"></span>Chess Lab</h1><nav aria-label="Mode"><button id="puzzles" class="active" aria-pressed="true">Puzzles</button><button id="versus" aria-pressed="false">Play vs Bot</button></nav></header>
