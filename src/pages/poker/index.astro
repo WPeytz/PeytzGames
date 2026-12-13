@@ -308,6 +308,16 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
     .poker-table .is-me .wager { top:2%; left:calc(50% + 58px); }
     .poker-table .poker-seat:not(.is-me) .wager { top:35%; }
   }
+  @media(max-width:740px) {
+    .game-room .poker-table.large-table { container-type:size; }
+    .game-room .poker-table .poker-seat .wager.full-ring {
+      top:calc(50% + var(--shift-y)); left:calc(50% + var(--shift-x)); right:auto;
+      transform:translate(-50%,-50%);
+    }
+    .game-room .poker-table .poker-seat:not(.is-me) .wager:not(.full-ring) {
+      max-width:32px; justify-content:center;
+    }
+  }
   @media(prefers-reduced-motion:reduce) {
     .playing-card.card-deal,.playing-card.card-reveal,.poker-seat.just-folded .hole-card-row,.seat-panel.active::after,.wager.arriving .chip-rack { animation:none; opacity:1; }
   }
@@ -654,14 +664,18 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
       9: [[50,100],[12,93],[2,64],[2,34],[29,3],[71,3],[98,34],[98,64],[88,93]],
     };
     const positions = layouts[arranged.length];
+    // On a full phone table, move bets into the felt between adjacent rows of cards.
+    const phoneBets = [[50,76],[9,77],[25,71],[21,26],[38,21],[62,21],[79,26],[75,71],[91,77]];
     return `<div class="poker-stage"><div class="table-hud"><span><strong class="text-white">${formatChips(g.pot)}</strong> <span class="text-fg-subtle">pot</span></span><span class="text-fg-muted">${formatChips(g.smallBlind || snapshot.lobby.settings.smallBlind)} / ${formatChips(g.bigBlind || snapshot.lobby.settings.bigBlind)}</span><span class="text-accent-alt">Hand ${g.handNumber} · ${g.street}</span><span id="turn-clock" class="rounded-full border px-2 py-0.5 text-fg-muted"></span><select id="card-face-select" class="card-face-select" aria-label="Card face style"><option value="classic" ${cardFacePreference === 'classic' ? 'selected' : ''}>Classic</option><option value="jumbo" ${cardFacePreference === 'jumbo' ? 'selected' : ''}>Jumbo</option><option value="minimal" ${cardFacePreference === 'minimal' ? 'selected' : ''}>Minimal</option></select><button id="sound-toggle" class="sound-toggle ${soundEnabled ? '' : 'sound-off'}" type="button" aria-label="${soundEnabled ? 'Mute table sounds' : 'Enable table sounds'}" title="${soundEnabled ? 'Mute table sounds' : 'Enable table sounds'}">${soundEnabled ? '🔊' : '🔇'}</button></div>
       <div class="poker-table ${arranged.length >= 7 ? 'large-table' : ''}">${arranged.map((p, i) => {
         const [x,y] = positions[i];
+        const betOffset = arranged.length === 9
+          ? `--shift-x:${phoneBets[i][0]-x}cqw;--shift-y:${phoneBets[i][1]-y}cqh;` : '';
         const active = p.seat === g.actorSeat; const dealDelay = i * 45;
         const cards = p.holeCards?.length ? p.holeCards.map((value, cardIndex) => card(value, visualTransition.deal ? 'card-deal' : '', dealDelay + cardIndex * 85)).join('') : (!p.folded && snapshot!.lobby.status === 'playing' ? backs(visualTransition.deal, dealDelay) : '');
         const initials = p.nickname.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
         return `<div class="poker-seat ${p.id === me.id ? 'is-me' : ''} ${visualTransition.foldedIds.has(p.id) ? 'just-folded' : ''}" style="left:${x}%;top:${y}%;--h:${(165 + (p.seat ?? i)*79)%360}"><div class="hole-card-row flex items-end justify-center gap-1">${cards}</div><div class="seat-panel ${active ? 'active' : ''} ${p.folded ? 'opacity-50' : ''}"><span class="seat-avatar">${esc(initials)}</span><div class="truncate text-xs font-medium text-white">${p.seat === g.dealerSeat ? '<b class="mini-dealer" aria-label="Dealer">D</b>' : ''}${esc(p.nickname)}</div><div class="mt-0.5 truncate text-[11px] text-fg-muted">${p.eliminated ? 'Out' : p.allIn ? 'All in' : formatChips(p.chips)}</div></div>
-          ${p.currentBet && g.street !== 'showdown' ? `<div class="wager ${x <= 50 ? 'inward-right' : 'inward-left'} ${visualTransition.changedBetIds.has(p.id) ? 'arriving' : ''}" aria-label="${esc(p.nickname)} bet ${formatChips(p.currentBet)}">${chipStack(p.currentBet)}<b>${formatChips(p.currentBet)}</b></div>` : ''}
+          ${p.currentBet && g.street !== 'showdown' ? `<div style="${betOffset}" class="wager ${arranged.length === 9 ? 'full-ring' : ''} ${x <= 50 ? 'inward-right' : 'inward-left'} ${visualTransition.changedBetIds.has(p.id) ? 'arriving' : ''}" aria-label="${esc(p.nickname)} bet ${formatChips(p.currentBet)}">${chipStack(p.currentBet)}<b>${formatChips(p.currentBet)}</b></div>` : ''}
         </div>`;
       }).join('')}<div class="board-center"><div class="felt-mark">Peytz Poker</div><div class="flex justify-center gap-2">${g.board.map((value, index) => card(value, index >= visualTransition.revealFrom ? 'card-reveal' : '', visualTransition.slowRunout ? [0, 360, 720, 1650, 2600][index] : Math.max(0, index - visualTransition.revealFrom) * 90)).join('')}${Array.from({length: 5-g.board.length}, () => '<span class="community-slot"></span>').join('')}</div><div class="pot-display">${chipStack(g.pot, true)}<b><small>Pot</small>${formatChips(g.pot)}</b></div></div></div>
       ${g.lastResult && !solo ? `<div class="hand-result mt-3 rounded-lg border border-accent/20 bg-accent/10 px-4 py-3 text-center text-sm text-fg">${esc(g.lastResult)}</div>` : ''}
