@@ -107,12 +107,19 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
   body[data-card-face='minimal'] .court-letter { color: currentColor; font-size: 64px; text-shadow: none; opacity: .55; }
   .playing-card.card-deal { opacity: 0; animation: card-deal .48s cubic-bezier(.2,.85,.3,1.15) forwards; animation-delay: var(--card-delay, 0ms); }
   .playing-card.card-reveal { opacity: 0; transform-style: preserve-3d; animation: card-reveal .52s cubic-bezier(.2,.75,.25,1) forwards; animation-delay: var(--card-delay, 0ms); }
-  .poker-seat.just-folded .hole-card-row { animation: card-fold-away .42s ease-in forwards; }
+  .poker-seat.is-folded .hole-card-row { opacity:.32; filter:grayscale(.85); transform:scale(.91); transform-origin:bottom; }
+  .poker-seat.is-me.is-folded .hole-card-row { opacity:.55; filter:saturate(.6); }
+  .poker-seat.is-folded .seat-panel { opacity:.68; }
+  .fold-label { position:absolute; z-index:1; top:32%; left:50%; transform:translate(-50%,-50%); padding:3px 7px; border:1px solid #e0e6dc55; border-radius:6px; background:#0b1716ed; color:#ecefe6; font:650 10px/1.2 system-ui; letter-spacing:.1em; text-transform:uppercase; pointer-events:none; }
+  @media(max-width:800px) { .fold-label { font-size:8px; padding:2px 4px; } }
+  @media(prefers-reduced-motion:no-preference) {
+    .poker-seat.just-folded .hole-card-row { animation:dim-hand .32s ease-out; }
+  }
   .sound-toggle { min-width: 29px; border-left: 1px solid rgb(255 255 255 / .12); padding-left: 10px; color: #cbd5e1; font-size: 14px; }
   .sound-toggle.sound-off { color: #64748b; }
   @keyframes card-deal { from { opacity: 0; transform: translate3d(0,-110px,0) rotate(-12deg) scale(.45); } 70% { opacity: 1; } to { opacity: 1; transform: translate3d(0,0,0) rotate(0) scale(1); } }
   @keyframes card-reveal { from { opacity: 0; transform: perspective(500px) rotateY(90deg) scale(.82); } 55% { opacity: 1; } to { opacity: 1; transform: perspective(500px) rotateY(0) scale(1); } }
-  @keyframes card-fold-away { to { opacity: 0; transform: translate3d(0,-120px,0) rotate(18deg) scale(.5); } }
+  @keyframes dim-hand { from { opacity:1; filter:none; transform:scale(1); } }
   /* The lounge */
   #poker-landing,.game-room { --gold:#f3d292; --ink:#091714; color:#f6f1df; }
   #poker-landing { max-width:1200px; padding-block:clamp(20px,7vh,88px); }
@@ -320,7 +327,7 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
     }
   }
   @media(prefers-reduced-motion:reduce) {
-    .playing-card.card-deal,.playing-card.card-reveal,.poker-seat.just-folded .hole-card-row,.seat-panel.active::after,.wager.arriving .chip-rack { animation:none; opacity:1; }
+    .playing-card.card-deal,.playing-card.card-reveal,.seat-panel.active::after,.wager.arriving .chip-rack { animation:none; opacity:1; }
   }
   @media(min-width:961px) { .lounge .max-w-2xl { max-width:54%; } }
   @media(min-width:761px) and (max-width:960px) { .lounge .sm\\:flex-row { flex-wrap:wrap; } }
@@ -770,9 +777,13 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
         const betOffset = arranged.length === 9
           ? `--shift-x:${phoneBets[i][0]-x}cqw;--shift-y:${phoneBets[i][1]-y}cqh;` : '';
         const active = p.seat === g.actorSeat; const dealDelay = i * 45;
-        const cards = p.holeCards?.length ? p.holeCards.map((value, cardIndex) => card(value, visualTransition.deal ? 'card-deal' : '', dealDelay + cardIndex * 85)).join('') : (!p.folded && snapshot!.lobby.status === 'playing' ? backs(visualTransition.deal, dealDelay) : '');
+        const folded = p.folded && !p.eliminated;
+        const visibleCards = folded && p.id !== me.id ? [] : p.holeCards;
+        const cards = visibleCards?.length
+          ? visibleCards.map((value, cardIndex) => card(value, visualTransition.deal ? 'card-deal' : '', dealDelay + cardIndex * 85)).join('')
+          : !p.eliminated && (folded || snapshot!.lobby.status === 'playing') ? backs(visualTransition.deal, dealDelay) : '';
         const initials = p.nickname.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
-        return `<div class="poker-seat ${p.id === me.id ? 'is-me' : ''} ${visualTransition.foldedIds.has(p.id) ? 'just-folded' : ''}" data-poker-seat="${p.seat}" style="left:${x}%;top:${y}%;--h:${(165 + (p.seat ?? i)*79)%360}"><div class="hole-card-row flex items-end justify-center gap-1">${cards}</div><div class="seat-panel ${active ? 'active' : ''} ${p.folded ? 'opacity-50' : ''}"><span class="seat-avatar">${esc(initials)}</span><div class="truncate text-xs font-medium text-white">${p.seat === g.dealerSeat ? '<b class="mini-dealer" aria-label="Dealer">D</b>' : ''}${esc(p.nickname)}</div><div class="mt-0.5 truncate text-[11px] text-fg-muted">${p.eliminated ? 'Out' : p.allIn ? 'All in' : formatChips(p.chips)}</div></div>
+        return `<div class="poker-seat ${p.id === me.id ? 'is-me' : ''} ${folded ? 'is-folded' : ''} ${folded && visualTransition.foldedIds.has(p.id) ? 'just-folded' : ''}" data-poker-seat="${p.seat}" style="left:${x}%;top:${y}%;--h:${(165 + (p.seat ?? i)*79)%360}"><div class="hole-card-row flex items-end justify-center gap-1">${cards}</div>${folded ? '<span class="fold-label">Folded</span>' : ''}<div class="seat-panel ${active ? 'active' : ''}"><span class="seat-avatar">${esc(initials)}</span><div class="truncate text-xs font-medium text-white">${p.seat === g.dealerSeat ? '<b class="mini-dealer" aria-label="Dealer">D</b>' : ''}${esc(p.nickname)}</div><div class="mt-0.5 truncate text-[11px] text-fg-muted">${p.eliminated ? 'Out' : p.allIn ? 'All in' : formatChips(p.chips)}</div></div>
           ${p.currentBet && g.street !== 'showdown' ? `<div style="${betOffset}" class="wager ${arranged.length === 9 ? 'full-ring' : ''} ${x <= 50 ? 'inward-right' : 'inward-left'} ${visualTransition.changedBetIds.has(p.id) ? 'arriving' : ''}" aria-label="${esc(p.nickname)} bet ${formatChips(p.currentBet)}">${chipStack(p.currentBet)}<b>${formatChips(p.currentBet)}</b></div>` : ''}
         </div>`;
       }).join('')}<div class="board-center"><div class="felt-mark">Peytz Poker</div><div class="flex justify-center gap-2">${g.board.map((value, index) => card(value, index >= visualTransition.revealFrom ? 'card-reveal' : '', visualTransition.slowRunout ? [0, 360, 720, 1650, 2600][index] : Math.max(0, index - visualTransition.revealFrom) * 90)).join('')}${Array.from({length: 5-g.board.length}, () => '<span class="community-slot"></span>').join('')}</div><div class="pot-display">${chipStack(g.pot, true)}<b><small>Pot</small>${formatChips(g.pot)}</b></div></div></div>
