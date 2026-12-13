@@ -342,6 +342,21 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
     .is-me .hole-card-row .playing-card + .playing-card { margin-left:-12px; }
   }
   @media(max-width:374px) { .is-me .hole-card-row .playing-card { zoom:.58; } }
+  .moving-pot { position:absolute; z-index:12; pointer-events:none; opacity:0; display:flex; }
+  .moving-pot .chip-rack { font-size:62px; }
+  @media(max-width:1050px) { .moving-pot .chip-rack { font-size:48px; } }
+  @media(max-width:800px) { .moving-pot .chip-rack { font-size:36px; } }
+  @media(max-width:440px) { .moving-pot .chip-rack { font-size:32px; } }
+  .paid-pot { animation:clear-pot 90ms forwards; }
+  @keyframes clear-pot { to { opacity:0; } }
+  .paid-seat { animation:win-seat .38s ease-out forwards; }
+  @keyframes win-seat {
+    55% { scale:1.07; }
+    to { border-color:#ffdc81; box-shadow:0 0 0 2px #e8ba56,0 0 27px #fbbd4c77; background:#37412a; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .paid-seat,.paid-pot { animation-duration:1ms; }
+  }
 </style>
 
 <script>
@@ -520,6 +535,78 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
     try { await refreshTask; } finally { refreshTask = null; }
   }
 
+  // Preserve the payout timeline across server refreshes and action-button redraws.
+  let payout: { started: number; delay: number; duration: number; amounts: Map<number, number> } | null = null;
+
+  function preparePayout(previous: PokerSnapshot | null, next: PokerSnapshot) {
+    const g = next.game, old = previous?.game;
+    if (g?.street !== 'showdown') { payout = null; return; }
+    const sameHand = old && old.handNumber === g.handNumber &&
+      previous.lobby.gameNumber === next.lobby.gameNumber;
+    if (sameHand && old.street === 'showdown') return;
+    payout = null;
+    const amounts = new Map<number, number>();
+    if (solo) {
+      solo.awards.forEach((amount, seat) => { if (amount > 0) amounts.set(seat, amount); });
+    } else if (sameHand) {
+      // Multiplayer snapshots give stack balances. Account for a closing call
+      // before comparing them, including when a short stack calls all in.
+      const live = next.players.filter(p => !p.isSpectator && !p.folded && !p.eliminated);
+      for (const p of live) {
+        const before = previous.players.find(q => q.id === p.id);
+        if (!before || p.seat == null) continue;
+        const call = Math.min(before.chips, Math.max(0, old.currentBet - before.currentBet));
+        const received = p.chips - before.chips + call;
+        if (received > 0) amounts.set(p.seat, received);
+      }
+    }
+    if (!amounts.size) return;
+    const reveal = visualTransition.slowRunout ? 3200 :
+      g.board.length > (old?.board.length ?? 0) ? 1050 : 490;
+    const available = g.deadline ? Math.max(250, Date.parse(g.deadline) - Date.now() - 150) : 5000;
+    const duration = Math.min(850, available * .65);
+    payout = { started: performance.now(), delay: Math.min(reveal, available-duration), duration, amounts };
+  }
+
+  function slidePot(main: HTMLElement) {
+    if (!payout) return;
+    const table = main.querySelector<HTMLElement>('.poker-table');
+    const source = table?.querySelector<HTMLElement>('.pot-display .chip-rack');
+    if (!table || !source) return;
+    const { started, delay, duration, amounts } = payout;
+    const elapsed = performance.now() - started;
+    const wait = delay - elapsed;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const origin = source.getBoundingClientRect();
+    const bounds = table.getBoundingClientRect();
+    const x = origin.left + origin.width / 2, y = origin.top + origin.height / 2;
+    const center = source.parentElement!;
+    center.classList.add('paid-pot');
+    center.style.animationDelay = wait + 'ms';
+    for (const [seat, amount] of amounts) {
+      const target = table.querySelector<HTMLElement>(`[data-poker-seat="${seat}"] .seat-panel`);
+      if (!target) continue;
+      target.classList.add('paid-seat');
+      target.style.animationDelay = (wait + duration * .8) + 'ms';
+      if (reduced || wait + duration <= 0) continue;
+      const end = target.getBoundingClientRect();
+      const dx = end.left + end.width / 2 - x, dy = end.top + end.height / 2 - y;
+      const pile = document.createElement('div');
+      pile.className = 'moving-pot';
+      pile.setAttribute('aria-hidden', 'true');
+      pile.style.left = (x - bounds.left) + 'px';
+      pile.style.top = (y - bounds.top) + 'px';
+      pile.innerHTML = chipStack(amount, true);
+      table.append(pile);
+      const animation = pile.animate([
+        { transform:'translate(-50%, -50%)', opacity:1 },
+        { transform:`translate(-50%, -50%) translate(${dx*.92}px,${dy*.92}px) scale(.83)`, opacity:1, offset:.8 },
+        { transform:`translate(-50%, -50%) translate(${dx}px,${dy}px) scale(.48)`, opacity:0 }
+      ], { duration, delay:wait, easing:'cubic-bezier(.36,.03,.19,1)', fill:'forwards' });
+      animation.onfinish = () => pile.remove();
+    }
+  }
+
   function applySnapshot(previous: PokerSnapshot | null, next: PokerSnapshot) {
       const preflopContenders = previous?.game?.street === 'preflop' ? previous.players.filter(player => !player.isSpectator && !player.folded) : [];
       const slowRunout = Boolean(previous?.game && next.game && previous.game.street === 'preflop' && !solo && previous.game.handNumber === next.game.handNumber && next.game.board.length > previous.game.board.length && preflopContenders.filter(player => !player.allIn && player.chips > 0).length <= 1);
@@ -531,6 +618,7 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
         changedBetIds: new Set(next.players.filter(player => player.currentBet > 0 && player.currentBet !== previous?.players.find(old => old.id === player.id)?.currentBet).map(player => player.id)),
         dealerFromSeat: previous?.game && next.game && previous.game.dealerSeat !== next.game.dealerSeat ? previous.game.dealerSeat : null,
       };
+      preparePayout(previous, next);
       trackStack(next);
       snapshot = next; render(); playSnapshotSounds(previous, next);
   }
@@ -541,7 +629,15 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
     window.clearTimeout(botTimer);
     if (!solo) return;
     applySnapshot(snapshot, solo.snapshot());
-    if (solo.actor > 0) {
+    if (solo.street === 'showdown' && !solo.finished) {
+      const table = solo;
+      const hand = table.hand;
+      botTimer = window.setTimeout(() => {
+        if (solo !== table || table.hand !== hand || table.street !== 'showdown' || table.finished) return;
+        table.deal();
+        refreshSolo();
+      }, (payout?.delay ?? 500) + (payout?.duration ?? 850) + 1150);
+    } else if (solo.actor > 0) {
       botTimer = window.setTimeout(() => {
         solo?.bot();
         refreshSolo();
@@ -615,6 +711,7 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
       const newRaise = document.getElementById('raise-amount') as HTMLInputElement | null;
       if (newRaise && selectedRaise) newRaise.value = selectedRaise;
       wireGame();
+      slidePot(main);
     }
     else { main.innerHTML = lobbyHtml(); wireLobby(); }
   }
@@ -674,7 +771,7 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
         const active = p.seat === g.actorSeat; const dealDelay = i * 45;
         const cards = p.holeCards?.length ? p.holeCards.map((value, cardIndex) => card(value, visualTransition.deal ? 'card-deal' : '', dealDelay + cardIndex * 85)).join('') : (!p.folded && snapshot!.lobby.status === 'playing' ? backs(visualTransition.deal, dealDelay) : '');
         const initials = p.nickname.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
-        return `<div class="poker-seat ${p.id === me.id ? 'is-me' : ''} ${visualTransition.foldedIds.has(p.id) ? 'just-folded' : ''}" style="left:${x}%;top:${y}%;--h:${(165 + (p.seat ?? i)*79)%360}"><div class="hole-card-row flex items-end justify-center gap-1">${cards}</div><div class="seat-panel ${active ? 'active' : ''} ${p.folded ? 'opacity-50' : ''}"><span class="seat-avatar">${esc(initials)}</span><div class="truncate text-xs font-medium text-white">${p.seat === g.dealerSeat ? '<b class="mini-dealer" aria-label="Dealer">D</b>' : ''}${esc(p.nickname)}</div><div class="mt-0.5 truncate text-[11px] text-fg-muted">${p.eliminated ? 'Out' : p.allIn ? 'All in' : formatChips(p.chips)}</div></div>
+        return `<div class="poker-seat ${p.id === me.id ? 'is-me' : ''} ${visualTransition.foldedIds.has(p.id) ? 'just-folded' : ''}" data-poker-seat="${p.seat}" style="left:${x}%;top:${y}%;--h:${(165 + (p.seat ?? i)*79)%360}"><div class="hole-card-row flex items-end justify-center gap-1">${cards}</div><div class="seat-panel ${active ? 'active' : ''} ${p.folded ? 'opacity-50' : ''}"><span class="seat-avatar">${esc(initials)}</span><div class="truncate text-xs font-medium text-white">${p.seat === g.dealerSeat ? '<b class="mini-dealer" aria-label="Dealer">D</b>' : ''}${esc(p.nickname)}</div><div class="mt-0.5 truncate text-[11px] text-fg-muted">${p.eliminated ? 'Out' : p.allIn ? 'All in' : formatChips(p.chips)}</div></div>
           ${p.currentBet && g.street !== 'showdown' ? `<div style="${betOffset}" class="wager ${arranged.length === 9 ? 'full-ring' : ''} ${x <= 50 ? 'inward-right' : 'inward-left'} ${visualTransition.changedBetIds.has(p.id) ? 'arriving' : ''}" aria-label="${esc(p.nickname)} bet ${formatChips(p.currentBet)}">${chipStack(p.currentBet)}<b>${formatChips(p.currentBet)}</b></div>` : ''}
         </div>`;
       }).join('')}<div class="board-center"><div class="felt-mark">Peytz Poker</div><div class="flex justify-center gap-2">${g.board.map((value, index) => card(value, index >= visualTransition.revealFrom ? 'card-reveal' : '', visualTransition.slowRunout ? [0, 360, 720, 1650, 2600][index] : Math.max(0, index - visualTransition.revealFrom) * 90)).join('')}${Array.from({length: 5-g.board.length}, () => '<span class="community-slot"></span>').join('')}</div><div class="pot-display">${chipStack(g.pot, true)}<b><small>Pot</small>${formatChips(g.pot)}</b></div></div></div>
@@ -687,7 +784,7 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
     if (!snapshot?.game) return ''; const g = snapshot.game; const legal = g.legalActions || {}; const myTurn = !me.isSpectator && me.seat !== null && me.seat === g.actorSeat;
     if (solo && g.street === 'showdown') {
       return `<div class="flex flex-wrap items-center justify-between gap-3"><span role="status" class="text-sm">${esc(solo.result)}</span>
-        <button data-command="deal" class="rounded-lg bg-accent px-5 py-3 font-medium text-white">${solo.finished ? 'Play again' : 'Next hand'}</button></div>`;
+        ${solo.finished ? '<button data-command="deal" class="rounded-lg bg-accent px-5 py-3 font-medium text-white">Play again</button>' : '<span class="text-sm text-fg-muted">Dealing next hand shortly…</span>'}</div>`;
     }
     if (solo && !myTurn) return `<p class="text-center text-sm text-fg-muted" role="status">${solo.lastMove ? esc(solo.lastMove) + ' · ' : ''}${esc(solo.seats[solo.actor].nickname)} is thinking…</p>`;
     if (snapshot.lobby.status === 'finished') return me.isHost ? `<button data-command="rematch" class="w-full rounded-lg bg-accent px-5 py-3 font-medium text-white">Play again in this lobby</button>` : '<p class="text-center text-sm text-fg-muted">Waiting for the host to set up the next game…</p>';
@@ -812,7 +909,6 @@ import { ArrowRight, Copy, Link2, Share2, Spade, Users } from '@lucide/astro';
   async function command(commandName: string, payload: Record<string, unknown>, quiet = false) {
     if (solo && commandName === 'deal') {
       if (solo.finished) startSolo();
-      else { solo.deal(); refreshSolo(); }
       return true;
     }
     if (!token) return; try { await pokerRpc('poker_lobby_command', { p_code: code, p_token: token, p_command: commandName, p_payload: payload }); if (commandName === 'leave') location.href = '/poker/'; else await refresh(); return true; } catch (error) { if (!quiet) alert(pokerError(error)); return false; }
