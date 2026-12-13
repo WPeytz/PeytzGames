@@ -134,6 +134,7 @@ select{display:block;width:100%;margin-top:7px;padding:10px 6px;border-radius:8p
 #board .sq.premove-source{background:#ffbf7f}
 #board .sq.premove-target:after{background-color:#ae550488}
 #board .sq.premove-target.capture:after{background:transparent;border-color:#ae5504aa}
+#arrows{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;color:#ff9015;filter:drop-shadow(0 1px 1px #60290055)}
 </style>
 <main>
 <header><h1><span id="logo"></span>Chess Lab</h1><nav aria-label="Mode"><button id="puzzles" aria-pressed="false">Puzzles</button><button id="versus" class="active" aria-pressed="true">Play vs Bot</button></nav></header>
@@ -144,7 +145,7 @@ select{display:block;width:100%;margin-top:7px;padding:10px 6px;border-radius:8p
 <button id="endgame">Endgame <span></span></button>
 </nav></div>
 <section>
-<div class="arena"><div id="board" aria-label="Chessboard"></div><div id="effect" role="status" aria-live="polite"></div></div>
+<div class="arena"><div id="board" aria-label="Chessboard"></div><svg id="arrows" aria-hidden="true" viewBox="0 0 800 800"></svg><div id="effect" role="status" aria-live="polite"></div></div>
 <aside>
 <article>
 <div class="row"><small id="number"></small><button id="sound" aria-label="Sound effects"></button><button id="flip">⇅ &nbsp; Flip</button></div>
@@ -2564,9 +2565,71 @@ function trackDrag(e){
   d.hover?.classList.add('target')
  }
 }
+// Store annotations in chess coordinates so they follow the board when flipped.
+const arrows=new Map()
+let drawing=null,arrowPosition=''
+function arrowSquare(e){
+ const r=board.getBoundingClientRect()
+ const x=Math.floor(8*(e.clientX-r.left)/r.width)
+ const y=Math.floor(8*(e.clientY-r.top)/r.height)
+ if(!(x>=0&&x<8&&y>=0&&y<8))return null
+ return 'abcdefgh'[flipped?7-x:x]+(flipped?y+1:8-y)
+}
+function arrowCenter(s){
+ const x=(s.charCodeAt(0)-97)*100+50,y=(8-Number(s[1]))*100+50
+ return flipped?[800-x,800-y]:[x,y]
+}
+function arrowShape(from,to,preview=false){
+ const [x,y]=arrowCenter(from),[u,v]=arrowCenter(to)
+ let a=x,b=y
+ // Knight arrows travel along the long leg first.
+ if(Math.abs(x-u)===200&&Math.abs(y-v)===100)a=u
+ if(Math.abs(x-u)===100&&Math.abs(y-v)===200)b=v
+ const angle=Math.atan2(v-b,u-a),dx=Math.cos(angle),dy=Math.sin(angle)
+ const shaft='M'+x+' '+y+' L'+a+' '+b+' L'+(u-31*dx)+' '+(v-31*dy)
+ return '<g opacity="'+(preview ? .58 : .87)+'"><path d="'+shaft+'" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate('+u+' '+v+') rotate('+(angle*180/Math.PI)+')" d="M5 0 L-38 -26 L-38 26 Z" fill="currentColor"/></g>'
+}
+function paintArrows(){
+ const shapes=[]
+ for(const [from,to] of arrows.values())shapes.push(arrowShape(from,to))
+ if(drawing?.to&&drawing.to!==drawing.from&&!arrows.has(drawing.from+drawing.to))
+  shapes.push(arrowShape(drawing.from,drawing.to,true))
+ $('arrows').innerHTML=shapes.join('')
+}
+function endArrow(e,cancel=false){
+ if(!drawing||drawing.id!==e.pointerId)return
+ const {from,id}=drawing,to=cancel?null:arrowSquare(e)
+ drawing=null
+ if(board.hasPointerCapture(id))board.releasePointerCapture(id)
+ if(to&&to!==from){
+  const key=from+to
+  if(!arrows.delete(key))arrows.set(key,[from,to])
+ }else if(to===from)cancelPremove()
+ paintArrows()
+}
+function clearArrows(){
+ if(drawing)endArrow({pointerId:drawing.id},true)
+ arrows.clear()
+ $('arrows').innerHTML=''
+}
+function startArrow(e){
+ e.preventDefault()
+ if(drag||drawing)return
+ const from=arrowSquare(e)
+ if(!from)return
+ drawing={from,to:from,id:e.pointerId}
+ try{board.setPointerCapture(e.pointerId)}catch{}
+}
+function updateArrow(e){
+ if(!drawing||drawing.id!==e.pointerId)return
+ const to=arrowSquare(e)
+ if(to!==drawing.to){drawing.to=to;paintArrows()}
+}
 board.ondragstart=e=>e.preventDefault()
 board.onpointerdown=e=>{
+ if(e.button===2||(e.button===0&&e.ctrlKey&&e.pointerType==='mouse'))return startArrow(e)
  if(e.button!==0||!e.isPrimary)return
+ if(arrows.size||drawing)clearArrows()
  // A fresh press recovers from a release lost outside the iframe.
  if(drag&&drag.id===e.pointerId)cancelGrab()
  if(replay||(busy&&!replying)||finished||drag)return
@@ -2579,7 +2642,7 @@ board.onpointerdown=e=>{
  try{board.setPointerCapture(e.pointerId)}catch{} // Window listeners handle missing capture.
  lock(true)
 }
-board.onpointermove=trackDrag
+board.onpointermove=e=>drawing?updateArrow(e):trackDrag(e)
 function paintSelection(from){
  selected=from
  const targets=from?game.premoveTargets(player,from):new Set()
@@ -2613,9 +2676,8 @@ function cancelPremove(){
 }
 $('cancelMove').onclick=cancelPremove
 board.oncontextmenu=e=>{
- if(!premove&&!drag&&!(replying&&selected))return
  e.preventDefault()
- cancelGrab()
+ if(drag)cancelGrab()
 }
 function previewQueued(){
  if(!premove)return
@@ -2654,6 +2716,7 @@ function refreshGrab(){
  d.hover?.classList.add('target')
 }
 function release(e,cancel=false){
+ if(drawing?.id===e.pointerId)return endArrow(e,cancel)
  const d=drag
  if(!d||d.id!==e.pointerId)return
  let to=cancel?null:dropSquare(e,d)
@@ -2703,9 +2766,14 @@ board.onlostpointercapture=board.onpointercancel=e=>release(e,true)
 function cancelGrab(){cancelPremove();if(drag)release({pointerId:drag.id},true)}
 window.addEventListener('pointerup',e=>release(e))
 window.addEventListener('pointercancel',e=>release(e,true))
-window.addEventListener('blur',cancelGrab)
-document.addEventListener('keydown',e=>{if(e.key==='Escape')cancelGrab()})
+window.addEventListener('blur',()=>{if(drawing)endArrow({pointerId:drawing.id},true);cancelGrab()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){clearArrows();cancelGrab()}})
 window.addEventListener('pointermove',e=>{
+ if(drawing&&drawing.id===e.pointerId){
+  if(e.buttons===0)return endArrow(e,true)
+  if(!board.contains(e.target))updateArrow(e)
+  return
+ }
  if(!drag||drag.id!==e.pointerId)return
  if(e.pointerType==='mouse'&&e.buttons===0){cancelGrab();return}
  if(!board.contains(e.target))trackDrag(e)
@@ -2731,6 +2799,9 @@ function message(str,cls=''){
 }
 function draw(){
  const view=replay?.board||game,highlight=replay?.last||last
+ const position=view.fen()
+ if(arrowPosition!==position){clearArrows();arrowPosition=position}
+ else if(arrows.size||drawing)paintArrows()
  if(effectPosition&&(replay||effectPosition!==view.fen()+flipped)){
   $('effect').replaceChildren()
   effectPosition=''
@@ -2749,6 +2820,7 @@ function draw(){
   cell.innerHTML=(i%8===0?'<b>'+s[1]+'</b>':'')+(i>=56?'<i>'+s[0]+'</i>':'')+(p?piece(p.type,p.color==='w'):'')
   if(!replay&&!finished&&p?.color===player)cell.className+=' own'
   cell.onclick=e=>{
+   if(e?.ctrlKey||e?.button===2)return
    if(e?.detail>0&&p?.color===player)return // Already handled by pointerup.
    if(replying)return tapAhead(s)
    if(!busy&&!drag)return choose(s)
@@ -2955,6 +3027,7 @@ function restoreMatch(){
  }catch{}
 }
 function switchView(bot){
+ clearArrows()
  replay=null
  $('newGame').disabled=false
  $('transport').hidden=!bot
@@ -2993,6 +3066,7 @@ $('versus').onclick=()=>{
  return openMatch()
 }
 function openMatch(){
+ clearArrows()
  game=match.game
  player=match.color
  selected=null
