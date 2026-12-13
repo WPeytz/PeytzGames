@@ -59,6 +59,9 @@ dialog::backdrop{background:#0008}
 main{width:100%;max-width:760px;padding:8px 0}header,#training{margin-inline:5px}section{display:block}header{margin-bottom:10px}h1{font-size:19px;gap:5px}.logo{width:29px}nav button{font-size:12px;padding:8px}article{padding:14px}aside{margin-top:10px;gap:10px}h2{font-size:22px;margin:5px 0}#side{float:right;margin-top:-29px;font-size:13px}#msg{min-height:42px;margin:6px 0;font-size:14px}#moves:empty{display:none}#moves{margin-bottom:4px}button{padding:10px}}
 
 #board .sq.queued{background:#eeb77b;box-shadow:inset 0 0 0 3px #cf8038}
+#board .queued-source svg{opacity:.12}
+#board .queued svg:not(.preview){opacity:.14}
+#board .queued .preview{opacity:.88;z-index:4}
 .sq.own{cursor:grab;touch-action:none;-webkit-touch-callout:none}
 #board.dragging .sq{cursor:grabbing}
 #board.dragging .sq:not(.target):hover{box-shadow:none}
@@ -2530,7 +2533,7 @@ function trackDrag(e){
    if(game.get(s))cell.classList.add('capture')
   }
  }
- const x=e.clientX-d.size/2,y=e.clientY-d.size*(d.touch ? .77 : .5)
+ const x=e.clientX-d.size/2,y=e.clientY-d.size/2
  d.ghost.style.transform='translate3d('+x+'px,'+y+'px,0)'
  const target=dropSquare(e,d)
  if(target!==d.to){
@@ -2556,9 +2559,24 @@ board.onpointerdown=e=>{
  lock(true)
 }
 board.onpointermove=trackDrag
+function previewQueued(){
+ if(!queuedDrag)return
+ const {from,to}=queuedDrag
+ if(game.get(from)?.color!==player)return
+ const src=square(from),dest=square(to)
+ const preview=src.querySelector('svg').cloneNode(true)
+ preview.classList.add('preview')
+ preview.style.opacity=''
+ src.classList.add('queued-source')
+ dest.classList.add('queued')
+ dest.append(preview)
+ queuedDrag.preview=preview
+}
 function clearQueued(){
  if(!queuedDrag)return
- for(const s of [queuedDrag.from,queuedDrag.to])square(s)?.classList.remove('queued')
+ queuedDrag.preview?.remove()
+ square(queuedDrag.from)?.classList.remove('queued-source')
+ square(queuedDrag.to)?.classList.remove('queued')
  queuedDrag=null
 }
 function refreshGrab(){
@@ -2577,7 +2595,15 @@ function refreshGrab(){
 function release(e,cancel=false){
  const d=drag
  if(!d||d.id!==e.pointerId)return
- const to=cancel?null:dropSquare(e,d)
+ let to=cancel?null:dropSquare(e,d)
+ // A final pointerup can drift just outside the last highlighted tile.
+ // Never redirect a release on a different legal destination.
+ if(!cancel&&!to&&d.hover&&d.targets.has(d.to)){
+  const r=d.hover.getBoundingClientRect()
+  const dx=Math.max(r.left-e.clientX,0,e.clientX-r.left-r.width)
+  const dy=Math.max(r.top-e.clientY,0,e.clientY-r.top-r.height)
+  if(Math.hypot(dx,dy)<=Math.min(r.width*.19,d.touch?15:10))to=d.to
+ }
  drag=null
  if(board.hasPointerCapture(d.id))board.releasePointerCapture(d.id)
  d.ghost?.remove()
@@ -2590,7 +2616,7 @@ function release(e,cancel=false){
   d.hover?.classList.remove('target')
   if(!cancel&&to&&to!==d.from&&game.get(d.from)?.color===player){
    queuedDrag={from:d.from,to}
-   for(const s of [d.from,to])square(s).classList.add('queued')
+   previewQueued()
   }
   return
  }
@@ -2671,7 +2697,7 @@ function draw(){
  }
  $('board').replaceChildren(...cells)
  refreshGrab()
- if(queuedDrag)for(const s of [queuedDrag.from,queuedDrag.to])square(s).classList.add('queued')
+ previewQueued()
  const list=replay?replay.moves.map(m=>m.san):game.history()
  if(!versus){$('moves').textContent=list.join('   ·   ');return}
  const at=replay?.at??list.length
@@ -2763,7 +2789,7 @@ async function sequence(m,reveal,dropped){
  if(!result.win){
   miss()
   const reason=remaining===2?(result.reply?'After '+m.san+', '+result.reply+' prevents mate next move.':'That would be stalemate.'):(m.san.endsWith('+')?'That’s check, but the king has a defense.':'That move doesn’t give check.')
-  message(reason+' Try again.','bad')
+  message(m.san+' is legal. '+reason+' Try again.','bad')
   sound('miss')
   draw()
   const src=square(m.from),dest=square(m.to)
