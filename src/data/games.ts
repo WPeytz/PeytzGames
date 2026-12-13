@@ -63,6 +63,16 @@ export const GAMES: Game[] = [
     controls: 'Drag a piece or select it and its destination. Use Hint for a clue or review missed puzzles.',
   },
   {
+    slug: 'blackjack',
+    title: 'Blackjack',
+    tagline: 'Beat the dealer with virtual chips. Blackjack pays 3:2.',
+    url: 'https://peytzgames.com/games/blackjack/',
+    embed: true,
+    year: 2026,
+    status: 'live',
+    thumbnail: '/thumbs/blackjack.svg',
+  },
+  {
     slug: 'worldforge',
     title: 'Worldforge',
     tagline:
