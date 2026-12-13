@@ -28,7 +28,12 @@ const gameOrigin = import.meta.env.DEV && isPeytzGamesHosted
 ---
 
 <BaseLayout title={game.title} description={game.tagline}>
-  <section class="container-wide py-8">
+  <section
+    class="container-wide py-8"
+    style={game.slug === 'chess-lab'
+      ? 'max-width: min(1280px, max(1024px, 100svh + 344px)); padding-inline: clamp(6px, 1.5vw, 20px)'
+      : undefined}
+  >
     <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div class="max-w-2xl">
         <a
