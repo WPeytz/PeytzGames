@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hearts · PeytzGames</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#061b1b;color:ivory;font:15px system-ui;--gold:#ffda90;--w:min(11vw,15vh,128px);--step:min(6.7vw,8.5vh,78px)}
+button{cursor:pointer;color:inherit;font:inherit;font-weight:600;background:#071e20aa;border:1px solid #fff3;border-radius:30px;padding:9px 16px;touch-action:manipulation}
+button:hover:enabled{border-color:var(--gold);color:var(--gold)}button:disabled{cursor:default}
+main{height:100svh;min-height:480px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#167863,#095046 48%,#042a29 77%,#03181b)}
+main:before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' xmlns='http://www.w3.org/2000/svg' width='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E");opacity:.19;mix-blend-mode:overlay}
+#rail{position:absolute;inset:12% 4% 13%;border:1px solid #edcd7f55;outline:1px solid #edcd7f38;outline-offset:6px;border-radius:50%;box-shadow:0 0 70px #001a1a55}
+header{position:absolute;display:flex;align-items:center;gap:8px;top:14px;left:2%;right:2%;z-index:5;pointer-events:none}
+header button{pointer-events:auto;font-size:13px}h1{font: bold 32px Georgia;margin:0 auto 0 0;letter-spacing:-1px}h1 span{color:#ff696b}
+#info{position:absolute;top:66px;left:2.5%;font-weight:600;color:#c2dbd4;font-size:13px;line-height:1.75}
+#info b{color:var(--gold);letter-spacing:2px;font-size:12px}
+.center,.seat,#action,#hand,.played{position:absolute;transform:translate(-50%,-50%);left:50%}
+.center{top:42%;text-align:center}
+.seat{text-align:center;white-space:nowrap;top:41%}
+.s1{left:13%}.s3{left:87%}.s2{top:11%}.s0{top:63%}
+.tag{display:inline-flex;align-items:center;gap:9px;background:#041e20e8;border:1px solid #bbd5c344;border-radius:40px;padding:5px 13px 5px 6px;box-shadow:0 4px 12px #0125;font-weight:650}
+.tag i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font:21px Georgia;background:var(--badge);color:#fff3ce;border:1px solid #ffe4a875}
+.tag b{color:var(--gold);border-left:1px solid #fff3;padding-left:9px;font-variant-numeric:tabular-nums}
+.tag small{color:#bdcdc9;font-weight:500}.active{border-color:#ffd783;box-shadow:0 0 20px #ffc05133}
+.fan{display:flex;justify-content:center;height:min(9vh,7vw);margin-bottom:5px}
+.back{height:100%;aspect-ratio:.7;border:2px solid #fff1cd;border-radius:5px;margin-inline:calc(-1 * min(2.55vh,2vw));background:repeating-linear-gradient(45deg,transparent 0 5px,#dfb66788 5px 6px),repeating-linear-gradient(-45deg,#162d4d 0 5px,#b39b6e 5px 6px);box-shadow:0 1px 3px #0008,inset 0 0 0 2px #12283d,inset 0 0 0 3px #e6bc75;transform:translateY(calc(var(--y)*1px)) rotate(calc(var(--a)*1deg))}
+#hand{display:flex;bottom:5%;transform:translateX(-50%);padding-right:calc(var(--w) - var(--step))}
+.slot{width:var(--step);position:relative}.slot:last-child{width:var(--w);margin-right:calc(var(--step) - var(--w))}
+.card{width:var(--w);background:linear-gradient(115deg,#fff,#fff9eb);color:#152435;aspect-ratio:.705;border:none;position:relative;border-radius:8%;display:block;padding:0;box-shadow:0 3px 8px #00131288, inset 0 0 0 1px #0002;transition:translate .15s,filter .15s;container-type:inline-size}
+.card.red{color:#cd243f}.card:hover:enabled{color:#152435}.card.red:hover:enabled{color:#cd243f}
+.slot .card{transform:translateY(calc(var(--y)*min(.09vh,.06vw))) rotate(calc(var(--a)*1deg))}
+.slot .card:disabled{filter:brightness(.65)}.slot:focus-within{z-index:5}
+@media(hover:hover){.slot:hover button:enabled{translate:0 -12px}}
+.slot button.chosen,.slot:hover button.chosen{translate:0 -24px;outline:3px solid var(--gold)}
+.corner{position:absolute;top:5%;left:3%;font:bold 23cqw/1 Arial;width:27%;text-align:center;letter-spacing:-1px}.corner span{display:block;font:25cqw/.9 Georgia}
+.corner.end{transform:rotate(180deg);inset:auto 3% 5% auto}
+.pip{position:absolute;transform:translate(-50%,-50%);font:23cqw/1 Georgia}
+.court{position:absolute;inset:17% 23%;border:1px solid #be954c;background:linear-gradient(140deg,#172e47,#274e63);color:#ffd986;display:grid;place-content:center;font:43cqw/1 Georgia;text-align:center;border-radius:40%}
+.court em{font:32cqw Georgia;color:#fff4d8}
+.played{--w:min(10vw,12vh,114px);top:42%;animation:land .24s ease-out}
+@keyframes land{from{opacity:0;translate:var(--x) var(--y)}}
+#action{top:70%;width:100%;text-align:center;font-size:16px;font-weight:550;pointer-events:none}
+.primary{pointer-events:auto;border:0;background:linear-gradient(#ffe4aa,#e6b35f);color:#192c2c!important;padding:11px 26px;box-shadow:0 3px 12px #0016}
+.primary:disabled{opacity:.55}.primary:enabled:hover{filter:brightness(1.1)}
+h2{font:normal clamp(25px,3.8vw,40px) Georgia;margin:10px 0}
+#prompt{width:54%}#prompt p{margin:7px 0;color:#d4ede2}
+.crest{color:var(--gold);font:42px Georgia}.crest:before,.crest:after{content:"";display:inline-block;width:64px;height:1px;background:currentColor;vertical-align:middle;margin:0 12px;opacity:.65}
+#slots{display:flex;gap:9px;justify-content:center;margin-top:18px}
+#slots div{border:1px dashed #ffedba88;width:48px;height:64px;border-radius:6px;display:grid;place-items:center;background:#002f2940;color:#fff9;font:bold 20px Arial}
+#slots .filled{background:ivory;border:none;color:#162739}#slots .red{color:#ce2543}
+dialog{background:#092c2b;color:ivory;border:1px solid #e6c68888;padding:24px;border-radius:18px;width:min(440px,94%);line-height:1.5;text-align:center;max-height:90svh}
+dialog::backdrop{background:#011414bb;backdrop-filter:blur(4px)}dialog p{text-align:left;color:#d2e7dc}dialog h2{color:var(--gold)}table{width:100%;border-collapse:collapse;margin-bottom:20px;font-variant-numeric:tabular-nums}td,th{padding:7px 2px;border-bottom:1px solid #fff2}th{color:var(--gold)}
+@media(max-width:740px){
+header{top:9px;gap:4px}header button{font-size:12px;padding:8px}h1{font-size:23px}
+#info{top:48px;font-size:11px}#info b{font-size:10px}
+.s2{top:17%}.s1,.s3{top:28%}.s1{left:17%}.s3{left:83%}
+.tag{font-size:12px;gap:5px;padding:4px 8px}.tag b{padding-left:5px}.tag i{display:none}
+.fan{height:9vw}.back{margin-inline:-2.55vw;border-width:1px}
+.center,.played{top:46%}#prompt{width:95%}.played{--w:min(17vw,12vh)}
+.s0{top:64%}#action{top:70%;font-size:14px}#slots{margin-top:10px}#slots div{height:48px;width:36px;font-size:16px}.crest{font-size:26px}
+body{--w:min(16vw,14vh);--step:6.65vw}#hand{bottom:7%}.corner{font-size:27cqw;width:33%}.corner.end{display:none}.pip{font-size:20cqw}
+}
+@media(max-width:540px) and (min-height:590px){
+#hand{display:grid;grid-template-columns:repeat(14,1fr);width:96%;padding:0;bottom:2%;row-gap:0}
+.slot,.slot:last-child{width:auto;grid-column:span 2;margin:0}
+.slot .card{transform:none;width:100%}.slot button.chosen,.slot:hover button.chosen{translate:0 -10px}
+.slot:nth-child(n+8){left:50%;margin-top:-3vw}
+.s0{top:60%}#action{top:65%}.center,.played{top:44%}.played{--w:min(16vw,10vh)}
+}
+@media(max-height:610px){.crest,.fan{display:none}#slots div{height:40px}#action{top:72%}.primary{padding:7px 16px}.s2{top:14%}.s0{top:63%}.tag i{display:none}#info{top:49px}.slot button.chosen{translate:0 -14px}}
+
+main:has(#slots) .s0{display:none}
+main:has(#slots) #action{top:63%}
+@media(min-width:741px) and (max-width:900px){.s2{top:15%}.fan{height:6vw}.back{margin-inline:-1.69vw}}
+@media(max-width:740px){.s0{top:62%}#hand{bottom:4%}#action{top:68%}}
+@media(max-width:540px) and (min-height:590px){
+ #hand{bottom:2%;max-width:73vh}.slot:nth-child(n+8){margin-top:max(-3vw,-2.3vh)}
+ .s0{top:61%}#action{top:66%}
+}
+@media(max-height:610px){#hand{bottom:3%}#action{top:69%}.s0{top:62%}}
+@media(max-width:360px){h1{font-size:18px}header button{padding:7px 5px}}
+</style>
+<main>
+<div id="rail"></div>
+<header><h1><span>♥</span> Hearts</h1><button id="scores">Scores</button><button id="rules">Rules</button><button id="speed">1×</button><button id="reset">New game</button></header>
+<div id="info"></div><div id="seats"></div><div id="prompt" class="center"></div><div id="trick"></div>
+<div id="action" aria-live="polite"></div><div id="hand"></div>
+</main><dialog id="modal"></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const names=['You','Felix','Ivy','Leo'], suits='♣♦♠♥', ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A']
+const suit=c=>Math.floor(c/13), rank=c=>c%13, red=c=>suit(c)%2
+const label=c=>ranks[rank(c)]+suits[suit(c)], points=c=>c===36?13:+(c>=39)
+const players=[0,1,2,3], sum=cs=>cs.reduce((n,c)=>n+points(c),0)
+const direction=()=>[1,3,2,0][g.history.length%4]
+const totals=()=>players.map(i=>g.history.reduce((n,row)=>n+row[i],0))
+let g,timer,fast=false
+function deal(history=[]){
+ const deck=Array.from({length:52},(_,i)=>i)
+ for(let i=51;i;i--){
+  const j=Math.floor(Math.random()*(i+1))
+  ;[deck[i],deck[j]]=[deck[j],deck[i]]
+ }
+ g={history,hands:players.map(()=>deck.splice(0,13).sort((a,b)=>a-b)),taken:[0,0,0,0],trick:[],selected:[],broken:false,phase:'pass',count:0}
+ if(!direction()) start()
+}
+function start(){
+ g.turn=g.hands.findIndex(h=>h.includes(0))
+ g.phase='play'
+ g.selected=[]
+}
+function risk(c,hand){
+ const length=hand.filter(x=>suit(x)===suit(c)).length
+ if(c===36)return 40
+ if(c===37||c===38)return 29
+ return rank(c)+(c>=39?4:0)+(length<=2&&suit(c)!==2?6:0)
+}
+function exchange(){
+ const outgoing=g.hands.map((h,i)=>i?[...h].sort((a,b)=>risk(b,h)-risk(a,h)).slice(0,3):g.selected)
+ g.hands=g.hands.map((h,i)=>h.filter(c=>!outgoing[i].includes(c)).concat(outgoing[(i+4-direction())%4]).sort((a,b)=>a-b))
+ g.selected=outgoing[4-direction()]
+ g.phase='received'
+}
+function legal(){
+ const h=g.hands[g.turn]
+ if(h.includes(0))return [0]
+ const lead=g.trick[0]
+ if(lead){
+  const following=h.filter(c=>suit(c)===suit(lead.c))
+  if(following.length)return following
+ }
+ const allowed=h.filter(c=>(g.count||!points(c))&&(lead||g.broken||c<39))
+ return allowed.length?allowed:h
+}
+function winning(){
+ return g.trick.reduce((a,b)=>suit(a.c)===suit(b.c)&&b.c>a.c?b:a)
+}
+function bot(){
+ const cards=legal(), h=g.hands[g.turn]
+ if(!g.trick.length)return cards.reduce((a,b)=>risk(a,h)<=risk(b,h)?a:b)
+ const high=winning().c
+ if(suit(cards[0])!==suit(high))return cards.reduce((a,b)=>risk(a,h)>risk(b,h)?a:b)
+ const under=cards.filter(c=>c<high)
+ if(under.includes(36))return 36
+ if((g.trick.length===3||!g.count)&&!sum(g.trick.map(t=>t.c))){
+  const safe=cards.filter(c=>!points(c))
+  if(safe.length)return safe.at(-1)
+ }
+ return under.at(-1)??cards[0]
+}
+function play(c){
+ const i=g.turn
+ g.hands[i].splice(g.hands[i].indexOf(c),1)
+ g.trick.push({i,c})
+ if(c>=39)g.broken=true
+ g.turn=(i+1)%4
+ if(g.trick.length===4){
+  g.turn=winning().i
+  g.taken[g.turn]+=sum(g.trick.map(t=>t.c))
+  g.phase='collect'
+ }
+}
+function collect(){
+ g.trick=[]
+ if(++g.count<13){g.phase='play';return}
+ const moon=g.taken.indexOf(26)
+ g.history.push(moon<0?[...g.taken]:players.map(i=>i===moon?0:26))
+ const scores=totals()
+ g.phase=Math.max(...scores)>=100&&scores.filter(n=>n===Math.min(...scores)).length===1?'over':'round'
+}
+function card(c,button=false){
+ const r=rank(c),s=suits[suit(c)],tag=button?'button':'div'
+ const corner=ranks[r]+'<span>'+s+'</span>'
+ let body=''
+ if(r>=9&&r<12)body='<div class="court">'+['♞','♛','♚'][r-9]+'<em>'+s+'</em></div>'
+ else if(r===12)body='<div class="pip" style="left:50%;top:50%;font-size:64cqw">'+s+'</div>'
+ else{
+  const n=r+2
+  const rows=n<4?[19,81]:n<6?[21,79]:n<9?[21,50,79]:[20,40,60,80]
+  function pip(x,y){body+='<span class="pip" style="left:'+x+'%;top:'+y+'%;rotate:'+(y>50?180:0)+'deg;transform-origin:0 0">'+s+'</span>'}
+  for(const x of n<4?[50]:[36,64])for(const y of rows)pip(x,y)
+  if([3,5,9].includes(n))pip(50,50)
+  if([7,8,10].includes(n))pip(50,n===10?30:35)
+  if(n===8||n===10)pip(50,n===10?70:65)
+ }
+ return '<'+tag+' class="card '+(red(c)?'red ':'')+(button&&g.selected.includes(c)?'chosen':'')+'" aria-label="'+ranks[r]+' of '+['clubs','diamonds','spades','hearts'][suit(c)]+'"><div class="corner">'+corner+'</div>'+body+'<div class="corner end">'+corner+'</div></'+tag+'>'
+}
+function render(){
+ clearTimeout(timer)
+ try{localStorage.setItem('pg.hearts.1',JSON.stringify({g,fast}))}catch{}
+ const phase=g.phase, pass=phase==='pass', received=phase==='received', playing=phase==='play', mine=playing&&g.turn===0
+ const d=direction(), scores=totals()
+ $('speed').textContent=fast?'3×':'1×'
+ $('speed').title='Change bot speed'
+ $('info').innerHTML='<b>HAND '+(g.history.length+(phase==='over'||phase==='round'?0:1))+'</b><br>'+(pass||received?'Low score wins':'Trick '+Math.min(13,g.count+1)+' / 13<br>'+(g.broken?'♥ Broken':'♡ Unbroken'))
+ $('seats').innerHTML=players.map(i=>{
+  const h=g.hands[i]
+  const fan=i?'<div class="fan">'+h.map((_,j)=>{
+   const a=j-(h.length-1)/2
+   return '<div class="back" style="--a:'+a*3+';--y:'+a*a*.23+'"></div>'
+  }).join('')+'</div>':''
+  return '<div class="seat s'+i+'">'+fan+'<div class="tag '+((playing||phase==='collect'?g.turn===i:!i)?'active':'')+'"><i style="--badge:'+['#9b3645','#325180','#704381','#98602d'][i]+'">'+'♥♞♛♜'[i]+'</i>'+names[i]+'<b>'+scores[i]+'</b>'+(g.taken[i]&&g.count<13?'<small>+'+g.taken[i]+'</small>':'')+'</div></div>'
+ }).join('')
+ $('prompt').innerHTML=pass||received?'<div class="crest">♥</div><h2>'+(pass?'Pass '+['','left','across','right'][d]:'Cards received')+'</h2><p>'+(pass?'Choose three cards for '+names[d]:'From '+names[4-d])+'</p><div id="slots">'+[0,1,2].map(j=>{
+  const c=g.selected[j]
+  return c===undefined?'<div>+</div>':'<div class="filled '+(red(c)?'red':'')+'">'+label(c)+'</div>'
+ }).join('')+'</div>':''
+ const area=$('trick')
+ if(!g.trick.length)area.replaceChildren()
+ for(const {i,c} of g.trick.slice(area.childElementCount)){
+  const x=[0,-95,0,95][i], y=[49,0,-49,0][i]
+  area.insertAdjacentHTML('beforeend','<div class="played" style="--x:'+x*2+'%;--y:'+y*3+'%;transform:translate('+(x-50)+'%,'+(y-50)+'%) rotate('+[-3,5,3,-6][i]+'deg)">'+card(c)+'</div>')
+ }
+ const action=$('action')
+ if(pass||received){
+  action.innerHTML='<button class="primary">'+(pass?'Pass cards &nbsp; '+g.selected.length+'/3':'Start hand')+'</button>'
+  action.firstChild.disabled=pass&&g.selected.length!==3
+  action.firstChild.onclick=()=>{pass?exchange():start();render()}
+ }else if(phase==='collect'){
+  const n=sum(g.trick.map(t=>t.c))
+  action.textContent=(g.turn?names[g.turn]+' takes':'You take')+' the trick  ·  +'+n
+ }else if(mine){
+  action.textContent=g.hands[0].includes(0)?'Lead with 2♣':!g.trick.length?'Your lead':legal().some(c=>suit(c)===suit(g.trick[0].c))?'Follow '+['clubs ♣','diamonds ♦','spades ♠','hearts ♥'][suit(g.trick[0].c)]:'Play any highlighted card'
+ }else action.textContent=playing?names[g.turn]+' is playing…':''
+ const allowed=mine?legal():[]
+ const h=g.hands[0]
+ $('hand').innerHTML=h.map((c,j)=>{
+  const a=j-(h.length-1)/2
+  return '<div class="slot" style="--y:'+a*a+';--a:'+a*1.35+'">'+card(c,true)+'</div>'
+ }).join('')
+ document.querySelectorAll('.slot button').forEach((el,j)=>{
+  const c=h[j], selected=g.selected.includes(c)
+  el.disabled=pass?!selected&&g.selected.length===3:!allowed.includes(c)
+  if(pass)el.setAttribute('aria-pressed',selected)
+  el.onclick=e=>{
+   if(pass)g.selected=selected?g.selected.filter(x=>x!==c):[...g.selected,c]
+   else play(c)
+   render()
+   if(pass&&!e.detail)document.querySelectorAll('.slot button')[j].focus()
+  }
+ })
+ if(phase==='over'||phase==='round')scoreboard(true)
+ else if(!$('modal').open&&(phase==='collect'||playing&&!mine)){
+  timer=setTimeout(()=>{if(phase==='collect')collect();else play(bot());render()},(phase==='collect'?1450:620)/(fast?3:1))
+ }
+}
+const modal=$('modal')
+function popup(title,body,ok='Back to game',accept,cancel=false){
+ clearTimeout(timer)
+ modal.innerHTML='<h2>'+title+'</h2>'+body+(cancel?'<button id="cancel">Cancel</button> ':'')+'<button class="primary" id="ok">'+ok+'</button>'
+ $('ok').onclick=()=>{modal.close();if(accept)accept();render()}
+ if(cancel)$('cancel').onclick=()=>{modal.close();render()}
+ modal.showModal()
+}
+modal.oncancel=e=>{e.preventDefault();if(!['round','over'].includes(g.phase)){modal.close();render()}}
+function scoreboard(end=false){
+ const scores=totals(), winner=scores.indexOf(Math.min(...scores)), moon=g.taken.indexOf(26), over=g.phase==='over'
+ const row=(name,values,tag='td')=>'<tr>'+[name,...values].map(v=>'<'+tag+'>'+v+'</'+tag+'>').join('')+'</tr>'
+ const title=!end?'Scores':over?winner?names[winner]+' wins':'You win!':'Hand '+g.history.length+' complete'
+ const note=end&&moon>=0?names[moon]+' shot the moon! Everyone else gets 26 points.':end&&!over&&Math.max(...scores)>=100?'Tied for first. Play another hand.':'Lowest total wins when someone reaches 100.'
+ popup(title,'<p>'+note+'</p><table>'+row('Hand',names,'th')+g.history.map((v,i)=>row(i+1,v)).join('')+row('Total',scores,'th')+(end?'':row('In play',g.taken))+'</table>',end?over?'Play again':'Next hand':'Back to game',end?()=>deal(over?[]:g.history):null)
+}
+$('scores').onclick=()=>scoreboard()
+$('rules').onclick=()=>popup('How to play','<p>Keep your score low. Each ♥ costs 1 point and the Q♠ costs 13. Take all 26 in one hand to shoot the moon and give each opponent 26 instead.</p><p>Pass three cards left, right, then across on successive hands. Keep all your cards every fourth hand.</p><p>The 2♣ starts. Follow the suit led if you can. The highest card of that suit wins and leads next. Aces are high.</p><p>Avoid point cards on trick one unless forced. You can lead hearts once a heart has been discarded or you hold only hearts.</p><p>Scores show completed hands plus current points. At 100 or more, the lowest total wins. Tied leaders play on.</p>')
+$('speed').onclick=()=>{fast=!fast;render()}
+$('reset').onclick=()=>popup('New game?','<p>This ends the current match and clears its scores.</p>','Deal again',()=>deal(),true)
+try{
+ const saved=JSON.parse(localStorage.getItem('pg.hearts.1'))
+ g=saved.g;fast=saved.fast;render()
+}catch{deal();render()}
+</script></html>
