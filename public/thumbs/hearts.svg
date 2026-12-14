@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+<defs>
+<radialGradient id="felt"><stop stop-color="#218c70"/><stop offset="1" stop-color="#032d2e"/></radialGradient>
+<linearGradient id="paper" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ffefd1"/></linearGradient>
+<filter id="shadow" x="-60%" width="220%" y="-50%" height="210%"><feDropShadow dx="-6" dy="14" stdDeviation="13" flood-opacity=".5"/></filter>
+<path id="heart" d="M0 64C-15 44-74 10-74-29C-74-72-23-85 0-47C23-85 74-72 74-29C74 10 15 44 0 64Z"/>
+<rect id="card" x="-115" y="-162" width="230" height="324" rx="17" fill="url(#paper)" filter="url(#shadow)"/>
+<g id="ace"><text x="-88" y="-117" font-family="Georgia" font-size="41" text-anchor="middle">A</text><use href="#heart" transform="translate(-88 -94) scale(.2)"/></g>
+</defs>
+<path fill="url(#felt)" d="M0 0h960v540H0z"/>
+<g fill="none" stroke="#eec783" opacity=".52"><ellipse cx="480" cy="270" rx="425" ry="305"/><ellipse cx="480" cy="270" rx="433" ry="313"/></g>
+<g transform="translate(480 250)" fill="#d32240">
+<g transform="rotate(-26 0 310)" fill="#15243b"><use href="#card"/><text x="-105" y="-114" font-size="43">Q</text><text x="-102" y="-74" font-size="44">♠</text><text x="-88" y="58" font-size="185">♛</text></g>
+<g transform="rotate(26 0 310)"><use href="#card"/><g transform="rotate(180)"><text x="-100" y="-116" font-size="42">K</text><text x="-104" y="-76" font-size="44">♥</text></g><text x="-90" y="61" font-size="185">♚</text></g>
+<use href="#card"/><use href="#ace"/><use href="#ace" transform="rotate(180)"/><use href="#heart"/>
+</g></svg>
