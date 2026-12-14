@@ -16,3 +16,64 @@
 .ending-dialog>p{font-size:12px;margin:0}
 .ending-dialog .play-again{margin-top:16px}
 @media(max-width:560px){.ending-dialog{inset:auto 10px 10px 10px;width:auto}}
+
+/* Skybound */
+.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.game-shell{position:relative;display:grid;grid-template-rows:auto 1fr auto;min-height:max(590px,100svh)}
+.topbar{height:clamp(54px,8svh,78px)}
+.brand b{font-size:clamp(13px,1.4vw,21px);color:#fff2cd}
+.brand small{color:#b4c1dc;font-size:11px}
+.brand-sigil{border-color:#f5cf82;box-shadow:0 0 17px #fbc87842}
+.brand-sigil:after{border-color:#ffe6a5;background:linear-gradient(135deg,#fff1ad,#d68d33 49%,#82522a 50%,#f4cb82)}
+.archive-link{background:#0d152ca8;color:#f6e8cb;border:1px solid #ecce914f;border-radius:22px;padding:8px 14px;font-size:12px}
+.archive-link span{background:#fdd58b;color:#1a203a;font-weight:bold;font-size:11px}
+.play-area{height:auto;min-height:0;padding:0;display:grid;grid-template-rows:1fr auto;justify-items:center;grid-template-columns:100%}
+.world-wrap{width:100%;height:100%;min-height:0}
+.world-shadow{display:none}
+.world{position:absolute;inset:0;margin:auto;aspect-ratio:auto;width:min(100%,125svh);height:100%}
+.world3d{border-radius:0;mask-image:none;-webkit-mask-image:none}
+.world3d canvas{filter:saturate(1.19) drop-shadow(0 16px 21px #10092566)}
+.event-line{margin:0;text-align:center;padding:6px 16px;min-height:64px;text-shadow:0 2px 6px #03071a}
+.event-mark{display:none}
+.event-line b{font-size:clamp(15px,1.6vw,23px);color:#ffe7b0;letter-spacing:.11em}
+.event-line p{font-size:clamp(12px,1vw,15px);line-height:1.35;color:#e1e5f5}
+.hand{padding:10px 3vw 14px;background:linear-gradient(transparent,#070c19 39%)}
+.hand-heading,.cards{max-width:min(1120px,128svh)}
+.hand-heading{font-size:10px;align-items:center;color:#c2cce3;gap:14px}
+.hand-heading:before{content:'';height:1px;background:linear-gradient(90deg,#ebce884f,transparent);flex:1;order:1}
+.hand-heading small{order:2;color:#ffe4a3;font-size:12px}
+.cards{gap:clamp(5px,.85vw,14px)}
+.card{aspect-ratio:auto;height:clamp(108px,17svh,175px);padding:4px;display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:10px;border-color:color-mix(in srgb,var(--card) 53%,#121a33);background:radial-gradient(ellipse at 50% 24%,color-mix(in srgb,var(--card) 32%,#0e1328),transparent 74%),linear-gradient(170deg,#1d2942,#0e1325 82%)}
+.card:before{border-radius:6px;border-color:color-mix(in srgb,var(--card) 24%,transparent)}
+.card:after{opacity:.22}
+.card-mark{height:56%;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--card) 42%,transparent);border-radius:50%;background:radial-gradient(circle,#11142f33,#0d13294d);margin-bottom:7px}
+.card-mark:before,.card-mark:after{content:'';position:absolute;top:50%;width:5px;height:5px;background:currentColor;transform:translateY(-50%) rotate(45deg)}
+.card-mark:before{left:-3px}.card-mark:after{right:-3px}
+.card-mark svg{width:71%;height:71%;filter:drop-shadow(0 0 6px currentColor)}
+.card-name{font-size:clamp(11px,1vw,15px);color:#fff8e9}
+.card-rune{font-size:10px;color:var(--card)}
+.card.playing{animation:spent .7s both}
+@keyframes spent{40%{transform:translateY(-18px);filter:brightness(1.7)}100%{opacity:.32;filter:grayscale(.6)}}
+.card:disabled{opacity:.35;transform:none}
+.card:hover:enabled,.card:focus-visible:enabled{box-shadow:0 0 22px color-mix(in srgb,var(--card) 35%,transparent)}
+.turn-dot{height:3px;width:25px;border-radius:4px;background:#34405c}
+.turn-dot.filled{background:#ffd287;box-shadow:0 0 8px #ffc76980}
+@media(max-width:850px){
+  .cards,.hand-heading{max-width:540px}
+  .card{height:clamp(75px,12svh,115px)}
+  .card-mark{height:55%;margin-bottom:4px}
+  .card-rune{display:none}
+  .hand{padding:6px 9px 10px}
+  .brand{gap:8px}.brand-sigil{width:18px;height:18px}
+  .archive-link{font-size:10px;padding:6px 9px}
+  .card-name{font-size:clamp(9px,2.4vw,12px);letter-spacing:.07em}
+  .event-line{min-height:75px}
+}
+@media(max-height:540px) and (min-width:620px){
+  .game-shell{min-height:max(400px,100svh)}
+  .cards{grid-template-columns:repeat(8,1fr)}
+  .cards,.hand-heading{max-width:90vw}
+  .card{height:74px}.card-rune,.turn-dots,.brand small{display:none}
+  .event-line{min-height:44px;padding:0}.event-line b{font-size:13px}
+  .topbar{height:42px}
+}
