@@ -73,6 +73,17 @@ export const GAMES: Game[] = [
     thumbnail: '/thumbs/blackjack.svg',
   },
   {
+    slug: 'hearts',
+    title: 'Hearts',
+    tagline: 'Dodge the queen of spades or shoot the moon against three computer opponents.',
+    url: 'https://peytzgames.com/games/hearts/',
+    embed: true,
+    year: 2026,
+    status: 'live',
+    controls: 'Select three cards to pass, then click or tap a highlighted card to play. Lowest score wins.',
+    thumbnail: '/thumbs/hearts.svg',
+  },
+  {
     slug: 'worldforge',
     title: 'Worldforge',
     tagline:
