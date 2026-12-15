@@ -2541,7 +2541,7 @@ async function movePiece(move,dropped){
 }
 // Use the same board coordinates for highlighting and releasing, even when
 // the last pointermove event was skipped or the board is flipped.
-function dropSquare(e,d){
+function dropSquare(e,d,releasing=false){
  const rect=board.getBoundingClientRect()
  const x=(e.clientX-rect.left)*8/rect.width,y=(e.clientY-rect.top)*8/rect.height
  if(!Number.isFinite(x+y))return null
@@ -2551,12 +2551,16 @@ function dropSquare(e,d){
  const direct=inside?name(file,row):null
  if(direct===d.from||d.targets.has(direct))return direct
  // Only assist a narrow miss if there is exactly one nearby legal square.
- const pad=Math.min(d.touch?10:5,rect.width/64)*8/rect.width
+ // A flick can go straight from down to up without a highlighted square.
+ const elapsed=e.timeStamp-d.started
+ const fast=releasing&&elapsed>=0&&elapsed<=220
+ const pad=fast?Math.min(.22,(d.touch?20:16)*8/rect.width):Math.min(d.touch?10:5,rect.width/64)*8/rect.width
  let near=null
  for(let c=Math.max(0,Math.floor(x-pad));c<=Math.min(7,Math.floor(x+pad));c++){
   for(let r=Math.max(0,Math.floor(y-pad));r<=Math.min(7,Math.floor(y+pad));r++){
    const s=name(c,r)
    if(!d.targets.has(s))continue
+   if(fast&&Math.hypot(Math.max(c-x,0,x-c-1),Math.max(r-y,0,y-r-1))>pad)continue
    if(near)return null
    near=s
   }
@@ -2672,11 +2676,14 @@ board.onpointerdown=e=>{
  e.preventDefault()
  if(premove)clearQueued()
  const targets=replying?game.premoveTargets(player,from):new Set(legal.filter(m=>m.from===from).map(m=>m.to))
- drag={from,targets,waiting:replying,id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'}
+ drag={from,targets,started:e.timeStamp,mouse:e.pointerType==='mouse',waiting:replying,id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'}
  try{board.setPointerCapture(e.pointerId)}catch{} // Window listeners handle missing capture.
  lock(true)
 }
-board.onpointermove=e=>drawing?updateArrow(e):trackDrag(e)
+board.onpointermove=e=>{
+ if(e.pointerType==='mouse'&&e.buttons===0)return
+ return drawing?updateArrow(e):trackDrag(e)
+}
 function paintSelection(from){
  selected=from
  const targets=from?game.premoveTargets(player,from):new Set()
@@ -2753,7 +2760,7 @@ function release(e,cancel=false){
  if(drawing?.id===e.pointerId)return endArrow(e,cancel)
  const d=drag
  if(!d||d.id!==e.pointerId)return
- let to=cancel?null:dropSquare(e,d)
+ let to=cancel?null:dropSquare(e,d,true)
  // A final pointerup can drift just outside the last highlighted tile.
  // Never redirect a release on a different legal destination.
  if(!cancel&&!to&&d.hover&&d.targets.has(d.to)){
@@ -2796,9 +2803,17 @@ function release(e,cancel=false){
  }
 }
 board.onpointerup=e=>release(e)
-board.onlostpointercapture=board.onpointercancel=e=>release(e,true)
+board.onpointercancel=e=>release(e,true)
+board.onlostpointercapture=e=>{
+ // Ignore capture loss from an earlier gesture using the same mouse ID.
+ if(!board.hasPointerCapture(e.pointerId))release(e,true)
+}
 function cancelGrab(){cancelPremove();if(drag)release({pointerId:drag.id},true)}
-window.addEventListener('pointerup',e=>release(e))
+// Read the release before any target handler can swallow it.
+window.addEventListener('pointerup',e=>release(e),true)
+window.addEventListener('mouseup',e=>{
+ if(e.button===0&&drag?.mouse)release({pointerId:drag.id,clientX:e.clientX,clientY:e.clientY,timeStamp:e.timeStamp})
+},true)
 window.addEventListener('pointercancel',e=>release(e,true))
 window.addEventListener('blur',()=>{if(drawing)endArrow({pointerId:drawing.id},true);cancelGrab()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){clearArrows();cancelGrab()}})
@@ -2809,7 +2824,12 @@ window.addEventListener('pointermove',e=>{
   return
  }
  if(!drag||drag.id!==e.pointerId)return
- if(e.pointerType==='mouse'&&e.buttons===0){cancelGrab();return}
+ if(e.pointerType==='mouse'&&e.buttons===0){
+  // A coalesced move can report buttons up before the actual release.
+  const pending=drag
+  setTimeout(()=>{if(drag===pending)cancelGrab()},50)
+  return
+ }
  if(!board.contains(e.target))trackDrag(e)
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGrab()})
