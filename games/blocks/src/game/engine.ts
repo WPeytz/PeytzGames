@@ -16,6 +16,8 @@ const QUEUE_SIZE = 5
 const MAX_SCORES = 5
 /** Lock delay window (ms) before a grounded piece locks. */
 const LOCK_DELAY = 500
+// A crowded spawn needs time to steer the piece into the board.
+const OVERFLOW_LOCK_DELAY = 1500
 /** Max times the lock timer may reset from movement before forcing a lock. */
 const MAX_LOCK_RESETS = 15
 
@@ -113,16 +115,19 @@ export class Engine {
     this.placeNewPiece(type)
   }
 
-  /** Spawn `type` at the top; top-out if it immediately collides. */
+  /** Lift a blocked spawn just enough to clear the stack, including after hold. */
   private placeNewPiece(type: PieceType): void {
     const p = spawnPiece(type)
+    while (collides(this.grid, p.type, p.x, p.y, p.rotation)) p.y--
     this.active = p
     this.canHold = true
     this.gravityTimer = 0
     this.resetLockState()
-    if (collides(this.grid, p.type, p.x, p.y, p.rotation)) {
-      this.endGame()
-    }
+  }
+
+  private aboveBoard(piece: ActivePiece): boolean {
+    const { type, x, y, rotation } = piece
+    return y < 0 && pieceCells(type, x, y, rotation).some(([, row]) => row < 0)
   }
 
   private resetLockState(): void {
@@ -235,6 +240,11 @@ export class Engine {
 
   private lockPiece(): void {
     if (!this.active) return
+    // Check actual cells before writing any part of the piece. Row zero is safe.
+    if (this.aboveBoard(this.active)) {
+      this.endGame()
+      return
+    }
     const { type } = this.active
     for (const [cx, cy] of pieceCells(this.active.type, this.active.x, this.active.y, this.active.rotation)) {
       if (cy >= 0 && cy < TOTAL_ROWS && cx >= 0 && cx < COLS) {
@@ -310,7 +320,8 @@ export class Engine {
     if (this.active && this.isGrounded(this.active)) {
       this.grounded = true
       this.lockTimer += dt
-      if (this.lockTimer >= LOCK_DELAY) {
+      const delay = this.aboveBoard(this.active) ? OVERFLOW_LOCK_DELAY : LOCK_DELAY
+      if (this.lockTimer >= delay) {
         this.lockPiece()
       }
     }

@@ -110,6 +110,7 @@ body {
 
 /* --- Board ----------------------------------------------------------------- */
 .board-wrap {
+  position: relative;
   padding: 8px;
   border-radius: 14px;
   background: linear-gradient(180deg, rgba(20, 24, 50, 0.85), rgba(10, 12, 28, 0.9));
@@ -118,6 +119,19 @@ body {
     0 0 0 1px rgba(0, 0, 0, 0.4),
     0 20px 60px rgba(0, 0, 0, 0.55),
     inset 0 0 40px rgba(40, 60, 160, 0.12);
+}
+
+/* Show only the cells above the ceiling, in the margin outside the grid. */
+.overflow-preview {
+  position: relative;
+  height: 0;
+  pointer-events: none;
+}
+.overflow-preview span {
+  position: absolute;
+  height: 3px;
+  border-inline: 1px solid #090b16;
+  border-radius: 2px;
 }
 
 .board {

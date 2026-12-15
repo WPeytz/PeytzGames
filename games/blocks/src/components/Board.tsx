@@ -61,6 +61,20 @@ export function Board({ state, showGhost }: BoardProps) {
 
   return (
     <div className="board-wrap">
+      {active && active.y < 0 && (
+        <div className="overflow-preview" aria-hidden="true">
+          {pieceCells(active.type, active.x, active.y, active.rotation)
+            .filter(([, y]) => y < 0)
+            .map(([x, y]) => (
+              <span key={`${x}-${y}`} style={{
+                left: `${100 * x / COLS}%`,
+                bottom: (-y - 1) * 4,
+                width: `${100 / COLS}%`,
+                backgroundColor: COLORS[active.type],
+              }} />
+            ))}
+        </div>
+      )}
       <div
         className="board"
         style={{
