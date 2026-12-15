@@ -263,3 +263,121 @@
     translate: 0 -1.6%;
   }
 }
+.start-content {
+  position: relative;
+}
+.times-link {
+  margin: 20px auto 0;
+  display: block;
+  background: none;
+  border: none;
+  color: #b9ffec;
+  font: 700 14px system-ui;
+  cursor: pointer;
+}
+.times-link:hover {
+  text-decoration: underline;
+}
+.start-content > .overlay {
+  position: fixed;
+}
+.times-panel {
+  width: min(420px, 92vw);
+  position: relative;
+}
+.times-panel h2 {
+  margin: 0 0 15px;
+}
+.switcher {
+  display: flex;
+  padding: 3px;
+  background: #060f25;
+  border-radius: 12px;
+}
+.switcher button {
+  flex: 1;
+  background: none;
+  color: var(--muted);
+  font: 700 14px system-ui;
+  cursor: pointer;
+  border: none;
+  padding: 8px 0;
+  border-radius: 9px;
+}
+.switcher [aria-pressed="true"] {
+  background: #24465b;
+  color: var(--accent);
+}
+.records ol {
+  padding: 0;
+  margin: 8px 0;
+  max-height: min(310px, 32vh);
+  overflow: auto;
+}
+.records li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.records li:nth-child(even) {
+  background: #ffffff09;
+}
+.records li.latest {
+  background: #52ffcb20;
+  color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.records b {
+  min-width: 30px;
+  text-align: left;
+  color: var(--muted);
+}
+.records li:first-child b {
+  color: var(--accent-2);
+}
+.records span {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.records small {
+  font-weight: bold;
+  font-size: 11px;
+}
+.records footer {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 10px 0 18px;
+}
+.panel:has(.run-results) {
+  width: min(500px, 95vw);
+  padding: 18px clamp(12px, 3vw, 26px);
+  overflow-wrap: anywhere;
+}
+.panel:has(.run-results) .btn {
+  font-size: 14px;
+  padding: 10px 12px;
+}
+.panel:has(.run-results) .button-row {
+  gap: 7px;
+}
+.panel:has(.run-results) :is(.won-best, .won-sub) {
+  margin-bottom: 8px;
+}
+.panel:has(.run-results) .title-won {
+  font-size: clamp(24px, 5vw, 36px);
+}
+.panel:has(.run-results) .won-time {
+  font-size: 36px;
+  margin-bottom: 3px;
+}
+.run-results .splits {
+  max-height: 32vh;
+  overflow: auto;
+}
