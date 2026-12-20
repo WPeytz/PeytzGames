@@ -88,6 +88,15 @@ button:disabled{cursor:default}
 .options label{flex:1;min-width:0;font-size:13px;color:var(--dim)}
 select{display:block;width:100%;margin-top:7px;padding:10px 6px;border-radius:8px;color:white;background:#262d30;border:1px solid var(--edge);font:600 14px system-ui}
 #newGame{background:var(--lime);color:#152512;width:100%;min-height:60px;font-size:18px;font-weight:750;border:none}
+#coach{margin:0 0 14px;border-top:1px solid var(--edge);padding-top:12px}
+#solver{display:flex;align-items:center;justify-content:space-between;width:100%;padding:4px 0;background:none;border:0}
+#solver span{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:12px}
+#solver span:after{content:'';width:36px;height:21px;border-radius:20px;background:radial-gradient(circle at 10px 50%,white 7px,transparent 8px),#495255}
+#solver[aria-checked=true] span{color:var(--lime)}
+#solver[aria-checked=true] span:after{background:radial-gradient(circle at 26px 50%,#182412 7px,transparent 8px),var(--lime)}
+#feedback{margin-top:7px;color:var(--dim);font-size:14px;line-height:1.45}
+#feedback.warn{color:#ffb477}
+#feedback.good,#undo{color:var(--lime)}
 #botActions button:disabled{opacity:.5}
 @media(max-width:780px){
 #training{flex-direction:column;gap:6px;margin-bottom:10px}
@@ -160,7 +169,10 @@ select{display:block;width:100%;margin-top:7px;padding:10px 6px;border-radius:8p
 <button id="forwardMove" aria-label="Next move" title="Next move (→)">→</button>
 <button id="latest" title="Latest position (Esc)">Latest</button></div>
 <div id="pending" hidden><span id="pendingMove" role="status"></span><button id="cancelMove" title="Cancel premove (Esc)">Cancel</button></div>
-<div class="actions" id="botActions" hidden><button id="undo">Undo move</button><button id="resign">Resign</button></div>
+<div id="coach" hidden>
+<button id="solver" role="switch" aria-checked="false" aria-label="Move solver">Move solver<span id="solverState">Off</span></button>
+<div id="feedback" role="status" hidden></div></div>
+<div class="actions" id="botActions" hidden><button id="undo" hidden>Take back</button><button id="resign">Resign</button></div>
 </article>
 <article id="setup" hidden>
 <small>New game</small>
@@ -1521,10 +1533,10 @@ export const Chess = function (fen) {
   }
 
   // Chess Lab: bounded alpha-beta search on a private copy of the position.
-  async function computerMove(level) {
+  async function computerMove(level,played) {
     const value={p:100,n:320,b:330,r:500,q:900,k:20000}
     const limit=[1,2,4,7][level], noise=[165,32,5,0][level]
-    const end=performance.now()+[70,150,470,1800][level]
+    const end=performance.now()+(played?950:[70,150,470,1800][level])
     const timeout=Symbol(), mate=100000
     const killers=[]
     const expert=level===3
@@ -1585,8 +1597,15 @@ export const Chess = function (fen) {
     }
     const candidates=generate_moves().map(move=>({move,bonus:(Math.random()-.5)*noise}))
     if(!candidates.length)return null
+    const actual=played&&candidates.find(({move})=>algebraic(move.from)===played.from&&
+      algebraic(move.to)===played.to&&move.promotion===played.promotion)
+    if(played&&!actual)return null
+    let report=null
     let best=candidates[0].move,refresh=performance.now()
     for(let depth=1;depth<=limit;depth++){
+      // Search the played move first with a full window for an exact score.
+      // Compare only scores from the same fully completed iteration.
+      if(actual)candidates.unshift(...candidates.splice(candidates.indexOf(actual),1))
       let high=-Infinity
       try{
         for(const entry of candidates){
@@ -1598,13 +1617,17 @@ export const Chess = function (fen) {
           try{entry.rank=-search(depth-1,-Infinity,-high+entry.bonus,1)+entry.bonus}
           finally{undo_move()}
           if(entry.rank>high)high=entry.rank
-          if(depth===1&&high>mate-200)return make_pretty(entry.move)
+          if(!actual&&depth===1&&high>mate-200)return make_pretty(entry.move)
         }
       }catch(err){if(err===timeout)break;throw err}
       candidates.sort((a,b)=>b.rank-a.rank)
       best=candidates[0].move
+      if(actual){
+        report={best:make_pretty(best).san,score:high,playedScore:actual.rank,depth}
+        if(high>mate-200||depth===4)break
+      }
     }
-    return make_pretty(best)
+    return actual?report:make_pretty(best)
   }
 
   return {
@@ -2278,18 +2301,18 @@ export const Chess = function (fen) {
 
 // End of chess engine
 // Keep the longer search off the UI thread so dragging and premoves stay responsive.
-async function botReply(fen,level){
+async function botReply(fen,level,played){
  if(level===3&&typeof Worker!=='undefined'){
   let url,worker
   try{
    const engine=document.querySelector('script[type="module"]').textContent.split('// End of chess engine')[0]
-   const handler='self.onmessage=async e=>self.postMessage(await new Chess(e.data.fen).computerMove(e.data.level))'
+   const handler='self.onmessage=async e=>self.postMessage(await new Chess(e.data.fen).computerMove(e.data.level,e.data.played))'
    url=URL.createObjectURL(new Blob([engine,handler],{type:'text/javascript'}))
    worker=new Worker(url,{type:'module'})
    return await new Promise((resolve,reject)=>{
     worker.onmessage=e=>resolve(e.data)
     worker.onerror=reject
-    worker.postMessage({fen,level})
+    worker.postMessage({fen,level,played})
    })
   }catch{
    // Embedded browsers may block blob workers. Use the same engine locally.
@@ -2298,7 +2321,7 @@ async function botReply(fen,level){
    if(url)URL.revokeObjectURL(url)
   }
  }
- return new Chess(fen).computerMove(level)
+ return new Chess(fen).computerMove(level,played)
 }
 const categories={
   "opening": [
@@ -3066,6 +3089,45 @@ for(const [i,id] of ['easy','hard'].entries())$(id).onclick=()=>{
 const botKey='peytz-chess-lab-match-v1'
 const levels=['Easy','Medium','Hard','Extra Hard']
 let versus=false,match=null,puzzle=null
+const solverKey='peytz-chess-lab-solver'
+let solver=false
+try{solver=localStorage.getItem(solverKey)==='on'}catch{}
+function assessment(san,r){
+ if(!r)return ['Analysis unavailable.']
+ const loss=r.score-r.playedScore
+ if(r.score>99000&&r.playedScore<99000)return [san+' missed a forced mate. Try '+r.best+'.','warn']
+ if(r.playedScore< -99000&&r.score> -99000)return [san+' allows forced mate. Try '+r.best+'.','warn']
+ if(r.depth<2)return ['Too little time to assess '+san+'.']
+ if(loss>=100)return [san+(loss>=250?' was a blunder.':' was a mistake.')+' Try '+r.best+'.','warn']
+ if(loss>=50)return [san+' was inaccurate. Try '+r.best+'.','warn']
+ return [san===r.best?san+' was a top choice.':san+' looks sound.','good']
+}
+function showSolver(){
+ $('solver').setAttribute('aria-checked',String(solver))
+ $('solverState').textContent=solver?'On':'Off'
+ $('feedback').hidden=!solver||!!replay
+ $('undo').hidden=!solver
+ const [text,tone]=match?.review?.result||['Your moves will be checked for mistakes.']
+ $('feedback').textContent=text
+ $('feedback').className=tone||''
+}
+async function reviewMove(){
+ const review=match?.review
+ if(!solver||!review||review.result)return
+ review.result=['Checking '+review.move.san+'…']
+ showSolver()
+ try{
+  const result=await botReply(review.fen,3,review.move)
+  review.result=assessment(review.move.san,result)
+ }catch{review.result=['Analysis unavailable.']}
+ if(versus&&review===match.review)showSolver()
+}
+$('solver').onclick=()=>{
+ solver=!solver
+ try{localStorage.setItem(solverKey,solver?'on':'off')}catch{}
+ showSolver()
+ return reviewMove()
+}
 function saveMatch(){
  try{localStorage.setItem(botKey,JSON.stringify({color:player,level:match.level,moves:game.history(),resigned:match.resigned}))}catch{}
 }
@@ -3074,10 +3136,15 @@ function restoreMatch(){
   const data=JSON.parse(localStorage.getItem(botKey))
   if(!data||!['w','b'].includes(data.color)||!levels.includes(data.level))return
   const saved=new Chess()
-  for(const san of data.moves)if(!saved.move(san))return
+  let review
+  for(const san of data.moves){
+   const fen=saved.fen(),move=saved.move(san)
+   if(!move)return
+   if(move.color===data.color)review={fen,move}
+  }
   // Keep the finished board available for replay until the next page load.
-  if(data.resigned||saved.game_over())saved.reset()
-  match={game:saved,color:data.color,level:data.level,resigned:false}
+  if(data.resigned||saved.game_over()){saved.reset();review=null}
+  match={game:saved,review,color:data.color,level:data.level,resigned:false}
  }catch{}
 }
 function switchView(bot){
@@ -3087,7 +3154,7 @@ function switchView(bot){
  $('transport').hidden=!bot
  versus=bot
  for(const id of ['training','puzzleActions','recordPanel'])$(id).hidden=bot
- for(const id of ['botActions','setup'])$(id).hidden=!bot
+ for(const id of ['botActions','setup','coach'])$(id).hidden=!bot
  for(const id of ['puzzles','versus']){
   const active=(id==='versus')===bot
   $(id).className=active?'active':''
@@ -3132,6 +3199,7 @@ function openMatch(){
  return botTurn()
 }
 function showMatch(persist=true){
+ showSolver()
  $('newGame').disabled=busy
  const side=game.turn()==='w'?'White':'Black'
  const mine=game.turn()===player
@@ -3158,7 +3226,12 @@ async function botTurn(move,dropped=false){
  lock(true)
  selected=null
  try{
-  if(move)await movePiece(move,dropped)
+  if(move){
+   const fen=game.fen()
+   const played=await movePiece(move,dropped)
+   match.review={fen,move:played}
+  }
+  void reviewMove()
   showMatch()
   if(!finished&&game.turn()!==player){
    const [reply]=await Promise.all([botReply(game.fen(),levels.indexOf(match.level)),wait(game.in_check()?550:380)])
@@ -3196,7 +3269,10 @@ async function botTurn(move,dropped=false){
  }
 }
 $('undo').onclick=()=>{
- if(busy||!versus||$('undo').disabled)return
+ if(!solver||replay||busy||!versus||$('undo').disabled)return
+ match.review=null
+ cancelPremove()
+ clearArrows()
  game.undo()
  if(game.turn()!==player)game.undo()
  selected=null
@@ -3239,6 +3315,7 @@ function stepHistory(delta){
   return
  }
  replay=line
+ showSolver()
  selected=null
  line.board=new Chess(line.frames[line.at])
  const move=line.moves[line.at-1]
