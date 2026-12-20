@@ -146,6 +146,31 @@ select{display:block;width:100%;margin-top:7px;padding:10px 6px;border-radius:8p
 #board .sq.premove-target.capture:after{background:transparent;border-color:#ae5504aa}
 #solverArrow,#arrows{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;color:#ff9015;filter:drop-shadow(0 1px 1px #60290055)}
 #solverArrow{color:#0085ff;filter:drop-shadow(0 1px 2px #03234a88)}
+#gameReview{width:100%;margin-bottom:14px;color:var(--lime);border-color:#638554}
+#gameReview.ended{background:var(--lime);color:#152512}
+#analysis{min-width:0;padding:16px}
+#analysis small,#sfVerdict{color:var(--lime)}
+#analysis h2{margin:8px 0;font-size:23px}
+#analysis button{padding:7px 10px}
+#analysis button:disabled{opacity:.42;cursor:default}
+#sfProgress{width:100%;height:7px;accent-color:var(--lime)}
+#sfStatus,#sfSummary,#sfEval{font-size:13px;color:var(--dim);line-height:1.55}
+#sfSummary{color:#eef2ec}
+#sfChart{display:block;width:100%;margin:12px 0;border-radius:7px;background:#353f45;cursor:pointer}
+#sfEval{margin:5px 0 9px;font-variant-numeric:tabular-nums}
+#sfPlayed,#sfBest{font-size:14px;font-weight:600;line-height:1.6}
+#sfPlayed{color:#ffb560}
+#sfBest{color:#78beff}
+#analysis .actions{gap:5px;margin:12px 0}
+#analysis .actions #sfNext{flex:4;white-space:nowrap;font-size:13px}
+#sfList{display:grid;grid-template-columns:24px 1fr 1fr;gap:4px;max-height:174px;overflow:auto;align-items:center;font-size:12px;color:var(--dim)}
+#sfList button{font:600 13px ui-monospace,monospace;text-align:left;color:white;padding:6px;border-radius:5px}
+#sfList button[aria-current=true]{border-color:var(--lime);background:#394b37}
+#analysis .loss{color:#ffb560}
+#analysis .blunder{color:#ff9087}
+#analysis footer{font-size:11px;line-height:1.5;color:var(--dim);margin-top:12px}
+#analysis a{color:inherit}
+@media(max-width:780px){#analysis{padding:12px}#sfChart{height:42px;margin:6px 0}#analysis h2{margin:0}}
 </style>
 <main>
 <header><h1><span id="logo"></span>Chess Lab</h1><nav aria-label="Mode"><button id="puzzles" aria-pressed="false">Puzzles</button><button id="versus" class="active" aria-pressed="true">Play vs Bot</button></nav></header>
@@ -158,7 +183,23 @@ select{display:block;width:100%;margin-top:7px;padding:10px 6px;border-radius:8p
 <section>
 <div class="arena"><div id="board" aria-label="Chessboard"></div><svg id="solverArrow" aria-hidden="true" viewBox="0 0 800 800"></svg><svg id="arrows" aria-hidden="true" viewBox="0 0 800 800"></svg><div id="effect" role="status" aria-live="polite"></div></div>
 <aside>
-<article>
+<article id="analysis" hidden>
+<div class="row"><small>Stockfish 18 · Lite</small><button id="leaveReview">Close</button></div>
+<h2>Game review</h2>
+<div id="sfStatus" role="status"></div>
+<progress id="sfProgress" aria-label="Game analysis"></progress>
+<button id="sfRetry" hidden>Retry analysis</button>
+<div id="sfSummary"></div>
+<svg id="sfChart" viewBox="0 0 240 60" preserveAspectRatio="none" role="img" aria-label="White advantage above the center, Black below"></svg>
+<div class="row"><strong id="sfTurn"></strong><strong id="sfVerdict"></strong></div>
+<div id="sfEval"></div>
+<div id="sfPlayed"></div>
+<div id="sfBest"></div>
+<div class="actions"><button id="sfBack" aria-label="Previous move">←</button><button id="sfNext">Next mistake</button><button id="sfForward" aria-label="Next move">→</button></div>
+<div id="sfList" aria-label="Reviewed moves"></div>
+<footer>Position before the selected move. Scores favor White when positive. Move grades are estimates. <a href="https://github.com/nmrugg/stockfish.js/tree/v18.0.8" target="_blank" rel="noopener">Stockfish.js source</a> · <a href="https://github.com/nmrugg/stockfish.js/blob/v18.0.8/Copying.txt" target="_blank" rel="noopener">GPLv3</a></footer>
+</article>
+<article id="livePanel">
 <div class="row"><small id="number"></small><button id="sound" aria-label="Sound effects"></button><button id="flip">⇅ &nbsp; Flip</button></div>
 <h2 id="goal"></h2><div id="side"></div>
 <div aria-live="polite"><div id="msg"></div><div id="moves"></div></div>
@@ -170,6 +211,7 @@ select{display:block;width:100%;margin-top:7px;padding:10px 6px;border-radius:8p
 <button id="forwardMove" aria-label="Next move" title="Next move (→)">→</button>
 <button id="latest" title="Latest position (Esc)">Latest</button></div>
 <div id="pending" hidden><span id="pendingMove" role="status"></span><button id="cancelMove" title="Cancel premove (Esc)">Cancel</button></div>
+<button id="gameReview" hidden>Review game · Stockfish</button>
 <div id="coach" hidden>
 <button id="solver" role="switch" aria-checked="false" aria-label="Move solver">Move solver<span id="solverState">Off</span></button>
 <div id="feedback" role="status" hidden></div></div>
@@ -2914,6 +2956,7 @@ function draw(){
  const list=replay?replay.moves.map(m=>m.san):game.history()
  if(!versus){$('moves').textContent=list.join('   ·   ');return}
  const at=replay?.at??list.length
+ reviewButton()
  $('cursor').textContent=at+' / '+list.length
  $('backMove').disabled=at===0
  $('forwardMove').disabled=$('latest').disabled=!replay
@@ -3106,6 +3149,12 @@ function assessment(san,r){
  return [san===r.best?san+' was a top choice.':san+' looks sound.','good']
 }
 function paintSuggestion(){
+ if(replay?.analysis){
+  const best=replay.scores[replay.at]?.best,played=replay.moves[replay.at]
+  const actual=best&&moveCode(best)===moveCode(played)?'':arrowShape(played.from,played.to)
+  $('solverArrow').innerHTML='<g color="#ff9015">'+actual+'</g>'+(best?arrowShape(best.from,best.to):'')
+  return
+ }
  const hint=versus&&solver&&!replay&&(match?.review?.hint||match?.retry)
  $('solverArrow').innerHTML=hint?arrowShape(hint.from,hint.to):''
 }
@@ -3137,6 +3186,228 @@ $('solver').onclick=()=>{
  showSolver()
  return reviewMove()
 }
+// The last completed bot game is independent of the current game and replay.
+const archiveKey='peytz-chess-lab-last-game-v1'
+let archive=null
+try{
+ const data=JSON.parse(localStorage.getItem(archiveKey))
+ if(Array.isArray(data?.moves)&&data.moves.length&&['w','b'].includes(data.color))archive=data
+}catch{}
+function archiveGame(moves,color){
+ if(!moves.length)return
+ const id=color+':'+moves.join(' ')
+ if(archive?.id===id)return
+ archive={id,moves,color}
+ try{localStorage.setItem(archiveKey,JSON.stringify(archive))}catch{}
+}
+function reviewButton(){
+ $('gameReview').hidden=!versus||!archive||!!replay
+ $('gameReview').className=finished?'ended':''
+ $('gameReview').textContent=finished?'Review game · Stockfish':'Review last game'
+}
+function stopEngine(line){
+ clearTimeout(line.timer)
+ line.worker?.terminate()
+ line.worker=null
+ if(line.url)URL.revokeObjectURL(line.url)
+ line.url=null
+}
+function parseInfo(text){
+ if(!text.startsWith('info ')||/\b(upperbound|lowerbound)\b/.test(text))return
+ const score=text.match(/\bscore (cp|mate) (-?\d+)/)
+ const pv=text.match(/\bpv ([a-h][1-8][a-h][1-8][qrbn]?)(?: |$)/)
+ if(score&&pv)return {kind:score[1],value:Number(score[2]),uci:pv[1]}
+}
+function moveCode(move){return move.from+move.to+(move.promotion||'')}
+function engineMove(fen,uci){
+ return new Chess(fen).move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]})
+}
+function startEngine(line,mirror=0){
+ stopEngine(line)
+ $('sfRetry').hidden=true
+ $('sfStatus').textContent='Loading Stockfish…'
+ const base=['https://cdn.jsdelivr.net/npm/','https://unpkg.com/'][mirror]+'stockfish@18.0.8/bin/stockfish-18-lite-single'
+ let worker
+ function fail(){
+  if(replay!==line||line.worker!==worker)return
+  stopEngine(line)
+  if(!mirror)return startEngine(line,1)
+  $('sfStatus').textContent='Stockfish could not finish. Check your connection.'
+  $('sfRetry').hidden=false
+ }
+ function watch(ms){
+  clearTimeout(line.timer)
+  line.timer=setTimeout(fail,ms)
+ }
+ const send=message=>worker.postMessage(message)
+ let candidate
+ function search(){
+  const i=line.scores.length
+  if(i===line.moves.length&&line.terminal)line.scores.push(line.terminal)
+  renderReview(line)
+  if(line.scores.length===line.frames.length){
+   stopEngine(line)
+   return
+  }
+  candidate=null
+  watch(12000)
+  // Include all previous moves so the engine can see repetitions.
+  send('position startpos'+(i?' moves '+line.codes.slice(0,i).join(' '):''))
+  send('go depth 13 movetime 240')
+ }
+ try{
+  // Stockfish.js reads the companion WASM URL from the worker fragment.
+  line.url=URL.createObjectURL(new Blob(['importScripts('+JSON.stringify(base+'.js')+')'],{type:'text/javascript'}))
+  worker=new Worker(line.url+'#'+encodeURIComponent(base+'.wasm'))
+  line.worker=worker
+  worker.onerror=worker.onmessageerror=fail
+  worker.onmessage=event=>{
+   if(replay!==line||line.worker!==worker)return
+   for(const text of String(event.data).trim().split(/\r?\n/)){
+    if(text==='uciok'){
+     send('setoption name Hash value 16')
+     send('ucinewgame')
+     send('isready')
+    }else if(text==='readyok')search()
+    else if(text.startsWith('info '))candidate=parseInfo(text)||candidate
+    else if(text.startsWith('bestmove ')){
+     const i=line.scores.length
+     if(!candidate)return fail()
+     const best=engineMove(line.frames[i],candidate.uci)
+     if(!best)return fail()
+     line.scores.push({...candidate,best})
+     search()
+    }
+   }
+  }
+  watch(20000)
+  send('uci')
+ }catch{worker=line.worker;fail()}
+}
+// Scores from UCI are relative to the side to move. Normalize for the graph.
+function whiteScore(score,i){
+ const n=score.kind==='mate'?Math.sign(score.value)*10000:score.value
+ return i%2?-n:n
+}
+function formatEval(score,i){
+ const v=whiteScore(score,i)
+ if(score.kind==='mate')return score.terminal?'Mate':(v>0?'White':'Black')+' M'+Math.abs(score.value)
+ return (v>0?'+':'')+(v/100).toFixed(2)
+}
+function grade(line,i){
+ const a=line.scores[i],b=line.scores[i+1]
+ if(!a||!b)return {label:'Pending',level:0}
+ if(a.uci===line.codes[i])return {label:'Best',level:0}
+ // Compare winning chances to avoid flagging tiny changes in won positions.
+ const chance=cp=>100/(1+Math.exp(-cp/270))
+ const loss=(chance(whiteScore(a,i))-chance(whiteScore(b,i+1)))*(i%2?-1:1)
+ if(loss>=25)return {label:'Blunder',level:3}
+ if(loss>=12)return {label:'Mistake',level:2}
+ if(loss>=5)return {label:'Inaccuracy',level:1}
+ return {label:'Good',level:0}
+}
+function selectReview(i){
+ const line=replay
+ if(!line?.analysis)return
+ line.at=Math.min(line.moves.length-1,Math.max(0,i))
+ line.board=new Chess(line.frames[line.at])
+ line.last=[]
+ draw()
+ renderReview(line,true)
+}
+function renderReview(line,scroll=false){
+ const n=line.moves.length,i=line.at,move=line.moves[i],a=line.scores[i],b=line.scores[i+1]
+ const count=Math.max(0,line.scores.length-1)
+ const grades=line.moves.map((_,j)=>grade(line,j))
+ const mine=grades.filter((_,j)=>line.moves[j].color===line.color)
+ const total=k=>mine.filter(g=>g.level===k).length
+ $('sfProgress').max=n
+ $('sfProgress').value=count
+ $('sfProgress').hidden=count===n
+ if(line.scores.length&&$('sfRetry').hidden)$('sfStatus').textContent=count===n?'Reviewed all '+n+' moves':'Analyzing moves · '+count+' / '+n
+ $('sfSummary').textContent='You · '+total(3)+' blunders · '+total(2)+' mistakes · '+total(1)+' inaccuracies'
+ $('sfTurn').textContent=(1+Math.floor(i/2))+(i%2?'… ':'. ')+(move.color===line.color?'You':'Bot')
+ $('sfVerdict').textContent=grades[i].label
+ $('sfEval').textContent=a?'Evaluation  '+formatEval(a,i)+(b?' → '+formatEval(b,i+1):''):'Waiting for evaluation'
+ $('sfPlayed').textContent='Played  '+move.san
+ $('sfBest').textContent=a?'Best  '+a.best.san:'Best  …'
+ $('sfBack').disabled=i===0
+ $('sfForward').disabled=i===n-1
+ $('sfNext').disabled=!mine.some(g=>g.level>=2)
+ line.buttons.forEach((button,j)=>{
+  const {level,label}=grades[j]
+  button.className=level===3?'blunder':level?'loss':''
+  button.textContent=line.moves[j].san+['','?!','?','??'][level]
+  button.title=label
+  button.setAttribute('aria-current',String(i===j))
+  if(i===j)$('sfVerdict').className=button.className
+ })
+ if(scroll){
+  const button=line.buttons[i],list=$('sfList')
+  list.scrollTop=button.offsetTop-list.offsetTop-list.clientHeight/2
+ }
+ const x=j=>240*j/n
+ const pts=line.scores.map((s,j)=>x(j)+','+(30-28*Math.tanh(whiteScore(s,j)/420)))
+ $('sfChart').innerHTML='<path d="M0 30H240" stroke="#859394" stroke-dasharray="3 3"/>'+
+  (pts.length?'<polygon points="0,60 '+pts.join(' ')+' '+x(pts.length-1)+',60" fill="#e1e9e5" opacity=".8"/>':'')+
+  '<path d="M'+x(i)+' 0v60" stroke="#0085ff" stroke-width="3"/>'
+ paintSuggestion()
+}
+function openReview(){
+ if(!versus||busy||drag||replay||!archive||$('promotion').open)return
+ const copy=new Chess(),frames=[copy.fen()],moves=[]
+ for(const san of archive.moves){
+  const move=copy.move(san)
+  if(!move){$('gameReview').textContent='Saved game unavailable';return}
+  moves.push(move)
+  frames.push(copy.fen())
+ }
+ const terminal=copy.in_checkmate()?{kind:'mate',value:-1,terminal:true}:copy.in_draw()?{kind:'cp',value:0}:null
+ const line=replay={analysis:true,frames,moves,codes:moves.map(moveCode),terminal,color:archive.color,scores:archive.scores??=[],buttons:[]}
+ selected=null
+ $('livePanel').hidden=$('setup').hidden=true
+ $('analysis').hidden=false
+ $('sfRetry').hidden=true
+ $('sfList').replaceChildren()
+ moves.forEach((m,j)=>{
+  if(j%2===0){
+   const num=document.createElement('span')
+   num.textContent=1+j/2+'.'
+   $('sfList').append(num)
+  }
+  const button=document.createElement('button')
+  button.onclick=()=>selectReview(j)
+  $('sfList').append(button)
+  line.buttons.push(button)
+ })
+ selectReview(0)
+ if(line.scores.length<frames.length)startEngine(line)
+}
+function leaveReview(){
+ if(!replay?.analysis)return
+ stopEngine(replay)
+ replay=null
+ $('analysis').hidden=true
+ $('livePanel').hidden=$('setup').hidden=false
+ showMatch(false)
+}
+$('gameReview').onclick=openReview
+$('leaveReview').onclick=leaveReview
+$('sfRetry').onclick=()=>startEngine(replay)
+$('sfBack').onclick=()=>selectReview(replay.at-1)
+$('sfForward').onclick=()=>selectReview(replay.at+1)
+$('sfNext').onclick=()=>{
+ const line=replay
+ for(let k=1;k<=line.moves.length;k++){
+  const j=(line.at+k)%line.moves.length
+  if(line.moves[j].color===line.color&&grade(line,j).level>=2)return selectReview(j)
+ }
+}
+$('sfChart').onclick=e=>{
+ const r=$('sfChart').getBoundingClientRect()
+ selectReview(Math.floor((e.clientX-r.left)/r.width*replay.moves.length))
+}
+
 function saveMatch(){
  try{localStorage.setItem(botKey,JSON.stringify({color:player,level:match.level,moves:game.history(),resigned:match.resigned}))}catch{}
 }
@@ -3152,11 +3423,12 @@ function restoreMatch(){
    if(move.color===data.color)review={fen,move}
   }
   // Keep the finished board available for replay until the next page load.
-  if(data.resigned||saved.game_over()){saved.reset();review=null}
+  if(data.resigned||saved.game_over()){archiveGame(data.moves,data.color);saved.reset();review=null}
   match={game:saved,review,color:data.color,level:data.level,resigned:false}
  }catch{}
 }
 function switchView(bot){
+ if(replay?.analysis)leaveReview()
  clearArrows()
  replay=null
  $('newGame').disabled=false
@@ -3217,6 +3489,7 @@ function showMatch(persist=true){
  const drawReason=game.in_stalemate()?'Stalemate':game.insufficient_material()?'Insufficient material':
    game.in_threefold_repetition()?'Threefold repetition':game.in_draw()?'Fifty-move rule':''
  finished=match.resigned||checkmate||!!drawReason
+ if(persist&&finished)archiveGame(history,player)
  legal=finished||!mine?[]:game.moves({verbose:true})
  $('number').textContent=match.level+' bot'
  $('side').className=player==='b'?'black':''
@@ -3317,6 +3590,7 @@ function timeline(){
 }
 function stepHistory(delta){
  if(!versus||busy||drag||$('promotion').open)return
+ if(replay?.analysis)return delta===Infinity?leaveReview():selectReview(replay.at+delta)
  if(!replay&&delta>0)return
  const line=replay||timeline()
  if(!line.moves.length)return
@@ -3342,6 +3616,7 @@ function stepHistory(delta){
 function historyKey(e){
  if(!versus||busy||drag||$('promotion').open||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return
  if(e.target?.isContentEditable||/^(SELECT|INPUT|TEXTAREA)$/.test(e.target?.tagName))return
+ if(replay?.analysis&&e.key==='Escape'){e.preventDefault();return leaveReview()}
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
   e.preventDefault()
   stepHistory(e.key==='ArrowLeft'?-1:1)
