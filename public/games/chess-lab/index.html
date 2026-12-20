@@ -144,7 +144,8 @@ select{display:block;width:100%;margin-top:7px;padding:10px 6px;border-radius:8p
 #board .sq.premove-source{background:#ffbf7f}
 #board .sq.premove-target:after{background-color:#ae550488}
 #board .sq.premove-target.capture:after{background:transparent;border-color:#ae5504aa}
-#arrows{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;color:#ff9015;filter:drop-shadow(0 1px 1px #60290055)}
+#solverArrow,#arrows{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;color:#ff9015;filter:drop-shadow(0 1px 1px #60290055)}
+#solverArrow{color:#0085ff;filter:drop-shadow(0 1px 2px #03234a88)}
 </style>
 <main>
 <header><h1><span id="logo"></span>Chess Lab</h1><nav aria-label="Mode"><button id="puzzles" aria-pressed="false">Puzzles</button><button id="versus" class="active" aria-pressed="true">Play vs Bot</button></nav></header>
@@ -155,7 +156,7 @@ select{display:block;width:100%;margin-top:7px;padding:10px 6px;border-radius:8p
 <button id="endgame">Endgame <span></span></button>
 </nav></div>
 <section>
-<div class="arena"><div id="board" aria-label="Chessboard"></div><svg id="arrows" aria-hidden="true" viewBox="0 0 800 800"></svg><div id="effect" role="status" aria-live="polite"></div></div>
+<div class="arena"><div id="board" aria-label="Chessboard"></div><svg id="solverArrow" aria-hidden="true" viewBox="0 0 800 800"></svg><svg id="arrows" aria-hidden="true" viewBox="0 0 800 800"></svg><div id="effect" role="status" aria-live="polite"></div></div>
 <aside>
 <article>
 <div class="row"><small id="number"></small><button id="sound" aria-label="Sound effects"></button><button id="flip">⇅ &nbsp; Flip</button></div>
@@ -1623,7 +1624,8 @@ export const Chess = function (fen) {
       candidates.sort((a,b)=>b.rank-a.rank)
       best=candidates[0].move
       if(actual){
-        report={best:make_pretty(best).san,score:high,playedScore:actual.rank,depth}
+        const {san,from,to}=make_pretty(best)
+        report={best:san,from,to,score:high,playedScore:actual.rank,depth}
         if(high>mate-200||depth===4)break
       }
     }
@@ -2835,7 +2837,7 @@ function cancelGrab(){cancelPremove();if(drag)release({pointerId:drag.id},true)}
 // Read the release before any target handler can swallow it.
 window.addEventListener('pointerup',e=>release(e),true)
 window.addEventListener('mouseup',e=>{
- if(e.button===0&&drag?.mouse)release({pointerId:drag.id,clientX:e.clientX,clientY:e.clientY,timeStamp:e.timeStamp})
+ if(e.button===0&&drag?.mouse)return release({pointerId:drag.id,clientX:e.clientX,clientY:e.clientY,timeStamp:e.timeStamp})
 },true)
 window.addEventListener('pointercancel',e=>release(e,true))
 window.addEventListener('blur',()=>{if(drawing)endArrow({pointerId:drawing.id},true);cancelGrab()})
@@ -2876,6 +2878,7 @@ function message(str,cls=''){
 }
 function draw(){
  const view=replay?.board||game,highlight=replay?.last||last
+ paintSuggestion()
  const position=view.fen()
  if(arrowPosition!==position){clearArrows();arrowPosition=position}
  else if(arrows.size||drawing)paintArrows()
@@ -3102,12 +3105,17 @@ function assessment(san,r){
  if(loss>=50)return [san+' was inaccurate. Try '+r.best+'.','warn']
  return [san===r.best?san+' was a top choice.':san+' looks sound.','good']
 }
+function paintSuggestion(){
+ const hint=versus&&solver&&!replay&&(match?.review?.hint||match?.retry)
+ $('solverArrow').innerHTML=hint?arrowShape(hint.from,hint.to):''
+}
 function showSolver(){
+ paintSuggestion()
  $('solver').setAttribute('aria-checked',String(solver))
  $('solverState').textContent=solver?'On':'Off'
  $('feedback').hidden=!solver||!!replay
  $('undo').hidden=!solver
- const [text,tone]=match?.review?.result||['Your moves will be checked for mistakes.']
+ const [text,tone]=match?.review?.result||(match?.retry?['Try '+match.retry.best+' along the blue arrow.']:['Your moves will be checked for mistakes.'])
  $('feedback').textContent=text
  $('feedback').className=tone||''
 }
@@ -3119,6 +3127,7 @@ async function reviewMove(){
  try{
   const result=await botReply(review.fen,3,review.move)
   review.result=assessment(review.move.san,result)
+  if(review.result[1]==='warn')review.hint=result
  }catch{review.result=['Analysis unavailable.']}
  if(versus&&review===match.review)showSolver()
 }
@@ -3228,6 +3237,8 @@ async function botTurn(move,dropped=false){
  try{
   if(move){
    const fen=game.fen()
+   match.retry=null
+   match.review=null
    const played=await movePiece(move,dropped)
    match.review={fen,move:played}
   }
@@ -3270,6 +3281,7 @@ async function botTurn(move,dropped=false){
 }
 $('undo').onclick=()=>{
  if(!solver||replay||busy||!versus||$('undo').disabled)return
+ match.retry=match.review?.hint
  match.review=null
  cancelPremove()
  clearArrows()
